@@ -1,0 +1,2315 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light" />
+    <title>Brazil-ready · Rebase prototype</title>
+    <meta name="description" content="Paste a job post and see what a senior engineer in Brazil cannot tell from it, with the sentence that fixes each gap. Prototype with sample data." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Brazil-ready · Rebase prototype" />
+    <meta property="og:description" content="Paste a job post and see what a senior engineer in Brazil cannot tell from it, with the sentence that fixes each gap. Prototype with sample data." />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="../_base/base.css" />
+    <style>
+      .app {
+        display: flex;
+        flex-direction: column;
+      }
+      main {
+        flex: 1;
+        min-width: 0;
+      }
+      .secao {
+        padding: 22px var(--pad);
+      }
+      .topo {
+        padding-block: 2px;
+      }
+      .topo .marca {
+        min-height: 44px;
+      }
+      .marca .produto {
+        font-size: 13px;
+        margin-left: 6px;
+      }
+      .chip {
+        min-height: 44px;
+        padding: 8px 14px;
+      }
+      .btn.p {
+        min-height: 44px;
+      }
+      .link-btn {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        justify-self: start;
+        text-align: left;
+        color: var(--green-text);
+      }
+      .linha-selo {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 8px;
+      }
+      #post {
+        min-height: 176px;
+      }
+      .amostras {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .amostras .btn {
+        padding: 8px 4px;
+        font-size: 14px;
+        line-height: 1.2;
+        min-width: 0;
+      }
+      .erro {
+        color: var(--terra-text);
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+
+      /* ---------- States: word + icon + line style, never color alone ---------- */
+      .estado {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-family: var(--mono);
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        line-height: 1;
+        padding: 5px 8px;
+        border-radius: 999px;
+        white-space: nowrap;
+        flex: none;
+      }
+      .estado svg {
+        width: 12px;
+        height: 12px;
+        flex: none;
+      }
+      .estado.st-clear {
+        background: var(--green-soft);
+        color: var(--green-text);
+        border: 1px solid var(--green-line);
+      }
+      .estado.st-unclear {
+        background: var(--cold);
+        color: var(--ink);
+        border: 1px dotted var(--ink);
+      }
+      .estado.st-conflict {
+        background: var(--terra-soft);
+        color: var(--terra-text);
+        border: 1px dashed var(--terra);
+      }
+
+      .resumo {
+        font-size: clamp(1.5rem, 6.6vw, 1.85rem);
+        line-height: 1.15;
+      }
+      .mapa {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .mapa button {
+        min-width: 0;
+        min-height: 60px;
+        padding: 8px 8px 8px 9px;
+        display: grid;
+        gap: 5px;
+        align-content: center;
+        justify-items: start;
+        text-align: left;
+        background: var(--card);
+        border: 1px solid var(--hairline-strong);
+        border-left-width: 4px;
+        border-radius: 0 10px 10px 0;
+      }
+      .mapa .nome {
+        font-size: 14.5px;
+        font-weight: 600;
+        color: var(--ink);
+        line-height: 1.1;
+      }
+      .mapa .st {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        line-height: 1;
+        color: var(--ink);
+      }
+      .mapa .st svg {
+        width: 11px;
+        height: 11px;
+        flex: none;
+      }
+      .mapa .st-clear {
+        border-left-color: var(--green);
+      }
+      .mapa .st-clear .st {
+        color: var(--green-text);
+      }
+      .mapa .st-unclear {
+        border-left-style: dotted;
+        border-left-color: var(--stone);
+      }
+      .mapa .st-conflict {
+        border-left-style: dashed;
+        border-left-color: var(--terra);
+      }
+      .mapa .st-conflict .st {
+        color: var(--terra-text);
+      }
+
+      /* ---------- Check cards ---------- */
+      .checa {
+        display: grid;
+        gap: 10px;
+        scroll-margin-top: 100px;
+      }
+      .checa > * {
+        min-width: 0;
+      }
+      .acha {
+        color: var(--ink);
+        line-height: 1.45;
+      }
+      .citacao {
+        display: block;
+        width: 100%;
+        margin: 0;
+        padding: 10px 12px;
+        min-height: 44px;
+        text-align: left;
+        background: var(--card);
+        border: 1px solid var(--hairline);
+        border-left: 4px solid var(--stone);
+        border-radius: 0 8px 8px 0;
+        font-family: var(--mono);
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+      .citacao.st-clear {
+        border-left: 4px solid var(--green);
+      }
+      .citacao.st-unclear {
+        border-left: 4px dotted var(--stone);
+      }
+      .citacao.st-conflict {
+        border-left: 4px dashed var(--terra);
+      }
+      .bloco-cit {
+        display: grid;
+        gap: 5px;
+      }
+      .nada {
+        padding: 10px 12px;
+        border: 1px dotted var(--hairline-strong);
+        border-radius: 8px;
+        font-family: var(--mono);
+        font-size: 12.5px;
+        color: var(--body);
+      }
+      .porque {
+        font-size: 0.875rem;
+        line-height: 1.5;
+      }
+
+      /* ---------- Hours: both working days on Brasília's clock ---------- */
+      .fuso {
+        display: grid;
+        gap: 6px;
+        padding: 10px 12px;
+        background: var(--card);
+        border: 1px solid var(--hairline);
+        border-radius: 8px;
+      }
+      .fuso-linha {
+        display: grid;
+        grid-template-columns: 68px minmax(0, 1fr);
+        align-items: center;
+        gap: 8px;
+      }
+      .fuso-rot {
+        font-family: var(--mono);
+        font-size: 10.5px;
+        font-weight: 500;
+        color: var(--ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .fuso-trilho {
+        position: relative;
+        height: 14px;
+        background: var(--cold);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .fuso-trilho i {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        background: var(--stone);
+      }
+      .fuso-trilho i.comum {
+        background: var(--green);
+      }
+      .fuso-eixo {
+        display: flex;
+        justify-content: space-between;
+        margin-left: 76px;
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--stone);
+      }
+      .fuso-nota {
+        font-family: var(--mono);
+        font-size: 10.5px;
+        color: var(--body);
+        line-height: 1.5;
+      }
+      .fuso-nota b {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 2px;
+        background: var(--green);
+        margin-right: 4px;
+      }
+
+      /* ---------- Post with marks ---------- */
+      .vaga-caixa {
+        position: relative;
+        background: var(--card);
+        border: 1px solid var(--hairline);
+        border-radius: var(--radius);
+        padding: 14px;
+      }
+      .vaga-caixa.fechada {
+        max-height: 300px;
+        overflow: hidden;
+      }
+      .vaga-caixa.fechada::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 56px;
+        background: linear-gradient(to top, var(--card), rgba(255, 255, 255, 0));
+        border-radius: 0 0 var(--radius) var(--radius);
+      }
+      .vaga-texto {
+        margin: 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-family: var(--mono);
+        font-size: 12.5px;
+        line-height: 1.75;
+        color: var(--body);
+      }
+      mark.tr {
+        color: var(--ink);
+        padding: 2px 3px;
+        border-radius: 3px;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+        scroll-margin-top: 120px;
+      }
+      mark.tr.st-clear {
+        background: rgba(46, 125, 91, 0.14);
+        border-bottom: 2px solid var(--green);
+      }
+      mark.tr.st-unclear {
+        background: var(--cold);
+        border-bottom: 2px dotted var(--stone);
+      }
+      mark.tr.st-conflict {
+        background: rgba(171, 85, 34, 0.14);
+        border-bottom: 2px dashed var(--terra);
+      }
+      mark.tr.pisca {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
+      }
+      .tr-rot {
+        display: inline-block;
+        margin-right: 5px;
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: var(--card);
+        border: 1px solid var(--hairline-strong);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        line-height: 1.5;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      mark.novo {
+        display: block;
+        margin: 2px -6px;
+        padding: 8px 6px;
+        background: rgba(46, 125, 91, 0.12);
+        border-left: 4px solid var(--green);
+        border-radius: 0 6px 6px 0;
+        color: var(--ink);
+      }
+      mark.troca {
+        background: rgba(46, 125, 91, 0.12);
+        border-bottom: 2px solid var(--green);
+        color: var(--ink);
+        padding: 2px 3px;
+        border-radius: 3px;
+      }
+
+      /* ---------- Fix it ---------- */
+      .conserto {
+        display: grid;
+        gap: 12px;
+        scroll-margin-top: 100px;
+      }
+      .conserto > * {
+        min-width: 0;
+      }
+      .frase {
+        padding: 12px 14px;
+        border-radius: 8px;
+        background: var(--green-soft);
+        border: 1px solid var(--green-line);
+        color: var(--ink);
+        font-size: 15px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+      .par {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .par > * {
+        min-width: 0;
+      }
+      .grupo {
+        display: grid;
+        gap: 6px;
+      }
+      .releitura {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        line-height: 1.4;
+        color: var(--ink);
+        background: var(--card);
+        border: 1px solid var(--hairline-strong);
+      }
+      .releitura.ok {
+        background: var(--green-soft);
+        border-color: var(--green-line);
+      }
+      .releitura .estado {
+        margin-top: 1px;
+      }
+
+      /* ---------- List it ---------- */
+      .anuncio {
+        display: grid;
+        gap: 6px;
+        padding: 14px;
+        background: var(--card);
+        border: 1px solid var(--hairline-strong);
+        border-radius: 10px;
+      }
+      .anuncio .prova {
+        margin-top: 4px;
+        padding: 8px 10px;
+        border-left: 4px solid var(--green);
+        background: var(--green-soft);
+        border-radius: 0 8px 8px 0;
+        font-family: var(--mono);
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+      .anuncio .prova-rot {
+        font-family: var(--mono);
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--green-text);
+      }
+      .preco {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 8px;
+      }
+      .barra-baixo {
+        background: var(--card);
+      }
+      .barra-baixo button {
+        min-width: 0;
+        align-content: center;
+        gap: 4px;
+      }
+      .linha-selo.fixa {
+        flex-wrap: nowrap;
+        align-items: flex-start;
+      }
+      .linha-selo.fixa .selo {
+        flex: none;
+        margin-top: 2px;
+      }
+      .barra-baixo .n {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0;
+      }
+      .barra-baixo [aria-current="page"] {
+        color: var(--green-text);
+        box-shadow: inset 0 2px 0 var(--green);
+      }
+      .topo .eyebrow {
+        white-space: nowrap;
+      }
+      @media (max-width: 359px) {
+        .topo .eyebrow {
+          display: none;
+        }
+        .mapa {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .regras li {
+        display: grid;
+        gap: 2px;
+      }
+      .rodape .link-btn {
+        font-size: 14px;
+      }
+    </style>
+    <script>
+      window.PROTOTIPO = {
+        nome: "Brazil-ready",
+        real: [
+          "A leitura da vaga roda no navegador, com regras fixas escritas à mão. Sem IA e sem rede.",
+          "Cada estado (Clear, Unclear, Conflicting) cita a frase literal da vaga, destacada no texto.",
+          "O fuso é calculado de verdade: diferença para Brasília (UTC-3) e horas em comum num dia de 9h às 18h.",
+          "As frases modelo mudam na hora com as opções, e Copy copia a frase ou a vaga revisada inteira.",
+          "A vaga revisada é relida pelas mesmas regras e mostra o novo placar.",
+        ],
+        simulado: [
+          "Publicar no Rebase Jobs: nada é publicado nem enviado.",
+          "Destaque pago: não há pagamento nem pedido de cartão.",
+        ],
+        hipoteses: [
+          "Preço do destaque (USD 149) e duração (30 dias).",
+          "O que o destaque entrega (fixar no topo do quadro).",
+        ],
+      };
+    </script>
+    <script src="../_base/base.js" defer></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topo">
+        <a class="marca" href="#" id="marca" aria-label="Rebase Brazil-ready, back to the start">
+          <svg viewBox="209 224 255 359" aria-hidden="true"><path fill="#2E7D5B" d="M209 224H299L464 389V419L299 583H209L389 404Z" /></svg>
+          rebase<span class="cursor"></span><span class="produto">brazil-ready</span>
+        </a>
+        <span class="eyebrow">For hiring teams</span>
+      </header>
+
+      <main>
+        <!-- 1. Entry -->
+        <div id="s-entry">
+          <section class="secao pilha">
+            <p class="eyebrow">Free · no sign-up</p>
+            <h1>Can an engineer in Brazil tell if this job is for them?</h1>
+            <p class="lead">Paste your job post. See what a senior engineer in Brazil cannot work out from it, and the sentence that fixes each gap.</p>
+            <div class="campo">
+              <label for="post">Your job post</label>
+              <textarea class="entrada" id="post" placeholder="Paste the full text of the post here" spellcheck="false"></textarea>
+            </div>
+            <p class="erro" id="erro" role="alert" hidden></p>
+            <button type="button" class="btn bloco" id="check">Check the post</button>
+            <p class="pequeno linha-selo fixa"><span class="selo real">real</span> <span>The text is read in your browser. Nothing is sent anywhere.</span></p>
+          </section>
+          <section class="secao pilha">
+            <div class="entre">
+              <p class="rotulo">No post at hand? Use a sample post</p>
+              <span class="selo exemplo">sample</span>
+            </div>
+            <div class="amostras">
+              <button type="button" class="btn claro" data-sample="clear" aria-label="Use a sample post: a clear one">Clear</button>
+              <button type="button" class="btn claro" data-sample="vague" aria-label="Use a sample post: an ambiguous one">Ambiguous</button>
+              <button type="button" class="btn claro" data-sample="conflict" aria-label="Use a sample post: a conflicting one">Conflicting</button>
+            </div>
+            <button type="button" class="link-btn" data-go="how">How we check</button>
+          </section>
+        </div>
+
+        <!-- 2. Result, 3. Fix it, 4. List it (built by the script) -->
+        <div id="s-result" hidden></div>
+        <div id="s-fix" hidden></div>
+        <div id="s-list" hidden></div>
+
+        <!-- 5. How we check -->
+        <div id="s-how" hidden>
+          <section class="secao pilha">
+            <p class="eyebrow">How we check</p>
+            <h2>Fixed rules. No score, no AI.</h2>
+            <p class="lead">Six questions an engineer in Brazil asks before applying. The same post always gets the same answer.</p>
+            <ul class="lista">
+              <li class="linha quebra"><span class="estado st-clear" data-icone="clear">Clear</span> <span>The post says it, and we quote the sentence.</span></li>
+              <li class="linha quebra"><span class="estado st-unclear" data-icone="unclear">Unclear</span> <span>The post says nothing, or says something that does not answer.</span></li>
+              <li class="linha quebra"><span class="estado st-conflict" data-icone="conflict">Conflicting</span> <span>Two sentences point in different directions.</span></li>
+            </ul>
+          </section>
+          <section class="secao pilha">
+            <h3>The six checks</h3>
+            <ol class="passos regras">
+              <li>
+                <div>
+                  <h3>Where</h3>
+                  <p class="pequeno">Clear when the post names Brazil, LATAM, Latin America, South America or the Americas as a place it hires, or says worldwide with no limit elsewhere. "Remote", "remote-first" and "distributed" alone are Unclear. Opening the role and also asking for work authorization, residency or citizenship in one country is Conflicting. A post that only limits the role to one country is Clear: it tells Brazil no.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>Contract</h3>
+                  <p class="pequeno">Clear when it names contractor, B2B, invoice, employer of record, full-time employee or W-2. Conflicting when the role reads as open to the world and the benefits only exist on US payroll, such as 401(k) or US health insurance.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>Hours</h3>
+                  <p class="pequeno">Clear when it names a time zone, a range of zones or hours of overlap. We do the math against Brasília (UTC-3): the difference, and how many hours a 9:00 to 18:00 day on both sides has in common. Standard offsets are used: EST is UTC-5, PST is UTC-8, CET is UTC+1. Daylight saving on your side moves the result by one hour. Brazil has none.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>Pay</h3>
+                  <p class="pequeno">Clear when it gives a currency and a figure or range. "Competitive salary" is Unclear. A range written for US locations is Unclear for someone in Brazil.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>Language</h3>
+                  <p class="pequeno">Clear when it states the English level expected and the language of the interviews.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>Process</h3>
+                  <p class="pequeno">Clear when it lists the stages and says how long they take in total.</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+          <section class="secao pilha">
+            <div class="cartao terra pilha-s">
+              <h3>Limits</h3>
+              <ul class="lista marcada fora">
+                <li>This is a reading of text. It is not legal or tax advice.</li>
+                <li>It shows what the post says, not what your company does.</li>
+                <li>Rules miss unusual wording, and they only read English.</li>
+                <li>The model sentences are starting points. Check them with whoever handles contracts on your side.</li>
+              </ul>
+            </div>
+            <button type="button" class="btn fantasma bloco" id="how-back">Back</button>
+          </section>
+        </div>
+
+        <footer class="rodape">
+          <p>Rebase prototype. Sample data.</p>
+          <button type="button" class="link-btn" data-go="how" id="rodape-how">How we check</button>
+        </footer>
+      </main>
+
+      <nav class="barra-baixo" id="nav" aria-label="Steps" hidden>
+        <button type="button" data-go="entry"><span class="n" aria-hidden="true">&lt;</span>Post</button>
+        <button type="button" data-go="result"><span class="n" aria-hidden="true">1</span>Result</button>
+        <button type="button" data-go="fix"><span class="n" aria-hidden="true">2</span>Fix it</button>
+        <button type="button" data-go="list"><span class="n" aria-hidden="true">3</span>List it</button>
+      </nav>
+    </div>
+
+    <script>
+      /*
+       * Brazil-ready · rule-based reading of a job post, from the side of who publishes it.
+       * No AI, no network, no dependency. Same post, same result.
+       * BrazilReady.analyze(text) returns { text, sentences, checks, byId, open }.
+       * Every quote is a sentence that exists in the text, word for word.
+       */
+      (function (global) {
+        "use strict";
+
+        var BRT = -3;
+
+        /* ---------- 1. Sentences, keeping their position in the text ---------- */
+
+        var ABBR = /(?:\b(?:U\.S|U\.K|U\.S\.A|E\.U|e\.g|i\.e|etc|vs|Inc|Ltd|Corp|approx|Sr|Jr|a\.m|p\.m))$/;
+
+        function splitSentences(text) {
+          var out = [];
+          function push(line, base, a, b) {
+            var raw = line.slice(a, b);
+            var l = raw.match(/^[\s\u2022*\u00b7>]*(?:[-\u2013]\s+)?/)[0].length;
+            var r = raw.match(/\s*$/)[0].length;
+            if (b - r - (a + l) < 3) return;
+            out.push({ i: base + a + l, f: base + b - r, t: line.slice(a + l, b - r) });
+          }
+          var reLine = /[^\n]+/g;
+          var ml;
+          while ((ml = reLine.exec(text))) {
+            var line = ml[0];
+            var base = ml.index;
+            var start = 0;
+            var re = /[.!?]+["')\]]?(?=\s+\S)/g;
+            var m;
+            while ((m = re.exec(line))) {
+              var end = m.index + m[0].length;
+              var before = line.slice(start, m.index);
+              var next = line.slice(end).replace(/^\s+/, "").charAt(0);
+              if (m[0].charAt(0) === "." && ABBR.test(before)) continue;
+              if (/^\s*\d{1,2}$/.test(before)) continue;
+              if (/[a-z]/.test(next)) continue;
+              push(line, base, start, end);
+              start = end;
+            }
+            push(line, base, start, line.length);
+          }
+          return out;
+        }
+
+        /* ---------- 2. Where ---------- */
+
+        var NAMES = String.raw`U\.S\.A\.?|U\.S\.?|USA|US|United\s+States(?:\s+of\s+America)?|U\.K\.?|UK|United\s+Kingdom|EU|European\s+Union|Europe|EMEA|EEA|Canada|North\s+America|APAC|Germany|France|Spain|Portugal|Ireland|Netherlands|Poland|India|Mexico|Australia`;
+        var P = String.raw`(?:the\s+)?(` + NAMES + String.raw`)(?![A-Za-z])`;
+        var PNC = String.raw`(?:the\s+)?(?:` + NAMES + String.raw`)(?![A-Za-z])`;
+        function R(src) {
+          return new RegExp(src.replace(/@PNC/g, PNC).replace(/@P/g, P), "gi");
+        }
+        /* Lower-case "us" or "eu" is a pronoun, not a country. */
+        function acronymOk(s) {
+          return !/^(usa?|uk|eu|emea|eea|apac)$/i.test(s.replace(/\./g, "")) || s === s.toUpperCase();
+        }
+        function countryName(s) {
+          var k = String(s).replace(/\./g, "").replace(/\s+/g, " ").toLowerCase();
+          if (/^(us|usa|united states( of america)?)$/.test(k)) return "the United States";
+          if (/^(uk|united kingdom)$/.test(k)) return "the United Kingdom";
+          if (/^(eu|european union)$/.test(k)) return "the European Union";
+          if (k === "emea") return "EMEA";
+          if (k === "eea") return "the EEA";
+          if (k === "apac") return "APAC";
+          if (k === "netherlands") return "the Netherlands";
+          return k.replace(/\b[a-z]/g, function (c) {
+            return c.toUpperCase();
+          });
+        }
+
+        var RE_NAMED = /\b(brazil|brasil|brazilians?(?!\s+portuguese)|latam|latin\s+america|south\s+america|(?:the\s+)?americas)\b/i;
+        function termName(s) {
+          s = s.toLowerCase();
+          if (/^bra[sz]il/.test(s)) return "Brazil";
+          if (/^lat/.test(s)) return "Latin America";
+          if (/^south/.test(s)) return "South America";
+          return "the Americas";
+        }
+        var TERM_RANK = { Brazil: 0, "Latin America": 1, "South America": 2, "the Americas": 3 };
+        var WHERE_VERB = /\b(?:open\s+(?:to|worldwide)|hir(?:e|es|ing)|candidates?|applicants?|located|based|living|residents?|anywhere|remote(?:ly)?|locations?|eligible)\b/i;
+
+        /* Does the sentence talk about where a person lives or where the company hires? */
+        var CTX = /\b(?:remote(?:ly)?|hir(?:e|es|ing)|based|located|locations?|candidates?|applicants?|eligible|open\s+to|anywhere|countr(?:y|ies)|residents?|resid(?:e|ing)|liv(?:e|ing)|work(?:ing)?\s+from|apply|applications?|contractors?|engineers?|developers?|people|team\s?mates?|talent|role|position)\b/i;
+        /* Or about markets, customers and offices? */
+        var MARKET = /\b(?:customers?|clients?|markets?|launch(?:ing|ed)?|expand(?:ing|ed)?|expansion|users?|merchants?|operations|offices?|presence|revenue|sales)\b/i;
+        var MKT_BEFORE = /\b(?:customers?|clients?|users?|offices?|brands?|merchants?|companies|businesses|presence|audience|partners?|shipping|shipped|reach|payments?|sales|markets?)\W+(?:\w+\W+){0,2}$/i;
+        var MKT_AFTER = /^\W+(?:\w+\W+){0,1}(?:customers?|clients?|users?|offices?|brands?|merchants?|companies|businesses|presence|audience|partners?|shipping|reach|payments?|sales|markets?)\b/i;
+        /* After the country: "time zones", "hours" or "company" means the sentence is not about where the person lives. */
+        var AFTER_BAD = /^[\s-]*(?:time\s?zones?|timezones?|(?:business\s+|working\s+|core\s+)?hours|based\s+(?:company|startup|start-up|team|firm|business|clients?|customers?|employer|organi[sz]ation|fintech|scale-?up|saas)|(?:company|startup|start-up|firm|clients?|customers?|markets?|healthcare|dollars?|holidays?)\b)/i;
+        /* A sentence scoped to one group ("If you are located in the United States, ...") does not limit everyone. */
+        var SCOPED = /^\s*(?:[Ii]f\s+you\b|[Ff]or\s+(?:our\s+)?(?:US|U\.S\.|American|United\s+States)[\s-]|[Ff]or\s+(?:candidates|applicants|employees|team\s?mates|those|people|engineers)\s+(?:located\s+|based\s+|living\s+)?in\b|(?:US|U\.S\.)[\s-](?:based\s+)?(?:employees|team\s?mates|hires)\b|[Ii]n\s+the\s+(?:US|U\.S\.|United\s+States),)|\bappl(?:y|ies)\s+(?:only\s+)?to\s+(?:US|U\.S\.|United\s+States)[\s-]*(?:based\s+)?(?:employees|team\s?mates|staff)\b/;
+        /* "Used worldwide" is about the product, not about hiring. */
+        var GLOBAL_NOISE = /\b(?:product|platform|app|software|used|trusted|serv(?:e|es|ing)|sold|deliver\w*|operat\w+|leader|leading|brand)\b/i;
+
+        var EXCLUDE = [
+          /\b(?:not|cannot|can\s?not|can['\u2019]t|unable|no\s+longer|don['\u2019]t|aren['\u2019]t|isn['\u2019]t|won['\u2019]t)\s+(?:\w+\s+){0,3}?(?:hire|hiring|employ|employing|accept|accepting|consider|considering|support|open|available|eligible)\b[^.;]{0,50}?\b(?:brazil|latam|latin\s+america|south\s+america)\b/i,
+          /\b(?:excluding|excludes?|except(?:\s+for)?|other\s+than)\s+(?:[a-z]+(?:,\s*|\s+and\s+|\s+or\s+)){0,4}(?:brazil|latam|latin\s+america|south\s+america)\b/i,
+        ];
+
+        /* boiler: true marks standard legal text that turns people away without meaning to. */
+        var RESTRICT = [
+          { boiler: true, after: true, re: R(String.raw`\b(?:authori[sz]ed|authori[sz]ation|eligible|eligibility|right|permitted|entitled|able)\s+to\s+(?:legally\s+)?work\s+(?:with)?in\s+@P`) },
+          { boiler: true, re: R(String.raw`\bwork\s+authori[sz]ation\s+(?:in|for)\s+@P|\b@P\s+work\s+(?:authori[sz]ation|permit|eligibility)\b`) },
+          { boiler: true, re: R(String.raw`\b@P\s+(?:citizens?|citizenship|persons?|nationals?|residents?|residency)\b|\bcitizens?\s+(?:or\s+(?:lawful\s+)?permanent\s+residents?\s+)?of\s+@P`) },
+          { boiler: true, country: "the United States", re: /\bgreen\s+card\b|\b(?:security|secret|government)\s+clearance\b/gi },
+          { re: R(String.raw`\b@P(?:\s*(?:,|\/|&|and|or)\s*@PNC){0,5}[\s-]+only\b`) },
+          { after: true, re: R(String.raw`\bonly\s+(?:open|available|hiring|hire|considering|consider|accepting|accept|for|to)\b[^.;:]{0,60}?\b(?:in|from|to|of|within)\s+@P`) },
+          { after: true, re: R(String.raw`\banywhere\s+(?:with)?in\s+@P`) },
+          { after: true, re: R(String.raw`\b(?:must|needs?\s+to|required\s+to|have\s+to|has\s+to|should|candidates?|applicants?|you(?:['\u2019]ll)?|be)\b[^.;]{0,40}?\b(?:reside|residents?|residing|live|living|located|based)\s+(?:with)?in\s+@P`) },
+          {
+            re: R(String.raw`\b@P[\s-]*based\b`),
+            check: function (m, t) {
+              return !/^\s+(?:company|startup|start-up|team|firm|business|clients?|customers?|employer|organi[sz]ation|fintech|scale-?up|saas)\b/i.test(t.slice(m.index + m[0].length));
+            },
+          },
+          { after: true, re: R(String.raw`\bremote(?:ly)?\s*(?:[(\[\-\u2013,:\/|]|\bin\b|\bwithin\b|\bfrom\b|\bacross\b)?\s*@P`) },
+          { re: R(String.raw`\b@P(?:[\s-]+|\s*[(\[]\s*)remote\b`) },
+          { after: true, re: R(String.raw`^\s*location\s*[:\-]\s*(?:[^,;()]{0,30},\s*)?@P`) },
+        ];
+
+        function matchRule(rule, t) {
+          rule.re.lastIndex = 0;
+          var m;
+          while ((m = rule.re.exec(t))) {
+            if (m[0] === "") {
+              rule.re.lastIndex++;
+              continue;
+            }
+            var c = rule.country || m[1] || m[2];
+            if (!c) continue;
+            if (!rule.country && !acronymOk(c)) continue;
+            if (rule.after && AFTER_BAD.test(t.slice(m.index + m[0].length))) continue;
+            if (rule.check && !rule.check(m, t)) continue;
+            return { country: rule.country || countryName(c) };
+          }
+          return null;
+        }
+
+        var RE_GLOBAL = /\banywhere\s+in\s+the\s+world\b|\bworld-?wide\b|\banywhere\b(?!\s+(?:with)?in\b|\s+else|\s+near)|\bglobal(?:ly)?[\s-]+remote\b|\bremote[\s,:(\-\u2013]+global(?:ly)?\b|\b(?:fully|truly)\s+global\b|\bany\s+country\b|\ball\s+countries\b|\b(?:hire|hires|hiring|work|working)\s+(?:\w+\s+){0,2}globally\b|\baround\s+the\s+(?:world|globe)\b|\bregardless\s+of\s+(?:your\s+)?location\b|\bno\s+location\s+(?:restrictions?|requirements?)\b|\blocation[\s-]agnostic\b|\bglobal\s+(?:role|position|opening)\b/gi;
+
+        var VAGUE = [
+          { re: /\bremote[\s-]first\b/i, say: '"Remote-first" describes how the company works, not where it hires.' },
+          { re: /\b(?:fully\s+)?distributed\b(?!\s+(?:systems?|computing|databases?|tracing|architectures?|services|ledgers?|storage|queues?|cache|transactions?))/i, say: '"Distributed" does not say in which countries.' },
+          { re: /\bflexible\s+location\b|\blocation[\s-]flexible\b/i, say: '"Flexible location" does not say which countries count.' },
+          { re: /\b(?:remote(?:ly)?|work\s+from\s+home|WFH)\b/i, say: '"Remote" alone does not say from which countries.' },
+        ];
+
+        var WHY = {
+          where: "It is the first thing an engineer in Brazil looks for. Without it they guess, or write to ask.",
+          contract: "A contractor invoice and a local employment contract are different jobs for someone in Brazil: taxes, benefits and notice all change.",
+          hours: "Overlap sets the person's daily schedule. A named time zone lets them do the math before applying.",
+          pay: "Candidates in Brazil invoice in USD or EUR; saying the currency removes a round of email.",
+          language: "Senior engineers decide to apply based on how much live English the job and the interviews take.",
+          process: "People who already have a job plan interviews around it. Stages and total time tell them if they can commit.",
+        };
+
+        function checkWhere(sents) {
+          var excl = [], opens = [], restricts = [], globals = [], market = [], vague = [];
+          sents.forEach(function (s) {
+            var t = s.t;
+            if (EXCLUDE.some(function (re) { return re.test(t); })) {
+              excl.push(s);
+              return;
+            }
+            var nm = RE_NAMED.exec(t);
+            if (nm) {
+              if (!CTX.test(t) && MARKET.test(t)) market.push(s);
+              else opens.push({ s: s, term: termName(nm[1]), strong: WHERE_VERB.test(t) ? 0 : 1 });
+              return;
+            }
+            var hit = false;
+            var scoped = SCOPED.test(t);
+            for (var i = 0; i < RESTRICT.length; i++) {
+              var r = matchRule(RESTRICT[i], t);
+              if (r) {
+                if (!scoped) restricts.push({ s: s, country: r.country, boiler: !!RESTRICT[i].boiler });
+                hit = true;
+                break;
+              }
+            }
+            RE_GLOBAL.lastIndex = 0;
+            var g;
+            while ((g = RE_GLOBAL.exec(t))) {
+              var before = t.slice(0, g.index);
+              var after = t.slice(g.index + g[0].length);
+              if (MKT_BEFORE.test(before) || MKT_AFTER.test(after)) continue;
+              if (!CTX.test(t) && (MARKET.test(t) || GLOBAL_NOISE.test(t))) continue;
+              globals.push(s);
+              hit = true;
+              break;
+            }
+            if (!hit) {
+              for (var v = 0; v < VAGUE.length; v++) {
+                if (VAGUE[v].re.test(t)) {
+                  vague.push({ s: s, say: VAGUE[v].say });
+                  break;
+                }
+              }
+            }
+          });
+          /* The sentence that speaks about where the person lives comes before one that only mentions the place. */
+          opens.sort(function (a, b) {
+            return a.strong - b.strong || TERM_RANK[a.term] - TERM_RANK[b.term];
+          });
+
+          var c = { id: "where", label: "Where", why: WHY.where, quotes: [], restrict: null, proof: null };
+          var open = opens[0];
+          var rest = restricts[0];
+          if (excl.length) {
+            c.state = "clear";
+            c.variant = "closed";
+            c.country = "outside Brazil";
+            c.finding = "Says it clearly: the role is not open to Brazil.";
+            c.quotes.push({ s: excl[0], role: "clear", tag: "Says no to Brazil" });
+          } else if ((open || globals.length) && rest) {
+            var what = open ? open.term : "the world";
+            c.state = "conflict";
+            c.variant = "conflict";
+            c.restrict = rest;
+            c.country = rest.country;
+            c.finding = "One sentence opens the role to " + what + ". Another limits it to " + rest.country + ". A candidate cannot tell which one wins.";
+            if (rest.boiler) c.tip = "The second one reads like standard legal text. Candidates take it literally.";
+            var os = open ? open.s : globals[0];
+            if (os === rest.s) c.quotes.push({ s: os, role: "conflict", tag: "Opens and limits in the same sentence" });
+            else {
+              c.quotes.push({ s: os, role: "conflict", tag: "Opens the role" });
+              c.quotes.push({ s: rest.s, role: "conflict", tag: rest.boiler ? "Limits it · standard legal text" : "Limits it" });
+            }
+          } else if (open) {
+            c.state = "clear";
+            c.variant = "open-named";
+            c.finding = open.term === "Brazil" ? "Says it clearly: open to Brazil." : "Says it clearly: open to " + open.term + ", which includes Brazil.";
+            c.quotes.push({ s: open.s, role: "clear", tag: "Opens the role" });
+            c.proof = open.s;
+          } else if (rest) {
+            c.state = "clear";
+            c.variant = "closed";
+            c.restrict = rest;
+            c.country = rest.country;
+            c.finding = "Says it clearly: the role is limited to " + rest.country + ". An engineer in Brazil can tell it is not for them.";
+            c.quotes.push({ s: rest.s, role: "clear", tag: rest.boiler ? "Limits it · standard legal text" : "Limits it" });
+          } else if (globals.length) {
+            c.state = "clear";
+            c.variant = "open-global";
+            c.finding = "Says the role is open worldwide, and nothing else in the post limits it.";
+            c.tip = "Naming Brazil or Latin America reads stronger than a general worldwide.";
+            c.quotes.push({ s: globals[0], role: "clear", tag: "Opens the role" });
+            c.proof = globals[0];
+          } else if (market.length) {
+            c.state = "unclear";
+            c.variant = "market";
+            c.finding = "Mentions the region as a market, not as a place it hires.";
+            c.quotes.push({ s: market[0], role: "unclear", tag: "Market, not hiring" });
+          } else if (vague.length) {
+            c.state = "unclear";
+            c.variant = "vague";
+            c.finding = vague[0].say;
+            vague.slice(0, 2).forEach(function (v) {
+              c.quotes.push({ s: v.s, role: "unclear", tag: "Does not answer" });
+            });
+          } else {
+            c.state = "unclear";
+            c.variant = "none";
+            c.finding = "The post never says where the person can live.";
+          }
+          c.opensToWorld = !!(open || globals.length);
+          return c;
+        }
+
+        /* ---------- 3. Contract ---------- */
+
+        var CONTRACT = [
+          {
+            type: "contractor",
+            name: "independent contractor, paid by invoice",
+            res: [
+              /\b(?:independent\s+)?contractors?\b/i,
+              /\bcontract(?:or)?\s+(?:role|position|basis|engagement|agreement)\b/i,
+              /\bB2B\s+(?:contract|agreement|basis|invoic\w+|arrangement|engagement|setup|model)\b|\b(?:on\s+a|via|through|under\s+a|as)\s+B2B\b|\(B2B\b/,
+              /\b(?:monthly|weekly|bi-?weekly)\s+invoic\w+|\binvoic\w+\s+(?:us|the\s+company|monthly|in\s+(?:USD|EUR|GBP|US\s+dollars|euros?))\b|\b(?:send|submit|issue|raise|by|via|against)\s+(?:us\s+)?(?:an?\s+|your\s+)?(?:monthly\s+)?invoic\w+/i,
+              /\b1099\b/,
+              /\bfreelanc(?:e|er|ing)\b/i,
+            ],
+          },
+          { type: "eor", name: "employment through an employer of record", res: [/\bemployer[\s-]of[\s-]record\b/i, /\bEOR\b/] },
+          { type: "employee", name: "employee on the company payroll", res: [/\bfull[\s-]time\s+employees?\b/i, /\bW-?2\b/, /\bpermanent\s+employees?\b/i, /\bemployment\s+contract\b/i, /\bsalaried\s+employees?\b/i, /\bCLT\b/] },
+        ];
+        var US_BENEFITS = [
+          [/\b401\s?\(?k\)?/i, "401(k)"],
+          [/(?:\bUS|\bU\.S\.)\s+health\s?(?:care)?(?:\s+(?:insurance|plan|coverage))?/, "US health insurance"],
+          [/\b(?:medical|health),\s+dental(?:,?\s+and\s+vision)?\b/i, "medical and dental plan"],
+          [/\bW-?2\b/, "W-2"],
+          [/\b(?:FSA|HSA)\b/, "FSA or HSA"],
+        ];
+
+        function joinAnd(a) {
+          if (a.length < 2) return a.join("");
+          return a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+        }
+
+        function checkContract(sents, where) {
+          var c = { id: "contract", label: "Contract", why: WHY.contract, quotes: [], benefits: [] };
+          var found = [];
+          CONTRACT.forEach(function (k) {
+            for (var i = 0; i < sents.length; i++) {
+              for (var j = 0; j < k.res.length; j++) {
+                if (k.res[j].test(sents[i].t)) {
+                  found.push({ type: k.type, name: k.name, s: sents[i] });
+                  return;
+                }
+              }
+            }
+          });
+          var usb = [];
+          sents.forEach(function (s) {
+            if (SCOPED.test(s.t)) return;
+            var names = [];
+            US_BENEFITS.forEach(function (b) {
+              if (b[0].test(s.t)) names.push(b[1]);
+            });
+            if (names.length) usb.push({ s: s, names: names });
+          });
+          var allNames = [];
+          usb.forEach(function (u) {
+            u.names.forEach(function (n) {
+              if (allNames.indexOf(n) === -1) allNames.push(n);
+            });
+          });
+          c.benefits = allNames;
+          var abroad = found.some(function (f) {
+            return f.type === "contractor" || f.type === "eor";
+          });
+          if (usb.length && where.opensToWorld && !abroad) {
+            c.state = "conflict";
+            c.variant = "us-benefits";
+            c.finding = "The post reads as open beyond the United States, but the benefits only exist on US payroll (" + joinAnd(allNames) + "). A candidate in Brazil cannot tell what contract they would get.";
+            usb.slice(0, 2).forEach(function (u) {
+              c.quotes.push({ s: u.s, role: "conflict", tag: "US payroll only" });
+            });
+          } else if (found.length) {
+            c.state = "clear";
+            c.variant = found[0].type;
+            c.finding = "Says it clearly: " + found[0].name + ".";
+            c.quotes.push({ s: found[0].s, role: "clear", tag: "Names the contract" });
+          } else if (usb.length) {
+            c.state = "unclear";
+            c.variant = "benefits-only";
+            c.finding = "Lists US benefits (" + joinAnd(allNames) + ") but never names the contract type.";
+            c.quotes.push({ s: usb[0].s, role: "unclear", tag: "Does not answer" });
+          } else {
+            c.state = "unclear";
+            c.variant = "none";
+            c.finding = "The post never says how the person is engaged: contractor, employer of record or employee.";
+          }
+          return c;
+        }
+
+        /* ---------- 4. Hours ---------- */
+
+        var ZONES = { PST: -8, PDT: -7, PT: -8, MST: -7, MDT: -6, MT: -7, CST: -6, CDT: -5, CT: -6, EST: -5, EDT: -4, ET: -5, UTC: 0, GMT: 0, WET: 0, BST: 1, CET: 1, CEST: 2, EET: 2, BRT: -3 };
+        var ZONE_NAMES = [
+          [/\bcentral\s+european(?:\s+standard|\s+summer)?\s+time\b/i, "CET"],
+          [/\b(?:US\s+|U\.S\.\s+)?pacific(?:\s+standard|\s+daylight)?\s+(?:time\s?zone|time|hours)\b|\b(?:US|U\.S\.)\s+Pacific\b|\bwest\s+coast\b/i, "PT"],
+          [/\b(?:US\s+|U\.S\.\s+)?eastern(?:\s+standard|\s+daylight)?\s+(?:time\s?zone|time|hours)\b|\b(?:US|U\.S\.)\s+Eastern\b|\beast\s+coast\b/i, "ET"],
+          [/\b(?:US\s+|U\.S\.\s+)?central(?:\s+standard|\s+daylight)?\s+(?:time\s?zone|time)\b|\b(?:US|U\.S\.)\s+Central\b/i, "CT"],
+          [/\b(?:US\s+|U\.S\.\s+)?mountain(?:\s+standard|\s+daylight)?\s+(?:time\s?zone|time)\b/i, "MT"],
+          [/\b(?:UK|U\.K\.|London|British)\s+(?:time|hours)\b/, "GMT"],
+          [/\bbras[i\u00ed]lia\s+time\b/i, "BRT"],
+        ];
+        var NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 };
+
+        function readOffset(s) {
+          var p = String(s).replace(/[\u2212\u2013]/g, "-").replace(/\s+/g, "").split(":");
+          var h = parseInt(p[0], 10);
+          var min = p[1] ? parseInt(p[1], 10) / 60 : 0;
+          return /^-/.test(p[0]) ? h - min : h + min;
+        }
+        function fmtUTC(o) {
+          if (o === 0) return "UTC";
+          var a = Math.abs(o);
+          var h = Math.floor(a);
+          var mi = Math.round((a - h) * 60);
+          return "UTC" + (o > 0 ? "+" : "-") + h + (mi ? ":" + (mi < 10 ? "0" : "") + mi : "");
+        }
+        function fmtN(n) {
+          return String(Math.round(Math.abs(n) * 10) / 10);
+        }
+        function hoursWord(n) {
+          return fmtN(n) + (Math.abs(n) === 1 ? " hour" : " hours");
+        }
+        function fmtH(x) {
+          x = ((x % 24) + 24) % 24;
+          var h = Math.floor(x);
+          var mi = Math.round((x - h) * 60);
+          return h + ":" + (mi < 10 ? "0" : "") + mi;
+        }
+        function zoneLabel(z) {
+          return z.explicit || z.n === "UTC" ? z.n : z.n + " (" + fmtUTC(z.o) + ")";
+        }
+
+        function findZone(t) {
+          var c = [];
+          var m = /\b(UTC|GMT)\s*([+\-\u2212\u2013]\s*\d{1,2}(?::\d{2})?)(?!\d)/.exec(t);
+          if (m) {
+            var o = readOffset(m[2]);
+            c.push({ i: m.index, n: fmtUTC(o), o: o, explicit: true });
+          }
+          m = /\b(PST|PDT|MST|MDT|CST|CDT|EST|EDT|CET|CEST|BST|WET|EET|BRT|UTC|GMT)\b/.exec(t);
+          if (m) c.push({ i: m.index, n: m[1], o: ZONES[m[1]] });
+          m = /(?:\d\s*(?:[ap]\.?m\.?)?\s*|\(\s*|\boverlap\s+with\s+)(PT|MT|CT|ET)\b|\b(PT|MT|CT|ET)\s+(?:time|hours|time\s?zone|business)/.exec(t);
+          if (m) {
+            var s = m[1] || m[2];
+            c.push({ i: m.index + m[0].indexOf(s), n: s, o: ZONES[s] });
+          }
+          ZONE_NAMES.forEach(function (z) {
+            var mm = z[0].exec(t);
+            if (mm) c.push({ i: mm.index, n: z[1], o: ZONES[z[1]] });
+          });
+          c.sort(function (a, b) {
+            return a.i - b.i;
+          });
+          return c[0] || null;
+        }
+
+        /* Hours in common between [A, B] (already on Brasília's clock) and a 9:00 to 18:00 day in Brasília. */
+        function overlapWin(A, B) {
+          var best = null;
+          [-24, 0, 24].forEach(function (k) {
+            var a = Math.max(9, A + k);
+            var b = Math.min(18, B + k);
+            if (b > a && (!best || b - a > best[1] - best[0])) best = [a, b];
+          });
+          return best;
+        }
+        /* A 9:00 to 18:00 day in a zone with offset o, seen from Brasília. */
+        function sharedDay(o) {
+          var d = BRT - o;
+          var win = overlapWin(9 + d, 18 + d);
+          return { diff: d, a: 9 + d, b: 18 + d, shared: win ? win[1] - win[0] : 0, win: win };
+        }
+
+        function to24(h, min, ap) {
+          h = Number(h);
+          if (ap) {
+            var pm = /^p/i.test(ap);
+            if (pm && h < 12) h += 12;
+            if (!pm && h === 12) h = 0;
+          }
+          return h + (min ? Number(min) / 60 : 0);
+        }
+        function readClock(t) {
+          var re = /\b(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?\s*(?:to|until|till|[\u2013\u2014-])\s*(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?/gi;
+          var m;
+          while ((m = re.exec(t))) {
+            var hasAp = !!m[6];
+            var hasMin = m[2] != null && m[5] != null;
+            if (!hasAp && !hasMin) continue;
+            if (Number(m[1]) > 23 || Number(m[4]) > 23) continue;
+            var z = findZone(t.slice(m.index + m[0].length));
+            if (!z || z.i > 4) continue;
+            var ap1 = m[3];
+            if (!ap1 && hasAp) ap1 = /^p/i.test(m[6]) && Number(m[1]) < Number(m[4]) && Number(m[4]) !== 12 ? "pm" : "am";
+            var a = to24(m[1], m[2], ap1);
+            var b = to24(m[4], m[5], m[6]);
+            if (b <= a) b += 24;
+            return { zone: z, a: a, b: b, original: m[0].trim() + " " + z.n };
+          }
+          return null;
+        }
+
+        var SEP = String.raw`(?:\s+(?:to|and|through|thru|until|till)\s+|\s*[\u2013\u2014\-\/]\s*)`;
+        var OFF = String.raw`[+\-\u2212\u2013]\s*\d{1,2}(?::\d{2})?`;
+        var RE_RANGE = new RegExp(String.raw`\b(?:UTC|GMT)\s*(` + OFF + String.raw`)?` + SEP + String.raw`(?:(?:UTC|GMT)\s*(` + OFF + String.raw`)?|(` + OFF + String.raw`))`);
+        var RE_PM = /\b(?:UTC|GMT)\s*(?:\u00b1|\+\/[-\u2212]|\+-)\s*(\d{1,2})\b/;
+        var RE_WITHIN = /(?:\bwithin\s+(?:\+\/-\s*|\u00b1\s*|plus\s+or\s+minus\s+)?|\+\/-\s*|\u00b1\s*)(\d{1,2}|one|two|three|four|five|six|seven|eight)\s*-?\s*(?:hours?|hrs?)\s+(?:of|from)\b/i;
+        var RE_REGION = /\b(US|U\.S\.|North\s+American?|American|European?|EU|EMEA)\s+(?:time\s?zones?|timezones?|business\s+hours|working\s+hours|hours)\b/;
+        var RE_ASK = /\b(\d{1,2}|one|two|three|four|five|six|seven|eight)\s*\+?\s*-?\s*(?:hours?|hrs?)\s+(?:of\s+)?(?:daily\s+)?(?:working\s+)?(?:time\s+)?overlap|\boverlap(?:ping)?\s+(?:of\s+)?(?:at\s+least\s+)?(\d{1,2}|one|two|three|four|five|six|seven|eight)\s*\+?\s*(?:hours?|hrs?)/i;
+        var RE_ASYNC = /\bno\s+(?:fixed|set|core|required)\s+(?:working\s+)?hours\b|\bfully\s+async(?:hronous)?\b|\b(?:set|choose|pick)\s+your\s+own\s+(?:hours|schedule)\b|\bwork\s+(?:whenever|when)\s+you\s+(?:want|like)\b/i;
+        var RE_HOURS_VAGUE = /\bflexible\s+(?:working\s+)?(?:hours|schedule)\b|\bcore\s+hours\b|\boverlap\b|\bbusiness\s+hours\b|\bworking\s+hours\b|\btime\s?zones?\b|\basync(?:hronous(?:ly)?)?\b/i;
+
+        function readHours(t) {
+          var m = RE_RANGE.exec(t);
+          if (m && (m[1] || m[2] || m[3])) {
+            var lo = m[1] ? readOffset(m[1]) : 0;
+            var hi = m[2] ? readOffset(m[2]) : m[3] ? readOffset(m[3]) : 0;
+            if (lo > hi) {
+              var x = lo;
+              lo = hi;
+              hi = x;
+            }
+            return { kind: "range", lo: lo, hi: hi };
+          }
+          m = RE_PM.exec(t);
+          if (m) return { kind: "range", lo: -Number(m[1]), hi: Number(m[1]) };
+          m = RE_WITHIN.exec(t);
+          if (m) {
+            var z = findZone(t.slice(m.index + m[0].length));
+            if (z && z.i <= 30) return { kind: "within", zone: z, n: NUM[m[1].toLowerCase()] || Number(m[1]) };
+          }
+          m = RE_REGION.exec(t);
+          if (m) {
+            var us = /^(?:US|U\.S\.|North|American)/.test(m[1]);
+            return { kind: "region", us: us, lo: us ? -8 : 0, hi: us ? -5 : 2 };
+          }
+          var clock = readClock(t);
+          var zone = clock ? clock.zone : findZone(t);
+          if (!zone) return null;
+          return { kind: "zone", zone: zone, clock: clock };
+        }
+
+        function diffText(d, label) {
+          if (d === 0) return "Brasília (UTC-3) is on the same time as " + label;
+          return "Brasília (UTC-3) is " + hoursWord(d) + (d > 0 ? " ahead of " : " behind ") + label;
+        }
+
+        function checkHours(sents) {
+          var c = { id: "hours", label: "Hours", why: WHY.hours, quotes: [], data: null };
+          var found = [];
+          var ask = null, asyncS = null, vagueS = null;
+          sents.forEach(function (s) {
+            var h = readHours(s.t);
+            if (h) found.push({ s: s, h: h });
+            var a = RE_ASK.exec(s.t);
+            if (a && ask == null) {
+              var raw = (a[1] || a[2]).toLowerCase();
+              ask = NUM[raw] || Number(raw);
+            }
+            if (!asyncS && RE_ASYNC.test(s.t)) asyncS = s;
+            if (!vagueS && !h && RE_HOURS_VAGUE.test(s.t)) vagueS = s;
+          });
+          var withClock = found.filter(function (f) {
+            return f.h.kind === "zone" && f.h.clock;
+          })[0];
+          var main = withClock || found[0];
+
+          if (main) {
+            var h = main.h;
+            c.state = "clear";
+            c.variant = h.kind;
+            c.quotes.push({ s: main.s, role: "clear", tag: "Names the hours" });
+            if (h.kind === "zone") {
+              var z = h.zone;
+              var label = zoneLabel(z);
+              var sd = sharedDay(z.o);
+              if (h.clock) {
+                var A = h.clock.a + sd.diff;
+                var B = h.clock.b + sd.diff;
+                var win = overlapWin(A, B);
+                var sh = win ? win[1] - win[0] : 0;
+                c.finding = h.clock.original + " is " + fmtH(A) + " to " + fmtH(B) + " in Brasília. " + diffText(sd.diff, label) + ". " + fmtN(sh) + " of those " + hoursWord(h.clock.b - h.clock.a) + " fall inside a 9:00 to 18:00 day in Brasília.";
+                c.data = { zone: z.n, offset: z.o, diff: sd.diff, shared: sh, a: A, b: B, clock: true, brFrom: fmtH(A), brTo: fmtH(B), ask: ask };
+              } else {
+                c.finding = "Names " + label + ". " + diffText(sd.diff, label) + ". A 9:00 to 18:00 day on both sides shares " + hoursWord(sd.shared) + (sd.win ? " (" + fmtH(sd.win[0]) + " to " + fmtH(sd.win[1]) + " in Brasília)" : "") + ".";
+                if (ask != null) c.finding += ask <= sd.shared ? " The post asks for " + ask + ": that fits." : " The post asks for " + ask + ": more than a regular day gives.";
+                c.data = { zone: z.n, offset: z.o, diff: sd.diff, shared: sd.shared, a: sd.a, b: sd.b, clock: false, ask: ask };
+              }
+              if (asyncS && h.clock) {
+                c.state = "conflict";
+                c.variant = "async-and-fixed";
+                c.finding = "One sentence says no fixed hours. Another sets fixed hours: " + c.finding;
+                c.quotes = [{ s: asyncS, role: "conflict", tag: "No fixed hours" }];
+                if (main.s !== asyncS) c.quotes.push({ s: main.s, role: "conflict", tag: "Fixed hours" });
+              }
+            } else if (h.kind === "range") {
+              var inside = h.lo <= BRT && BRT <= h.hi;
+              var dist = BRT < h.lo ? h.lo - BRT : BRT - h.hi;
+              c.finding = "The range " + fmtUTC(h.lo) + " to " + fmtUTC(h.hi) + (inside ? " includes Brasília (UTC-3)." : " leaves Brasília (UTC-3) out by " + hoursWord(dist) + ".");
+              c.data = { range: [h.lo, h.hi], inside: inside };
+            } else if (h.kind === "within") {
+              var d = BRT - h.zone.o;
+              var ok = Math.abs(d) <= h.n;
+              c.finding = "Asks to be within " + hoursWord(h.n) + " of " + zoneLabel(h.zone) + ". " + diffText(d, zoneLabel(h.zone)) + ": " + (ok ? "inside" : "outside") + " that window.";
+              c.data = { zone: h.zone.n, offset: h.zone.o, diff: d, inside: ok };
+            } else {
+              var s1 = sharedDay(h.lo), s2 = sharedDay(h.hi);
+              var dmin = Math.min(Math.abs(s1.diff), Math.abs(s2.diff)), dmax = Math.max(Math.abs(s1.diff), Math.abs(s2.diff));
+              var smin = Math.min(s1.shared, s2.shared), smax = Math.max(s1.shared, s2.shared);
+              c.finding = (h.us ? "US" : "European") + " time zones run from " + fmtUTC(h.lo) + " to " + fmtUTC(h.hi) + ". Brasília (UTC-3) is " + fmtN(dmin) + " to " + hoursWord(dmax) + (s1.diff > 0 ? " ahead" : " behind") + ", so a 9:00 to 18:00 day on both sides shares " + fmtN(smin) + " to " + hoursWord(smax) + ".";
+              c.tip = "Naming one zone lets the candidate do the exact math.";
+              c.data = { range: [h.lo, h.hi], sharedMin: smin, sharedMax: smax };
+            }
+          } else if (asyncS) {
+            c.state = "clear";
+            c.variant = "async";
+            c.finding = "Says it clearly: no fixed hours.";
+            c.quotes.push({ s: asyncS, role: "clear", tag: "Names the hours" });
+          } else if (vagueS) {
+            c.state = "unclear";
+            c.variant = "vague";
+            c.finding = "Mentions hours, but gives no time zone to do the math with.";
+            c.quotes.push({ s: vagueS, role: "unclear", tag: "Does not answer" });
+          } else {
+            c.state = "unclear";
+            c.variant = "none";
+            c.finding = "The post never names a time zone or hours of overlap.";
+          }
+          return c;
+        }
+
+        /* ---------- 5. Pay ---------- */
+
+        var CUR = String.raw`US\$|R\$|C\$|A\$|\$|USD|EUR|GBP|BRL|CAD|AUD|\u20ac|\u00a3`;
+        var NUMP = String.raw`\d{1,3}(?:[,.]\d{3})+|\d+(?:\.\d+)?`;
+        var RE_AMT_A = new RegExp(String.raw`(` + CUR + String.raw`)\s?(` + NUMP + String.raw`)(?!\d)\s?(k\b)?(?!\s?(?:M|MM|B|bn|million|billion)\b)`, "gi");
+        var RE_AMT_B = new RegExp(String.raw`(` + NUMP + String.raw`)(?!\d)\s?(k)?\s?(USD|EUR|GBP|BRL|CAD|AUD|dollars|euros|pounds)\b`, "gi");
+        var RE_PERIOD = /\bper\s+(?:hour|month|year|annum)\b|\/\s?(?:h|hr|hour|mo|month|y|yr|year)\b|\bhourly\b|\bmonthly\b|\bannual(?:ly)?\b|\byearly\b|\ba\s+(?:month|year)\b/i;
+        var RE_NOT_PAY = /\b(?:raised|funding|series\s+[A-E]\b|ARR|revenue|valuation|processed|volume)\b/i;
+        var RE_AFTER_PERK = /^\s*(?:[\w-]+\s+){0,3}(?:bonus|stipend|budget|allowance|credits?)\b/i;
+        var RE_PAY_US = /(?:\bU\.S\.|\bUS(?![$A-Za-z])|\bUnited\s+States\b|\bCalifornia\b|\bNew\s+York\b|\bNYC\b|\bColorado\b|\bWashington\b|\bSan\s+Francisco\b|\bBay\s+Area\b)/;
+        var RE_PAY_VAGUE = /\bcompetitive\s+(?:salary|compensation|pay|package|rates?)\b|\bmarket[\s-]rate\b|\b(?:salary|compensation|pay)\b[^.;]{0,40}\b(?:depends|depending|based\s+on|commensurate|DOE|negotiable)\b|\bcommensurate\s+with\b/i;
+        var RE_PAY_WORD = /\bsalary\b|\bcompensation\b|\bpay\s+range\b/i;
+        var RE_CUR_ONLY = /\b(?:paid|payment|pay|invoic\w+|salary|compensation|range)\b[^.;]{0,40}(?:\b(USD|EUR|GBP)\b|\bUS\s+dollars\b|\beuros\b)/i;
+
+        function curName(s) {
+          var k = s.toUpperCase();
+          if (k === "$") return "$";
+          if (k === "US$" || k === "DOLLARS") return "USD";
+          if (k === "\u20ac" || k === "EUROS") return "EUR";
+          if (k === "\u00a3" || k === "POUNDS") return "GBP";
+          if (k === "R$") return "BRL";
+          if (k === "C$") return "CAD";
+          if (k === "A$") return "AUD";
+          return k;
+        }
+        function numVal(s, k) {
+          var v = /[,.]\d{3}/.test(s) ? Number(s.replace(/[,.]/g, "")) : Number(s);
+          return k ? v * 1000 : v;
+        }
+
+        function payAmounts(t) {
+          var out = [];
+          if (RE_NOT_PAY.test(t)) return out;
+          var period = RE_PERIOD.test(t);
+          var m;
+          RE_AMT_A.lastIndex = 0;
+          while ((m = RE_AMT_A.exec(t))) {
+            var v = numVal(m[2], m[3]);
+            if (RE_AFTER_PERK.test(t.slice(m.index + m[0].length))) continue;
+            if (v >= 1000 || period) out.push({ cur: curName(m[1]), v: v, end: m.index + m[0].length });
+          }
+          RE_AMT_B.lastIndex = 0;
+          while ((m = RE_AMT_B.exec(t))) {
+            var v2 = numVal(m[1], m[2]);
+            if (RE_AFTER_PERK.test(t.slice(m.index + m[0].length))) continue;
+            if (v2 >= 1000 || period) out.push({ cur: curName(m[3]), v: v2, end: m.index + m[0].length });
+          }
+          return out;
+        }
+
+        function checkPay(sents, where) {
+          var c = { id: "pay", label: "Pay", why: WHY.pay, quotes: [] };
+          var hit = null, vagueS = null, curS = null, wordS = null;
+          sents.forEach(function (s) {
+            var a = payAmounts(s.t);
+            if (a.length && !hit) {
+              var range = a.length > 1 || /^\s*(?:to|and|[-\u2013\u2014])\s*\d/.test(s.t.slice(a[0].end));
+              hit = { s: s, cur: a[0].cur, range: range };
+            }
+            if (!vagueS && RE_PAY_VAGUE.test(s.t)) vagueS = s;
+            if (!curS) {
+              var cm = RE_CUR_ONLY.exec(s.t);
+              if (cm) curS = { s: s, cur: cm[1] ? cm[1].toUpperCase() : /euros/i.test(cm[0]) ? "EUR" : "USD" };
+            }
+            if (!wordS && RE_PAY_WORD.test(s.t)) wordS = s;
+          });
+          if (hit && RE_PAY_US.test(hit.s.t) && where.variant !== "closed") {
+            c.state = "unclear";
+            c.variant = "us-range";
+            c.finding = "The figure is written for US locations. A candidate in Brazil cannot tell if it applies to them.";
+            c.quotes.push({ s: hit.s, role: "unclear", tag: "Written for the US" });
+          } else if (hit) {
+            c.state = "clear";
+            c.variant = "stated";
+            c.currency = hit.cur === "$" ? "USD" : hit.cur;
+            c.finding = "Says it clearly: " + (hit.cur === "$" ? "dollars" : hit.cur) + ", with a " + (hit.range ? "range" : "figure") + ".";
+            if (hit.cur === "$") c.tip = "Most candidates read $ as USD. Writing USD removes the doubt.";
+            c.quotes.push({ s: hit.s, role: "clear", tag: "Names the pay" });
+          } else if (curS) {
+            c.state = "unclear";
+            c.variant = "currency-only";
+            c.currency = curS.cur;
+            c.finding = "Names the currency (" + curS.cur + "), not the range.";
+            c.quotes.push({ s: curS.s, role: "unclear", tag: "Half an answer" });
+          } else if (vagueS || wordS) {
+            c.state = "unclear";
+            c.variant = "vague";
+            c.finding = "Mentions pay without a number or a currency.";
+            c.quotes.push({ s: vagueS || wordS, role: "unclear", tag: "Does not answer" });
+          } else {
+            c.state = "unclear";
+            c.variant = "none";
+            c.finding = "The post never mentions pay or currency.";
+          }
+          return c;
+        }
+
+        /* ---------- 6. Language ---------- */
+
+        var RE_ENG = /\benglish\b/i;
+        var RE_LEVEL = /\bfluen\w+|\bproficien\w+|\badvanced\b|\bprofessional\b|\bnative\b|\bstrong\b|\bexcellent\b|\bintermediate\b|\bconversational\b|\bC1\b|\bC2\b|\bB2\b|\bworking\s+language\b|\bwritten\s+and\s+(?:spoken|verbal)\b|\brequired\b|\bmust\b|\bcomfortable\b|\bgood\b/i;
+        var RE_INT_LANG = /\binterviews?\b[^.;]{0,60}\b(?:english|portuguese)\b|\b(?:english|portuguese)\b[^.;]{0,40}\binterviews?\b|\b(?:process|calls?|conversations?)\s+(?:is|are|will\s+be|happens?|runs?)\s+(?:conducted\s+|held\s+|entirely\s+|fully\s+)?in\s+english\b/i;
+        var RE_COMM = /\bcommunication\s+skills\b|\bcommunicat(?:e|es|or)\s+(?:clearly|well|effectively)\b|\b(?:written|verbal)\s+communication\b/i;
+
+        function checkLanguage(sents) {
+          var c = { id: "language", label: "Language", why: WHY.language, quotes: [] };
+          var level = null, inter = null, comm = null;
+          sents.forEach(function (s) {
+            if (!inter && RE_INT_LANG.test(s.t)) inter = s;
+            if (!level && RE_ENG.test(s.t) && RE_LEVEL.test(s.t) && !(RE_INT_LANG.test(s.t) && !/\bfluen|\bproficien|\badvanced|\bC1\b|\bC2\b|\bB2\b|\bintermediate/i.test(s.t))) level = s;
+            if (!comm && RE_COMM.test(s.t) && !RE_ENG.test(s.t)) comm = s;
+          });
+          if (level && inter) {
+            c.state = "clear";
+            c.variant = "both";
+            c.finding = "Says it clearly: the English level and the interview language.";
+            c.quotes.push({ s: level, role: "clear", tag: "Level" });
+            if (inter !== level) c.quotes.push({ s: inter, role: "clear", tag: "Interviews" });
+          } else if (level) {
+            c.state = "unclear";
+            c.variant = "level-only";
+            c.finding = "States the English level. Does not say if the interviews are in English.";
+            c.quotes.push({ s: level, role: "unclear", tag: "Half an answer" });
+          } else if (inter) {
+            c.state = "unclear";
+            c.variant = "interviews-only";
+            c.finding = "Says the interview language. Does not state the level expected on the job.";
+            c.quotes.push({ s: inter, role: "unclear", tag: "Half an answer" });
+          } else if (comm) {
+            c.state = "unclear";
+            c.variant = "vague";
+            c.finding = '"Communication skills" is not a language level.';
+            c.quotes.push({ s: comm, role: "unclear", tag: "Does not answer" });
+          } else {
+            c.state = "unclear";
+            c.variant = "none";
+            c.finding = "The post never says what level of English it expects, or the interview language.";
+          }
+          return c;
+        }
+
+        /* ---------- 7. Process ---------- */
+
+        var STEP_TERMS = [
+          /\bintro(?:ductory)?\s+(?:call|chat|conversation)\b/i,
+          /\brecruiter\s+(?:call|screen|chat)\b|\bscreening\s+call\b|\bphone\s+screen\b/i,
+          /\btech(?:nical)?\s+(?:interview|screen|conversation|round)\b/i,
+          /\bcoding\s+(?:interview|challenge|exercise|test|task)\b|\blive\s+coding\b/i,
+          /\btake[\s-]home\b/i,
+          /\bsystem\s+design\s+(?:interview|round|session|exercise|conversation)\b/i,
+          /\bpair(?:ing|\s+programming)\s+(?:session|interview|exercise|round)\b/i,
+          /\b(?:culture|values|behaviou?ral)\s+(?:fit\s+)?(?:interview|conversation|chat)\b/i,
+          /\bteam\s+(?:interview|conversation|chat)\b|\bpanel\s+interview\b/i,
+          /\bfinal\s+(?:interview|conversation|round|call)\b/i,
+          /\bhiring\s+manager\s+(?:interview|call|chat|conversation)\b/i,
+        ];
+        var RE_STEP_COUNT = /\b(\d|two|three|four|five|six)[\s-]+(?:stages?|steps?|rounds?|interviews?)\b/i;
+        var RE_PROC_CTX = /\b(?:process|interviews?|stages?|steps?|rounds?|decision|hear\s+back|first\s+call)\b/i;
+        var RE_DUR = /\b(?:takes?|lasts?|within|about|around|approximately|usually|typically|up\s+to)\b[^.;]{0,30}?\b(\d{1,2}|one|two|three|four|five|six|a\s+few|a\s+couple\s+of)(?:\s*(?:to|-|\u2013|or)\s*(?:\d{1,2}|two|three|four|five|six))?\s+(?:business\s+|working\s+|calendar\s+)?(?:days?|weeks?|months?)\b/i;
+        var RE_PROC_VAGUE = /\b(?:interview|hiring|recruit(?:ing|ment)|selection)\s+process\b/i;
+
+        function checkProcess(sents) {
+          var c = { id: "process", label: "Process", why: WHY.process, quotes: [] };
+          var seen = {};
+          var distinct = 0;
+          var best = null, bestN = 0, bestIdx = -1, countS = null, countIdx = -1, vagueS = null;
+          sents.forEach(function (s, idx) {
+            var n = 0;
+            STEP_TERMS.forEach(function (re, k) {
+              if (re.test(s.t)) {
+                n++;
+                if (!seen[k]) {
+                  seen[k] = true;
+                  distinct++;
+                }
+              }
+            });
+            if (n > bestN) {
+              bestN = n;
+              best = s;
+              bestIdx = idx;
+            }
+            if (!countS && RE_STEP_COUNT.test(s.t) && RE_PROC_CTX.test(s.t)) {
+              countS = s;
+              countIdx = idx;
+            }
+            if (!vagueS && RE_PROC_VAGUE.test(s.t)) vagueS = s;
+          });
+          var steps = distinct >= 2 ? best : countS;
+          var stepsIdx = distinct >= 2 ? bestIdx : countIdx;
+          var dur = null;
+          sents.forEach(function (s, idx) {
+            if (dur || !RE_DUR.test(s.t)) return;
+            if (RE_PROC_CTX.test(s.t) || (steps && Math.abs(idx - stepsIdx) <= 1)) dur = s;
+          });
+          if (steps && dur) {
+            c.state = "clear";
+            c.variant = "both";
+            c.finding = "Says it clearly: the stages and how long they take.";
+            c.quotes.push({ s: steps, role: "clear", tag: "Stages" });
+            if (dur !== steps) c.quotes.push({ s: dur, role: "clear", tag: "Duration" });
+          } else if (steps) {
+            c.state = "unclear";
+            c.variant = "steps-only";
+            c.finding = "Lists the stages. Does not say how long the process takes.";
+            c.quotes.push({ s: steps, role: "unclear", tag: "Half an answer" });
+          } else if (dur) {
+            c.state = "unclear";
+            c.variant = "duration-only";
+            c.finding = "Says how long it takes. Does not list the stages.";
+            c.quotes.push({ s: dur, role: "unclear", tag: "Half an answer" });
+          } else if (vagueS) {
+            c.state = "unclear";
+            c.variant = "vague";
+            c.finding = "Mentions a process, with no stages and no duration.";
+            c.quotes.push({ s: vagueS, role: "unclear", tag: "Does not answer" });
+          } else {
+            c.state = "unclear";
+            c.variant = "none";
+            c.finding = "The post never describes the hiring process.";
+          }
+          return c;
+        }
+
+        /* ---------- 8. All together ---------- */
+
+        function analyze(raw) {
+          var text = String(raw || "").replace(/\r\n?/g, "\n");
+          var sents = splitSentences(text);
+          var where = checkWhere(sents);
+          var checks = [where, checkContract(sents, where), checkHours(sents), checkPay(sents, where), checkLanguage(sents), checkProcess(sents)];
+          var byId = {};
+          var n = { clear: 0, unclear: 0, conflict: 0 };
+          checks.forEach(function (c) {
+            byId[c.id] = c;
+            n[c.state]++;
+            /* Validator: a quote has to exist in the text, word for word. */
+            c.quotes = c.quotes.filter(function (q) {
+              return text.slice(q.s.i, q.s.f) === q.s.t;
+            });
+          });
+          return { text: text, sentences: sents, checks: checks, byId: byId, count: n, open: n.unclear + n.conflict };
+        }
+
+        global.BrazilReady = { analyze: analyze, splitSentences: splitSentences, sharedDay: sharedDay, overlapWin: overlapWin, fmtH: fmtH, fmtUTC: fmtUTC, hoursWord: hoursWord, BRT: BRT };
+      })(window);
+    </script>
+
+    <script>
+      /* ---------- Screens ---------- */
+      (function () {
+        "use strict";
+        var BR = window.BrazilReady;
+
+        /* Sample posts: fictional, invented companies. */
+        var SAMPLES = {
+          clear: [
+            "Senior Backend Engineer",
+            "Company A",
+            "",
+            "Location and contract",
+            "This role is open to engineers living in Brazil and the rest of Latin America.",
+            "You work with us as an independent contractor and send a monthly invoice.",
+            "Pay range: USD 7,500 to 9,500 per month.",
+            "",
+            "About the role",
+            "You will own the services that reconcile payments for our merchants. Stack: Go, PostgreSQL, Kafka.",
+            "",
+            "How we work",
+            "Our team is on US Eastern time (EST). We ask for at least 4 hours of overlap.",
+            "English: advanced (C1) for daily written and spoken work. All interviews are in English.",
+            "",
+            "Hiring process",
+            "Three stages: intro call, technical interview, team interview. It usually takes about 3 weeks.",
+          ].join("\n"),
+          vague: [
+            "Frontend Engineer (React)",
+            "Company B",
+            "",
+            "We are a remote-first, distributed team building scheduling tools for clinics.",
+            "",
+            "What you will do",
+            "Ship features in React and TypeScript, review code and talk to customers every week.",
+            "",
+            "What we look for",
+            "5+ years with React. Excellent communication skills.",
+            "Flexible hours and a competitive salary.",
+            "",
+            "How we hire",
+            "Our process has three steps: intro call, pairing session, final conversation. It takes about two weeks.",
+          ].join("\n"),
+          conflict: [
+            "Staff Data Engineer",
+            "Acme Pay",
+            "",
+            "We hire worldwide. Our team spans 14 countries.",
+            "",
+            "What you will do",
+            "Design the pipelines behind our reporting product. Stack: Python, dbt, Airflow.",
+            "",
+            "Requirements",
+            "Fluent English. Core hours are 9am to 5pm PST.",
+            "You must be legally authorized to work in the United States.",
+            "",
+            "Compensation and benefits",
+            "Salary range: $150,000 to $180,000 per year.",
+            "Benefits include a 401(k) match and US health insurance.",
+            "",
+            "Hiring process",
+            "Recruiter call, technical interview, system design interview and a final conversation.",
+          ].join("\n"),
+        };
+
+        var ORDER = ["where", "contract", "hours", "pay", "language", "process"];
+        var WORD = { clear: "Clear", unclear: "Unclear", conflict: "Conflicting" };
+        var ICON = {
+          clear: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6.4l2.6 2.6L10 3.4"/></svg>',
+          unclear: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.3a2.1 2.1 0 1 1 3.2 1.8C6.4 6.6 6 7 6 7.9"/><path d="M6 10.2v.1"/></svg>',
+          conflict: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 4h7M6.5 1.8L8.7 4 6.5 6.2"/><path d="M10.5 8.4h-7M5.5 6.2L3.3 8.4l2.2 2.2"/></svg>',
+        };
+
+        var S = { res: null, sample: null, fix: null, rev: null, published: false, featured: false, screen: "entry", back: "entry" };
+
+        function $(id) {
+          return document.getElementById(id);
+        }
+        function esc(s) {
+          return String(s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+        function pill(state, text) {
+          return '<span class="estado st-' + state + '">' + ICON[state] + esc(text || WORD[state]) + "</span>";
+        }
+        function plural(n, one, many) {
+          return n + " " + (n === 1 ? one : many);
+        }
+
+        /* ---------- Navigation ---------- */
+        function go(name, anchor) {
+          if (name !== "entry" && name !== "how" && !S.res) name = "entry";
+          if (name === "how" && S.screen !== "how") S.back = S.screen;
+          if (name === "fix") renderFix();
+          if (name === "list") renderList();
+          S.screen = name;
+          ["entry", "result", "fix", "list", "how"].forEach(function (n) {
+            $("s-" + n).hidden = n !== name;
+          });
+          $("nav").hidden = !S.res || name === "entry" || name === "how";
+          $("rodape-how").hidden = name === "how";
+          document.querySelectorAll("#nav button").forEach(function (b) {
+            if (b.getAttribute("data-go") === name) b.setAttribute("aria-current", "page");
+            else b.removeAttribute("aria-current");
+          });
+          var alvo = anchor ? document.getElementById(anchor) : null;
+          if (alvo) alvo.scrollIntoView({ behavior: "instant", block: "start" });
+          else window.scrollTo({ top: 0, behavior: "instant" });
+        }
+
+        function showError(t) {
+          $("erro").textContent = t;
+          $("erro").hidden = !t;
+        }
+
+        function check(text, sample) {
+          showError("");
+          if (!text.trim()) return showError("Paste the job post to check it.");
+          if (text.trim().length < 40) return showError("Too short to read. Paste the full job post.");
+          S.res = BR.analyze(text);
+          S.sample = sample || null;
+          S.rev = null;
+          S.published = false;
+          S.featured = false;
+          S.fix = defaultFix(S.res);
+          renderResult();
+          go("result");
+        }
+
+        function titleOf(text) {
+          var lines = text.split("\n").map(function (l) {
+            return l.trim();
+          });
+          var idx = lines.findIndex(function (l) {
+            return l;
+          });
+          var first = idx >= 0 ? lines[idx] : "Untitled post";
+          var second = lines[idx + 1] || "";
+          var company = second && second.length <= 40 && !/[.!?:]$/.test(second) ? second : "";
+          return { title: first.length > 64 ? first.slice(0, 61) + "..." : first, company: company };
+        }
+
+        /* ---------- Hours timeline (Brasília's clock, 0 to 24) ---------- */
+        function segs(a, b) {
+          var k = Math.floor(a / 24) * 24;
+          a -= k;
+          b -= k;
+          if (b <= 24) return [[a, b]];
+          return [[a, 24], [0, b - 24]];
+        }
+        function cut(seg, lo, hi) {
+          var a = Math.max(seg[0], lo), b = Math.min(seg[1], hi);
+          return b > a ? [a, b] : null;
+        }
+        function bar(seg, cls) {
+          return '<i class="' + cls + '" style="left:' + (seg[0] / 24) * 100 + "%;width:" + ((seg[1] - seg[0]) / 24) * 100 + '%"></i>';
+        }
+        function timeline(label, a, b, sharedText) {
+          var team = segs(a, b);
+          var common = [];
+          team.forEach(function (s) {
+            var c = cut(s, 9, 18);
+            if (c) common.push(c);
+          });
+          var h = '<div class="fuso" role="img" aria-label="Working days on Brasília time. Brasília: 9:00 to 18:00. ' + esc(label) + ": " + BR.fmtH(a) + " to " + BR.fmtH(b) + ". " + esc(sharedText) + '">';
+          h += '<div class="fuso-linha"><span class="fuso-rot">Brasília</span><div class="fuso-trilho">' + bar([9, 18], "") + common.map(function (c) { return bar(c, "comum"); }).join("") + "</div></div>";
+          h += '<div class="fuso-linha"><span class="fuso-rot">' + esc(label) + '</span><div class="fuso-trilho">' + team.map(function (s) { return bar(s, ""); }).join("") + common.map(function (c) { return bar(c, "comum"); }).join("") + "</div></div>";
+          h += '<div class="fuso-eixo" aria-hidden="true"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div>';
+          h += '<p class="fuso-nota"><b></b>' + esc(sharedText) + " Clock shown is Brasília time.</p>";
+          return h + "</div>";
+        }
+
+        /* ---------- 2. Result ---------- */
+        function headline(r) {
+          var w = r.byId.where;
+          if (r.open === 0) return w.variant === "closed" ? "Nothing left to guess. The post tells engineers in Brazil this job is not for them." : "Nothing left to guess. An engineer in Brazil can tell this job is for them.";
+          return plural(r.open, "thing", "things") + " a candidate in Brazil cannot tell from this post";
+        }
+
+        function renderResult() {
+          var r = S.res;
+          var t = titleOf(r.text);
+          var h = '<section class="secao pilha" id="resumo">';
+          h += '<div class="entre"><p class="eyebrow">Result</p>' + (S.sample ? '<span class="selo exemplo">sample</span>' : "") + "</div>";
+          h += '<p class="pequeno" id="post-nome">' + esc(t.title) + (t.company ? " · " + esc(t.company) : "") + "</p>";
+          h += '<h1 class="resumo" id="headline" data-open="' + r.open + '">' + esc(headline(r)) + "</h1>";
+          h += '<div class="linha-selo" id="contagem">';
+          if (r.count.conflict) h += pill("conflict", r.count.conflict + " conflicting");
+          if (r.count.unclear) h += pill("unclear", r.count.unclear + " unclear");
+          if (r.count.clear) h += pill("clear", r.count.clear + " clear");
+          h += "</div>";
+          h += '<div class="mapa" id="mapa">';
+          r.checks.forEach(function (c) {
+            h += '<button type="button" class="st-' + c.state + '" data-jump="c-' + c.id + '" aria-label="' + c.label + ": " + WORD[c.state] + '"><span class="nome">' + c.label + '</span><span class="st">' + ICON[c.state] + WORD[c.state] + "</span></button>";
+          });
+          h += "</div>";
+          h += '<p class="pequeno">No score. Each line below is a sentence you can point at. Tap a quote to see it in your post.</p>';
+          h += "</section>";
+
+          h += '<section class="secao pilha" id="checks">';
+          r.checks.forEach(function (c) {
+            h += '<article class="cartao checa" id="c-' + c.id + '" data-check="' + c.id + '" data-state="' + c.state + '" data-variant="' + esc(c.variant) + '">';
+            h += '<div class="entre"><h3>' + c.label + "</h3>" + pill(c.state) + "</div>";
+            h += '<p class="acha">' + esc(c.finding) + "</p>";
+            if (c.quotes.length) {
+              c.quotes.forEach(function (q) {
+                h += '<div class="bloco-cit"><span class="rotulo">' + esc(q.tag) + '</span><button type="button" class="citacao st-' + q.role + '" data-jump="m-' + q.s.i + '" aria-label="Show in the post: ' + esc(q.s.t) + '">' + esc(q.s.t) + "</button></div>";
+              });
+            } else {
+              h += '<p class="nada">No sentence in the post covers this.</p>';
+            }
+            if (c.id === "hours" && c.data && c.data.a != null) {
+              var d = c.data;
+              h += timeline(d.clock ? d.zone + " hours" : d.zone + " 9-18", d.a, d.b, "Green: " + BR.hoursWord(d.shared) + " both sides are at work.");
+            }
+            if (c.tip) h += '<p class="pequeno">' + esc(c.tip) + "</p>";
+            h += '<p class="porque"><strong>Why it matters.</strong> ' + esc(c.why) + "</p>";
+            if (c.state !== "clear") h += '<button type="button" class="link-btn" data-fix="' + c.id + '">See the fix for ' + c.label.toLowerCase() + "</button>";
+            if (c.id === "where" && c.variant === "closed") {
+              h += '<div class="cartao terra plano pilha-s"><p><strong>Is that what you mean?</strong> If you do hire in Brazil, this sentence is what turns candidates away.</p><button type="button" class="btn claro p" data-hire="yes">We do hire in Brazil: fix it</button></div>';
+            }
+            h += "</article>";
+          });
+          h += "</section>";
+
+          h += '<section class="secao pilha" id="marcado">';
+          h += '<div class="entre"><h2>Your post, marked up</h2></div>';
+          h += '<div class="linha-selo">' + pill("clear") + pill("unclear") + pill("conflict") + "</div>";
+          h += '<div class="vaga-caixa"><pre class="vaga-texto" id="post-marcado">' + markedPost(r) + "</pre></div>";
+          h += "</section>";
+
+          h += '<section class="secao pilha">';
+          if (r.open) {
+            h += '<button type="button" class="btn bloco" data-go="fix" id="to-fix">Fix ' + (r.open === 1 ? "this 1 thing" : "these " + r.open + " things") + "</button>";
+            h += '<button type="button" class="btn fantasma bloco" data-go="entry">Edit the post and check again</button>';
+          } else {
+            h += '<button type="button" class="btn bloco" data-go="list" id="to-list">List this job</button>';
+            h += '<button type="button" class="btn fantasma bloco" data-go="entry">Check another post</button>';
+          }
+          h += '<p class="pequeno">A reading of the text by fixed rules. Not legal or tax advice.</p>';
+          h += "</section>";
+          $("s-result").innerHTML = h;
+        }
+
+        function markedPost(r) {
+          var rank = { conflict: 3, unclear: 2, clear: 1 };
+          var map = {};
+          r.checks.forEach(function (c) {
+            c.quotes.forEach(function (q) {
+              var k = q.s.i;
+              if (!map[k]) map[k] = { s: q.s, role: q.role, labels: [] };
+              if (rank[q.role] > rank[map[k].role]) map[k].role = q.role;
+              if (map[k].labels.indexOf(c.label) === -1) map[k].labels.push(c.label);
+            });
+          });
+          var list = Object.keys(map)
+            .map(function (k) {
+              return map[k];
+            })
+            .sort(function (a, b) {
+              return a.s.i - b.s.i;
+            });
+          var out = "";
+          var pos = 0;
+          list.forEach(function (m) {
+            if (m.s.i < pos) return;
+            out += esc(r.text.slice(pos, m.s.i));
+            out += '<mark class="tr st-' + m.role + '" id="m-' + m.s.i + '"><span class="tr-rot">' + esc(m.labels.join(" + ")) + "</span>" + esc(r.text.slice(m.s.i, m.s.f)) + "</mark>";
+            pos = m.s.f;
+          });
+          return out + esc(r.text.slice(pos));
+        }
+
+        function jump(id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.scrollIntoView({ behavior: "instant", block: "center" });
+          if (el.tagName === "MARK") {
+            el.classList.add("pisca");
+            setTimeout(function () {
+              el.classList.remove("pisca");
+            }, 1600);
+          }
+        }
+
+        /* ---------- 3. Fix it ---------- */
+        var REGION = {
+          brazil: ["Brazil", "This role is open to engineers living in Brazil."],
+          latam: ["Latin America", "This role is open to engineers living anywhere in Latin America, including Brazil."],
+          americas: ["Americas", "This role is open to engineers living anywhere in the Americas, including Brazil."],
+          world: ["Worldwide", "This role is open worldwide, including Brazil."],
+        };
+        var CONTRACT = {
+          contractor: ["Contractor", "Engineers in Brazil work with us as independent contractors (B2B) and send a monthly invoice."],
+          eor: ["Employer of record", "Engineers in Brazil are hired as full-time employees through an employer of record, with local benefits."],
+          either: ["Either one", "Engineers in Brazil choose between an independent contractor agreement (B2B, monthly invoice) and employment through an employer of record."],
+        };
+        var TZ = {
+          ET: ["US Eastern", "US Eastern time (ET, UTC-5)", -5],
+          PT: ["US Pacific", "US Pacific time (PT, UTC-8)", -8],
+          GMT: ["UK", "UK time (GMT, UTC+0)", 0],
+          CET: ["Central Europe", "Central European Time (CET, UTC+1)", 1],
+        };
+        var OVERLAP = { 2: "2 hours", 3: "3 hours", 4: "4 hours", 6: "6 hours", none: "No fixed hours" };
+        var CURRENCY = { USD: "USD", EUR: "EUR", GBP: "GBP" };
+        var PER = { year: "Per year", month: "Per month", hour: "Per hour" };
+        var LEVEL = {
+          fluent: ["Fluent", "English: fluent, for daily written and spoken work."],
+          advanced: ["Advanced (C1)", "English: advanced (C1), for daily written and spoken work."],
+          b2: ["Upper intermediate (B2)", "English: upper intermediate (B2) is enough, most of the work is written."],
+        };
+        var INTERVIEWS = {
+          english: ["All in English", "All interviews are in English."],
+          mixed: ["First call in Portuguese", "The first call can be in Portuguese, the other interviews are in English."],
+        };
+        var STAGES = { intro: "intro call", technical: "technical interview", takehome: "take-home task", design: "system design interview", team: "team interview" };
+        var STAGE_CHIP = { intro: "Intro call", technical: "Technical interview", takehome: "Take-home task", design: "System design", team: "Team interview" };
+        var WEEKS = { 2: "2 weeks", 3: "3 weeks", 4: "4 weeks" };
+
+        function defaultFix(r) {
+          var hz = r.byId.hours.data;
+          var zone = "ET";
+          if (hz && hz.offset != null) {
+            Object.keys(TZ).forEach(function (k) {
+              if (TZ[k][2] === hz.offset) zone = k;
+            });
+          }
+          return {
+            hire: null,
+            where: { region: "brazil", scope: true },
+            contract: { type: "contractor" },
+            hours: { zone: zone, overlap: "4" },
+            pay: { cur: CURRENCY[r.byId.pay.currency] ? r.byId.pay.currency : "USD", per: "year", min: "", max: "" },
+            language: { level: "advanced", interviews: "english" },
+            process: { stages: ["intro", "technical", "team"], weeks: "3" },
+          };
+        }
+
+        function fixables() {
+          return S.res.checks.filter(function (c) {
+            return c.state !== "clear" || (c.id === "where" && c.variant === "closed" && S.fix.hire === "yes");
+          });
+        }
+
+        function money(raw) {
+          var s = String(raw || "").trim().toLowerCase();
+          if (!s) return "";
+          var k = /k$/.test(s);
+          var n = Number(s.replace(/[^\d]/g, ""));
+          if (!n) return "";
+          if (k) n *= 1000;
+          return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        function scopedSentence(country) {
+          return "If you are located in " + country + ", you must be authorized to work there.";
+        }
+
+        function sentence(id) {
+          var f = S.fix;
+          if (id === "where") return REGION[f.where.region][1];
+          if (id === "contract") {
+            var s = CONTRACT[f.contract.type][1];
+            var c = S.res.byId.contract;
+            if (c.state === "conflict" && c.benefits.length) {
+              var list = c.benefits.length === 1 ? c.benefits[0] : c.benefits.slice(0, -1).join(", ") + " and " + c.benefits[c.benefits.length - 1];
+              s += " The " + list + " listed in this post apply to US employees only.";
+            }
+            return s;
+          }
+          if (id === "hours") {
+            if (f.hours.overlap === "none") return "We work asynchronously, with no fixed hours. Meetings are scheduled with notice.";
+            var z = TZ[f.hours.zone];
+            var d = BR.BRT - z[2];
+            var rel = d === 0 ? "the same time as Brasília" : BR.hoursWord(d) + (d > 0 ? " behind Brasília" : " ahead of Brasília");
+            return "We ask for at least " + f.hours.overlap + " hours of overlap with " + z[1] + ", which is " + rel + ".";
+          }
+          if (id === "pay") {
+            var per = f.pay.per;
+            return "Pay range: " + f.pay.cur + " " + (money(f.pay.min) || "[minimum]") + " to " + (money(f.pay.max) || "[maximum]") + " per " + per + ".";
+          }
+          if (id === "language") return LEVEL[f.language.level][1] + " " + INTERVIEWS[f.language.interviews][1];
+          var st = Object.keys(STAGES).filter(function (k) {
+            return f.process.stages.indexOf(k) !== -1;
+          });
+          return (
+            "Hiring process: " + plural(st.length, "stage", "stages") + " (" + st.map(function (k) { return STAGES[k]; }).join(", ") + "). It usually takes about " + f.process.weeks + " weeks from first call to decision."
+          );
+        }
+
+        function chips(path, options, current, multi) {
+          var h = '<div class="chips">';
+          Object.keys(options).forEach(function (k) {
+            var label = Array.isArray(options[k]) ? options[k][0] : options[k];
+            var on = multi ? current.indexOf(k) !== -1 : String(current) === k;
+            h += '<button type="button" class="chip" data-set="' + path + '" data-val="' + k + '"' + (multi ? ' data-multi="1"' : "") + ' aria-pressed="' + on + '">' + esc(label) + "</button>";
+          });
+          return h + "</div>";
+        }
+        function group(label, inner) {
+          return '<div class="grupo"><span class="rotulo">' + label + "</span>" + inner + "</div>";
+        }
+
+        function fixCard(c) {
+          var f = S.fix;
+          var h = '<article class="cartao conserto" id="fix-' + c.id + '" data-fix-card="' + c.id + '">';
+          h += '<div class="entre"><h3>' + c.label + "</h3>" + pill(c.state === "clear" ? "conflict" : c.state, c.state === "clear" ? "Says no to Brazil" : WORD[c.state]) + "</div>";
+          h += '<p class="pequeno">' + esc(c.finding) + "</p>";
+          if (c.id === "where") h += group("Open to", chips("where.region", REGION, f.where.region));
+          if (c.id === "contract") h += group("How you engage people in Brazil", chips("contract.type", CONTRACT, f.contract.type));
+          if (c.id === "hours") {
+            h += group("Overlap you ask for", chips("hours.overlap", OVERLAP, f.hours.overlap));
+            h += '<div id="zona-grupo">' + group("Your team's time zone", chips("hours.zone", TZ, f.hours.zone)) + "</div>";
+          }
+          if (c.id === "pay") {
+            h += group("Currency", chips("pay.cur", CURRENCY, f.pay.cur));
+            h += group("Period", chips("pay.per", PER, f.pay.per));
+            h += '<div class="par"><div class="campo"><label for="pay-min">From</label><input class="entrada" id="pay-min" inputmode="numeric" autocomplete="off" placeholder="90,000" value="' + esc(f.pay.min) + '" /></div>';
+            h += '<div class="campo"><label for="pay-max">To</label><input class="entrada" id="pay-max" inputmode="numeric" autocomplete="off" placeholder="120,000" value="' + esc(f.pay.max) + '" /></div></div>';
+          }
+          if (c.id === "language") {
+            h += group("Level on the job", chips("language.level", LEVEL, f.language.level));
+            h += group("Interviews", chips("language.interviews", INTERVIEWS, f.language.interviews));
+          }
+          if (c.id === "process") {
+            h += group("Stages", chips("process.stages", STAGE_CHIP, f.process.stages, true));
+            h += group("Total time", chips("process.weeks", WEEKS, f.process.weeks));
+          }
+          h += '<div class="grupo"><span class="rotulo">Sentence to add</span><p class="frase" id="frase-' + c.id + '"></p></div>';
+          if (c.id === "hours") h += '<div id="fuso-fix"></div>';
+          if (c.id === "pay") h += '<p class="pequeno" id="pay-nota"></p>';
+          h += '<button type="button" class="btn claro p" data-copy="' + c.id + '">Copy sentence</button>';
+          if (c.id === "where" && c.restrict) {
+            h += '<hr class="divisor" />';
+            if (c.restrict.boiler) {
+              h += '<div class="grupo"><span class="rotulo">This sentence still says ' + esc(c.restrict.country) + " only</span>";
+              h += '<p class="citacao st-conflict">' + esc(c.restrict.s.t) + "</p></div>";
+              h += group("In the revised post", chips("where.scope", { true: "Replace it with a scoped version", false: "Leave it as it is" }, String(f.where.scope)));
+              h += '<div class="grupo" id="escopo-grupo"><span class="rotulo">Scoped version</span><p class="frase" id="frase-scope">' + esc(scopedSentence(c.restrict.country)) + '</p><button type="button" class="btn claro p" data-copy="scope">Copy sentence</button></div>';
+            } else {
+              h += '<div class="grupo"><span class="rotulo">Edit this line yourself: it still says ' + esc(c.restrict.country) + " only</span>";
+              h += '<p class="citacao st-conflict">' + esc(c.restrict.s.t) + "</p></div>";
+            }
+          }
+          return h + "</article>";
+        }
+
+        function renderFix() {
+          var r = S.res;
+          var w = r.byId.where;
+          var list = fixables();
+          var h = '<section class="secao pilha">';
+          h += '<p class="eyebrow">Fix it</p>';
+          if (list.length) {
+            h += "<h2>One sentence per gap.</h2>";
+            h += '<p class="lead">Pick what is true for you. The sentence changes as you tap.</p>';
+          } else {
+            h += "<h2>Nothing to fix.</h2>";
+            h += '<p class="lead">Every check has a sentence behind it. You can list the job as it is.</p>';
+          }
+          h += "</section>";
+
+          if (w.variant === "closed") {
+            h += '<section class="secao pilha"><div class="cartao terra pilha" id="fix-hire">';
+            h += "<h3>The post says no to Brazil. Is that what you mean?</h3>";
+            h += '<p class="citacao st-conflict">' + esc(w.quotes[0] ? w.quotes[0].s.t : "") + "</p>";
+            h += chips("hire", { yes: "We do hire in Brazil", no: "Correct, we do not" }, S.fix.hire || "");
+            h += "</div></section>";
+          }
+
+          if (list.length) {
+            h += '<section class="secao pilha" id="fix-cards">';
+            list.forEach(function (c) {
+              h += fixCard(c);
+            });
+            h += "</section>";
+            h += '<section class="secao pilha" id="revised">';
+            h += "<h2>The revised post</h2>";
+            h += '<p class="pequeno">Your text, with the sentences above in a "Location and contract" block near the top.</p>';
+            h += '<p class="releitura" id="releitura" aria-live="polite"></p>';
+            h += '<div class="vaga-caixa fechada" id="rev-caixa"><pre class="vaga-texto" id="rev-texto"></pre></div>';
+            h += '<button type="button" class="link-btn" id="rev-abrir" aria-expanded="false">Show the whole post</button>';
+            h += '<button type="button" class="btn bloco" data-copy="full" id="copy-full">Copy the full revised post</button>';
+            h += '<button type="button" class="btn fantasma bloco" data-go="list">Next: list it</button>';
+            h += "</section>";
+          } else {
+            h += '<section class="secao pilha"><button type="button" class="btn bloco" data-go="list">Next: list it</button></section>';
+          }
+          $("s-fix").innerHTML = h;
+          updateFix();
+        }
+
+        /* Builds the revised post: optional scoped rewrite, then the block after the first paragraph. */
+        function buildRevised() {
+          var r = S.res;
+          var text = r.text;
+          var list = fixables();
+          var ids = list.map(function (c) {
+            return c.id;
+          });
+          var marks = [];
+          var w = r.byId.where;
+          var swap = null;
+          if (ids.indexOf("where") !== -1 && w.restrict && w.restrict.boiler && S.fix.where.scope) {
+            var neu = scopedSentence(w.restrict.country);
+            text = text.slice(0, w.restrict.s.i) + neu + text.slice(w.restrict.s.f);
+            swap = [w.restrict.s.i, w.restrict.s.i + neu.length];
+          }
+          var lines = ORDER.filter(function (id) {
+            return ids.indexOf(id) !== -1;
+          }).map(sentence);
+          if (!lines.length) return { text: text, block: null, swap: swap };
+          var block = "Location and contract\n" + lines.join("\n");
+          var m = /\n[ \t]*\n/.exec(text);
+          var out, start;
+          if (m) {
+            var head = text.slice(0, m.index);
+            var rest = text.slice(m.index + m[0].length);
+            out = head + "\n\n" + block + "\n\n" + rest;
+            start = head.length + 2;
+            if (swap && swap[0] >= m.index) {
+              var shift = start + block.length + 2 - (m.index + m[0].length);
+              swap = [swap[0] + shift, swap[1] + shift];
+            }
+          } else {
+            var trimmed = text.replace(/\s+$/, "");
+            out = trimmed + "\n\n" + block;
+            start = trimmed.length + 2;
+          }
+          return { text: out, block: [start, start + block.length], swap: swap };
+        }
+
+        function revisedHTML(rev) {
+          var cuts = [];
+          if (rev.block) cuts.push({ a: rev.block[0], b: rev.block[1], cls: "novo" });
+          if (rev.swap) cuts.push({ a: rev.swap[0], b: rev.swap[1], cls: "troca" });
+          cuts.sort(function (x, y) {
+            return x.a - y.a;
+          });
+          var out = "";
+          var pos = 0;
+          cuts.forEach(function (c) {
+            out += esc(rev.text.slice(pos, c.a)) + '<mark class="' + c.cls + '">' + esc(rev.text.slice(c.a, c.b)) + "</mark>";
+            pos = c.b;
+            /* A block-level mark already breaks the line: swallow one newline after it. */
+            if (c.cls === "novo" && rev.text.charAt(pos) === "\n") pos++;
+          });
+          return out + esc(rev.text.slice(pos));
+        }
+
+        function updateFix() {
+          var f = S.fix;
+          var list = fixables();
+          document.querySelectorAll("#s-fix [data-set]").forEach(function (b) {
+            var path = b.getAttribute("data-set").split(".");
+            var cur = path.length === 1 ? f[path[0]] : f[path[0]][path[1]];
+            var val = b.getAttribute("data-val");
+            b.setAttribute("aria-pressed", String(Array.isArray(cur) ? cur.indexOf(val) !== -1 : String(cur) === val));
+          });
+          list.forEach(function (c) {
+            var el = $("frase-" + c.id);
+            if (el) el.textContent = sentence(c.id);
+          });
+          if ($("fuso-fix")) {
+            var asyncOn = f.hours.overlap === "none";
+            $("zona-grupo").hidden = asyncOn;
+            if (asyncOn) $("fuso-fix").innerHTML = "";
+            else {
+              var z = TZ[f.hours.zone];
+              var sd = BR.sharedDay(z[2]);
+              var n = Number(f.hours.overlap);
+              var txt = "Green: " + BR.hoursWord(sd.shared) + " both sides are at work. " + (n <= sd.shared ? "Asking for " + n + " fits." : "Asking for " + n + " means someone shifts their day.");
+              $("fuso-fix").innerHTML = timeline(f.hours.zone + " 9-18", sd.a, sd.b, txt);
+              $("fuso-fix").setAttribute("data-shared", String(sd.shared));
+              $("fuso-fix").setAttribute("data-diff", String(sd.diff));
+            }
+          }
+          if ($("pay-nota")) $("pay-nota").textContent = money(f.pay.min) && money(f.pay.max) ? "Range typed. The sentence is complete." : "Type the range to finish the sentence. Until then, pay stays unclear.";
+          if ($("escopo-grupo")) $("escopo-grupo").hidden = !f.where.scope;
+
+          S.rev = buildRevised();
+          S.rev.res = BR.analyze(S.rev.text);
+          if ($("rev-texto")) {
+            $("rev-texto").innerHTML = revisedHTML(S.rev);
+            var rr = S.rev.res;
+            var w = rr.byId.where;
+            var left = rr.checks.filter(function (c) {
+              return c.state !== "clear";
+            });
+            var el = $("releitura");
+            el.setAttribute("data-clear", String(rr.count.clear));
+            var closed = w.variant === "closed";
+            el.className = "releitura" + (left.length || closed ? "" : " ok");
+            var msg;
+            if (!left.length && !closed) msg = pill("clear", "6 of 6 clear") + "<span>Re-read by the same rules. Nothing left to guess.</span>";
+            else if (!left.length) msg = pill("clear", "6 of 6 clear") + "<span>Re-read by the same rules. The post still says no to Brazil.</span>";
+            else {
+              msg =
+                pill(left.some(function (c) { return c.state === "conflict"; }) ? "conflict" : "unclear", rr.count.clear + " of 6 clear") +
+                "<span>Re-read by the same rules. Still open: " +
+                esc(left.map(function (c) { return c.label + (c.id === "pay" && c.variant === "currency-only" ? " (type the range)" : c.id === "where" && c.state === "conflict" ? " (the limiting sentence is still there)" : ""); }).join(", ")) +
+                ".</span>";
+            }
+            el.innerHTML = msg;
+          }
+        }
+
+        function setFix(path, val, multi) {
+          var p = path.split(".");
+          if (p.length === 1) {
+            S.fix[p[0]] = val;
+            renderFix();
+            return;
+          }
+          var obj = S.fix[p[0]];
+          if (multi) {
+            var arr = obj[p[1]];
+            var i = arr.indexOf(val);
+            if (i === -1) arr.push(val);
+            else if (arr.length > 1) arr.splice(i, 1);
+            else window.aviso("Keep at least one stage.");
+          } else if (p[1] === "scope") obj.scope = val === "true";
+          else obj[p[1]] = val;
+          updateFix();
+        }
+
+        function copyText(text, button, done) {
+          function ok() {
+            window.aviso(done || "Copied.");
+            if (button) {
+              var old = button.getAttribute("data-label") || button.textContent;
+              button.setAttribute("data-label", old);
+              button.textContent = "Copied";
+              setTimeout(function () {
+                button.textContent = old;
+              }, 1600);
+            }
+          }
+          function fallback() {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            var worked = false;
+            try {
+              worked = document.execCommand("copy");
+            } catch (e) {
+              worked = false;
+            }
+            ta.remove();
+            if (worked) ok();
+            else window.aviso("Could not copy. Select the text and copy it by hand.");
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback);
+          else fallback();
+        }
+
+        /* ---------- 4. List it ---------- */
+        function renderList() {
+          S.rev = buildRevised();
+          S.rev.res = BR.analyze(S.rev.text);
+          var rr = S.rev.res;
+          var w = rr.byId.where;
+          var t = titleOf(S.res.text);
+          var proof = w.state === "clear" && w.proof ? w.proof.t : "";
+          var h = '<section class="secao pilha">';
+          h += '<p class="eyebrow">List it</p>';
+          h += "<h2>Put it where engineers in Brazil look.</h2>";
+          h += '<p class="lead">Rebase Jobs is a free board of remote jobs that accept Brazil. Each listing keeps the sentence that proves it.</p>';
+          h += "</section>";
+
+          h += '<section class="secao pilha">';
+          h += '<article class="cartao pilha" id="publicar">';
+          h += '<div class="entre"><h3>Publish on Rebase Jobs with the "accepts Brazil" proof line</h3></div>';
+          h += '<div class="linha-selo"><span class="estado st-clear">Free</span><span class="selo simulado">simulated</span></div>';
+          if (proof) {
+            h += '<div class="anuncio" id="anuncio"><span class="rotulo">Listing preview</span><strong>' + esc(t.title) + "</strong>";
+            h += '<span class="pequeno">' + esc(t.company || "Your company") + " · Remote</span>";
+            h += '<span class="prova-rot">Accepts Brazil · proof line</span><span class="prova" id="prova">' + esc(proof) + "</span></div>";
+            if (S.published) {
+              h += '<div class="cartao verde plano pilha-s" id="publicado"><p><strong>Listed, in this demo only.</strong> Nothing was published or sent. The real version would create the listing with this proof line.</p></div>';
+            } else {
+              h += '<p class="pequeno">The proof line is quoted from ' + (S.rev.block ? "your revised post" : "your post") + ", word for word.</p>";
+              h += '<button type="button" class="btn bloco" id="publish">Publish for free</button>';
+            }
+          } else if (w.variant === "closed") {
+            h += '<div class="cartao terra plano pilha-s" id="sem-prova"><p><strong>No proof line.</strong> As written, the post says the job is not open to Brazil, and Rebase Jobs only lists jobs that accept Brazil.</p></div>';
+            h += '<button type="button" class="btn fantasma bloco" data-go="fix">Back to Fix it</button>';
+          } else {
+            h += '<div class="cartao terra plano pilha-s" id="sem-prova"><p><strong>No proof line yet.</strong> The post has no sentence that says it accepts Brazil, so there is nothing to quote. Fix "Where" first.</p></div>';
+            h += '<button type="button" class="btn fantasma bloco" data-go="fix">Back to Fix it</button>';
+          }
+          h += "</article>";
+
+          h += '<article class="cartao pilha" id="destaque">';
+          h += "<h3>Featured listing</h3>";
+          h += '<div class="preco"><span class="numero">USD 149</span><span class="selo hipotese">hypothesis</span></div>';
+          h += '<div class="preco"><span>Pinned at the top of the board for 30 days</span><span class="selo hipotese">hypothesis</span></div>';
+          if (S.featured) {
+            h += '<div class="cartao verde plano pilha-s" id="destacado"><p><strong>Marked as featured, in this demo only.</strong> No payment was taken and no card was asked for.</p></div>';
+          } else {
+            h += '<div class="linha-selo"><button type="button" class="btn claro" id="feature">Feature this job</button><span class="selo simulado">simulated</span></div>';
+          }
+          h += "</article>";
+          h += "</section>";
+
+          h += '<section class="secao pilha">';
+          h += '<div class="cartao escuro pilha-s" id="prooflist"><p class="eyebrow" style="color:#b7bdc5">Prooflist</p><h3>Rather start from prepared engineers?</h3>';
+          h += "<p>Prooflist is a shortlist of prepared engineers in Brazil. Each one comes with a proof sheet: what they claim, what was asked, what held up.</p></div>";
+          h += '<p class="pequeno">Rebase is a mentorship for engineers in Brazil who work remotely for companies abroad. Rebase Jobs and Prooflist are how its side of the market meets yours.</p>';
+          h += '<button type="button" class="btn fantasma bloco" id="restart">Check another post</button>';
+          h += "</section>";
+          $("s-list").innerHTML = h;
+        }
+
+        /* ---------- Events ---------- */
+        document.addEventListener("click", function (e) {
+          var b = e.target.closest("button, a");
+          if (!b) return;
+          if (b.id === "marca") {
+            e.preventDefault();
+            go("entry");
+            return;
+          }
+          if (b.id === "check") return check($("post").value, null);
+          if (b.hasAttribute("data-sample")) {
+            var k = b.getAttribute("data-sample");
+            $("post").value = SAMPLES[k];
+            return check(SAMPLES[k], k);
+          }
+          if (b.id === "how-back") return go(S.back || "entry");
+          if (b.hasAttribute("data-go")) return go(b.getAttribute("data-go"));
+          if (b.hasAttribute("data-jump")) return jump(b.getAttribute("data-jump"));
+          if (b.hasAttribute("data-fix")) return go("fix", "fix-" + b.getAttribute("data-fix"));
+          if (b.hasAttribute("data-hire")) {
+            S.fix.hire = "yes";
+            return go("fix", "fix-where");
+          }
+          if (b.hasAttribute("data-set")) return setFix(b.getAttribute("data-set"), b.getAttribute("data-val"), b.hasAttribute("data-multi"));
+          if (b.hasAttribute("data-copy")) {
+            var what = b.getAttribute("data-copy");
+            if (what === "full") return copyText(S.rev.text, b, "Revised post copied.");
+            if (what === "scope") return copyText($("frase-scope").textContent, b);
+            return copyText(sentence(what), b);
+          }
+          if (b.id === "rev-abrir") {
+            var open = $("rev-caixa").classList.toggle("fechada") === false;
+            b.setAttribute("aria-expanded", String(open));
+            b.textContent = open ? "Show less" : "Show the whole post";
+            return;
+          }
+          if (b.id === "publish") {
+            S.published = true;
+            renderList();
+            window.aviso("Simulated. Nothing was published.");
+            return;
+          }
+          if (b.id === "feature") {
+            S.featured = true;
+            renderList();
+            window.aviso("Simulated. No payment was taken.");
+            return;
+          }
+          if (b.id === "restart") {
+            S.res = null;
+            S.rev = null;
+            S.sample = null;
+            $("post").value = "";
+            go("entry");
+          }
+        });
+
+        document.addEventListener("input", function (e) {
+          if (e.target.id === "pay-min") {
+            S.fix.pay.min = e.target.value;
+            updateFix();
+          }
+          if (e.target.id === "pay-max") {
+            S.fix.pay.max = e.target.value;
+            updateFix();
+          }
+          if (e.target.id === "post") showError("");
+        });
+
+        /* Icons for the static state pills in "How we check". */
+        document.querySelectorAll("[data-icone]").forEach(function (el) {
+          el.insertAdjacentHTML("afterbegin", ICON[el.getAttribute("data-icone")]);
+        });
+
+        window.BrazilReadyUI = {
+          state: S,
+          sentence: sentence,
+          revised: function () {
+            return S.rev;
+          },
+        };
+      })();
+    </script>
+  </body>
+</html>

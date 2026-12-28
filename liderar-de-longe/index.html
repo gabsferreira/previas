@@ -1,0 +1,2160 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light" />
+    <title>Liderar de longe · protótipo Rebase</title>
+    <meta name="description" content="Simulador de três conversas difíceis em inglês para quem lidera time de outro país a partir do Brasil. Protótipo com dados de exemplo." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Liderar de longe · protótipo Rebase" />
+    <meta property="og:description" content="Simulador de três conversas difíceis em inglês para quem lidera time de outro país a partir do Brasil. Protótipo com dados de exemplo." />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="../_base/base.css" />
+    <style>
+      .app {
+        display: flex;
+        flex-direction: column;
+      }
+      main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      .tela {
+        flex: 1;
+      }
+      .topo {
+        height: 48px;
+        padding-block: 0;
+      }
+      .topo .marca {
+        min-height: 44px;
+      }
+      .aviso {
+        width: max-content; /* sem isto o aviso do kit quebra em coluna estreita */
+      }
+      .alvo {
+        min-height: 44px;
+        min-width: 44px;
+        justify-content: center;
+        display: inline-flex;
+        align-items: center;
+      }
+      .link-btn {
+        color: var(--green-text);
+        font-size: 0.94rem;
+      }
+      .chip {
+        min-height: 44px;
+        padding: 8px 14px;
+      }
+      .barra-baixo {
+        background: var(--card);
+      }
+      .barra-baixo button {
+        grid-auto-flow: row;
+        align-content: center;
+      }
+      .barra-baixo svg {
+        flex: none;
+      }
+      .secao.justa {
+        padding-block: 20px;
+      }
+
+      /* Etiquetas de tipo de resposta e de final (não são selos de honestidade) */
+      .etq {
+        display: inline-flex;
+        align-items: center;
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        line-height: 1.2;
+        padding: 4px 7px;
+        border-radius: 5px;
+        background: var(--cold);
+        color: var(--ink);
+      }
+      .etq.boa {
+        background: var(--green-soft);
+        color: var(--green-text);
+      }
+      .etq.fraca {
+        background: var(--terra-soft);
+        color: var(--terra-text);
+      }
+
+      /* Cartões de cenário */
+      .cen-cartao {
+        display: grid;
+        grid-template-columns: 30px minmax(0, 1fr);
+        gap: 4px 10px;
+        width: 100%;
+        text-align: left;
+        color: var(--body);
+      }
+      .cen-cartao .num {
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--green-text);
+        padding-top: 4px;
+      }
+      .cen-cartao .corpo {
+        display: grid;
+        gap: 6px;
+        min-width: 0;
+      }
+      .cen-cartao .tit {
+        font-size: 1.1rem;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        line-height: 1.3;
+        color: var(--ink);
+      }
+      .cen-cartao .meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+      }
+
+      /* Medidores */
+      .medidores {
+        position: sticky;
+        top: calc(var(--barra-h) + 48px);
+        z-index: 35;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        padding: 8px var(--pad) 9px;
+        background: #f7f4ed;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .medidor {
+        display: grid;
+        gap: 3px;
+        min-width: 0;
+      }
+      .medidor .rot {
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--stone);
+        line-height: 1.2;
+      }
+      .medidor .val {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ink);
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+      .medidor .val.alto {
+        color: var(--green-text);
+      }
+      .medidor .val.baixo {
+        color: var(--terra-text);
+      }
+      .pips {
+        display: flex;
+        gap: 3px;
+      }
+      .pips i {
+        flex: 1;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--cold);
+      }
+      .pips i.on {
+        background: var(--ink);
+      }
+      .pips.alto i.on {
+        background: var(--green);
+      }
+      .pips.baixo i.on {
+        background: var(--terra);
+      }
+      .medidores.fixos {
+        position: static;
+        z-index: auto;
+        padding: 12px 14px;
+        border: 1px solid var(--hairline);
+        border-radius: 10px;
+        background: var(--card);
+      }
+
+      /* Diálogo */
+      .balao-bloco {
+        display: grid;
+        gap: 5px;
+        justify-items: start;
+        margin-right: 18px;
+      }
+      .balao-bloco.meu {
+        justify-items: end;
+        margin-right: 0;
+        margin-left: 18px;
+      }
+      .balao {
+        background: var(--ink);
+        color: #edeae2;
+        border-radius: 16px 16px 16px 4px;
+        padding: 13px 15px;
+        font-size: 1.06rem;
+        line-height: 1.4;
+        font-weight: 500;
+        overflow-wrap: anywhere;
+      }
+      .balao.menor {
+        font-size: 0.94rem;
+        padding: 10px 13px;
+        font-weight: 400;
+      }
+      .balao.meu {
+        background: #e6efe9;
+        color: var(--ink);
+        border: 1px solid var(--green-line);
+        border-radius: 16px 16px 4px 16px;
+        font-weight: 400;
+        font-size: 0.97rem;
+      }
+      .cena {
+        font-size: 0.875rem;
+        color: var(--stone);
+        line-height: 1.45;
+      }
+      .entra {
+        animation: entra 0.25s ease-out;
+      }
+      @keyframes entra {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .opcao {
+        display: grid;
+        grid-template-columns: 20px minmax(0, 1fr);
+        gap: 8px;
+        width: 100%;
+        min-height: 56px;
+        padding: 13px 14px;
+        text-align: left;
+        background: var(--card);
+        border: 1px solid var(--hairline-strong);
+        border-radius: 12px;
+        color: var(--ink);
+        font-size: 0.97rem;
+        line-height: 1.4;
+        box-shadow: var(--shadow-soft);
+      }
+      .opcao:hover {
+        border-color: var(--green);
+      }
+      .opcao .letra {
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--green-text);
+        padding-top: 3px;
+      }
+      .opcao .txt {
+        display: grid;
+        gap: 6px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .opcao .antes {
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--stone);
+      }
+      .nota {
+        display: grid;
+        gap: 8px;
+      }
+      .mexeu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      /* Corretor */
+      .marcado {
+        font-size: 1rem;
+        line-height: 1.75;
+        color: var(--ink);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .m-aten {
+        background: #f6e9e0;
+        color: var(--terra-text);
+        border-radius: 3px;
+        padding: 1px 2px;
+        font-weight: 600;
+      }
+      .m-pedido {
+        background: #e3efe8;
+        color: var(--green-text);
+        border-radius: 3px;
+        padding: 1px 2px;
+        font-weight: 600;
+      }
+      .m-data {
+        border-bottom: 2px solid var(--green);
+        font-weight: 600;
+      }
+      .m-ctx {
+        text-decoration: underline wavy var(--terra);
+        text-underline-offset: 4px;
+      }
+      .m-fora {
+        color: var(--stone);
+        text-decoration: line-through;
+      }
+      .m-fora.m-ctx {
+        text-decoration: line-through underline wavy var(--terra);
+      }
+      .acoes-escrever .btn {
+        flex: 1 1 130px;
+        min-width: 0;
+      }
+      #campo-resposta {
+        resize: none;
+        overflow: hidden;
+      }
+      .legenda {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        font-size: 12px;
+        color: var(--body);
+      }
+      .pontos li {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr);
+        gap: 10px;
+        align-items: start;
+        padding-top: 10px;
+        border-top: 1px solid var(--hairline);
+      }
+      .pontos li > div {
+        display: grid;
+        gap: 2px;
+        min-width: 0;
+      }
+      .pontos .etq {
+        justify-content: center;
+      }
+
+      /* Fim, painel e grupo */
+      .caminho li {
+        display: grid;
+        grid-template-columns: 22px minmax(0, 1fr);
+        gap: 10px;
+        padding-top: 12px;
+        border-top: 1px solid var(--hairline);
+      }
+      .caminho .n {
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--green-text);
+        padding-top: 2px;
+      }
+      .caminho li > div {
+        display: grid;
+        gap: 6px;
+        min-width: 0;
+        justify-items: start;
+      }
+      .caminho .fala {
+        color: var(--ink);
+        font-size: 0.94rem;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+      }
+      .versao {
+        white-space: pre-wrap;
+        color: var(--ink);
+        font-size: 0.97rem;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+      .vistos {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+      }
+      .vistos i {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        border: 1.5px solid var(--stone);
+      }
+      .vistos i.on {
+        background: var(--green);
+        border-color: var(--green);
+      }
+      .fatos li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--hairline);
+      }
+      .fatos li > span:first-child {
+        min-width: 0;
+      }
+      .fatos .valor {
+        display: flex;
+        flex: none;
+        max-width: 100%;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 6px;
+        text-align: right;
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .passos li > div {
+        display: grid;
+        gap: 4px;
+        min-width: 0;
+      }
+    </style>
+    <script>
+      window.PROTOTIPO = {
+        nome: "Liderar de longe",
+        real: [
+          "Três cenários ramificados: a fala seguinte muda conforme a sua escolha, em pelo menos dois pontos de cada cenário.",
+          "Três medidores em palavras (clareza, confiança e andamento), que mexem a cada escolha.",
+          "Cinco finais por cenário, decididos pelas suas escolhas e pelos medidores.",
+          "Corretor por regras para a resposta que você escreve: atenuadores, verbo de pedido, data, tamanho e assunto na primeira frase. Ele conta e marca palavras. Não entende o sentido da frase.",
+          "Painel com o final alcançado em cada cenário, guardado neste navegador (localStorage), com Recomeçar.",
+          "Copiar a versão que funciona.",
+        ],
+        simulado: [
+          "Entrar na lista do grupo ao vivo: não envia nada e não reserva nada.",
+          "As reações das pessoas, as notas e o que o gestor de fora percebeu foram escritos por quem montou o protótipo. Não são medição nem IA.",
+        ],
+        hipoteses: ["Grupo ao vivo com 4 encontros.", "90 minutos por encontro.", "Grupo de até 6 pessoas.", "R$ 490 pelo ciclo.", "O simulador fica grátis."],
+      };
+    </script>
+    <script src="../_base/base.js" defer></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topo">
+        <a class="marca" href="#" id="marca" aria-label="Rebase, voltar aos cenários">
+          <svg viewBox="209 224 255 359" aria-hidden="true"><path fill="#2E7D5B" d="M209 224H299L464 389V419L299 583H209L389 404Z" /></svg>
+          rebase<span class="cursor"></span>
+        </a>
+        <span class="eyebrow">Liderar de longe</span>
+      </header>
+
+      <main>
+        <!-- 1. Entrada -->
+        <div class="tela" id="tela-entrada">
+          <section class="secao pilha">
+            <p class="eyebrow">Para quem lidera time de fora</p>
+            <h1>Três conversas difíceis em inglês, antes da de verdade.</h1>
+            <p class="lead">Você lidera gente de outro país a partir do Brasil. Escolha o que dizer e veja como cada frase cai do outro lado.</p>
+            <button class="btn bloco" type="button" id="btn-comecar">Começar pelo primeiro</button>
+          </section>
+          <section class="secao pilha">
+            <div class="entre">
+              <p class="eyebrow">Os três cenários</p>
+              <span class="selo exemplo">exemplo</span>
+            </div>
+            <div class="pilha" id="lista-cenarios"></div>
+            <p class="pequeno mudo">As falas são em inglês. A explicação vem em português, depois de cada escolha.</p>
+          </section>
+          <section class="secao pilha">
+            <div class="cartao plano pilha-s">
+              <div class="entre">
+                <h3>O simulador é grátis</h3>
+                <span class="selo hipotese">hipótese</span>
+              </div>
+              <p class="pequeno">Aqui as falas estão escritas. No grupo ao vivo, o caso é o seu: a conversa que você está adiando.</p>
+              <div><button class="link-btn alvo" type="button" data-ir="grupo">Ver o grupo ao vivo</button></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 2. Conversa -->
+        <div class="tela" id="tela-conversa" hidden>
+          <div class="medidores" id="medidores" aria-label="Medidores da conversa"></div>
+          <section class="secao justa pilha" id="conversa"></section>
+          <div class="acao-fixa" id="acao-continuar" hidden>
+            <button class="btn bloco" type="button" id="btn-continuar">Continuar</button>
+          </div>
+        </div>
+
+        <!-- 3. Fim do cenário -->
+        <div class="tela" id="tela-fim" hidden></div>
+
+        <!-- 4. Painel -->
+        <div class="tela" id="tela-painel" hidden>
+          <section class="secao pilha">
+            <p class="eyebrow">Guardado neste aparelho</p>
+            <h2>Seu painel</h2>
+            <p class="pequeno">O final que você alcançou em cada cenário. Refaça para ver os outros.</p>
+            <div class="pilha" id="painel-lista"></div>
+          </section>
+          <section class="secao pilha">
+            <button class="btn fantasma bloco" type="button" id="btn-recomecar">Recomeçar</button>
+            <p class="pequeno mudo">Recomeçar apaga o painel deste navegador. Nada foi enviado a lugar nenhum.</p>
+          </section>
+        </div>
+
+        <!-- 5. Grupo ao vivo -->
+        <div class="tela" id="tela-grupo" hidden>
+          <section class="secao pilha">
+            <div class="entre">
+              <p class="eyebrow">Depois do simulador</p>
+              <span class="selo simulado">simulado</span>
+            </div>
+            <h2>O grupo ao vivo</h2>
+            <p class="lead">Quatro encontros, grupo pequeno, com os casos reais de quem participa. Você ensaia a conversa que está adiando com gente que também lidera time de fora.</p>
+            <ul class="lista fatos">
+              <li><span>Encontros</span><span class="valor">4 <span class="selo hipotese">hipótese</span></span></li>
+              <li><span>Cada encontro</span><span class="valor">90 min <span class="selo hipotese">hipótese</span></span></li>
+              <li><span>Grupo</span><span class="valor">até 6 pessoas <span class="selo hipotese">hipótese</span></span></li>
+              <li><span>Preço do ciclo</span><span class="valor">R$ 490 <span class="selo hipotese">hipótese</span></span></li>
+              <li><span>Este simulador</span><span class="valor">grátis <span class="selo hipotese">hipótese</span></span></li>
+            </ul>
+          </section>
+          <section class="secao pilha">
+            <p class="eyebrow">Os quatro encontros</p>
+            <ol class="passos">
+              <li><div><h3>O seu caso</h3><p class="pequeno">Cada pessoa descreve a conversa que está adiando. Sem nome de empresa nem de colega.</p></div></li>
+              <li><div><h3>Para baixo</h3><p class="pequeno">1:1 e feedback com quem você lidera. Cada um ensaia a sua, em inglês.</p></div></li>
+              <li><div><h3>Para o lado, por escrito</h3><p class="pequeno">Colega mais antigo, fuso, e a mensagem que não pode custar um dia.</p></div></li>
+              <li><div><h3>Para cima</h3><p class="pequeno">Discordar do gestor, e o que cada um leva para a semana seguinte.</p></div></li>
+            </ol>
+          </section>
+          <section class="secao pilha">
+            <p class="eyebrow">Qual conversa você traria?</p>
+            <div class="chips" id="chips-caso" role="group" aria-label="Conversa que você traria"></div>
+            <div id="lista-area" class="pilha"></div>
+          </section>
+          <section class="secao pilha">
+            <div class="cartao escuro pilha-s">
+              <h3>Onde isto entra na Rebase</h3>
+              <p>A mentoria leva até a contratação. Isto é o que vem depois: o primeiro time de fora e as conversas que chegam com ele.</p>
+            </div>
+            <button class="btn fantasma bloco" type="button" data-ir="entrada">Voltar aos cenários</button>
+          </section>
+        </div>
+
+        <footer class="rodape">
+          <p>Protótipo da Rebase. Dados de exemplo.</p>
+        </footer>
+      </main>
+
+      <nav class="barra-baixo" id="barra-baixo" aria-label="Navegação">
+        <button type="button" data-aba="entrada" aria-current="page">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg>
+          Cenários
+        </button>
+        <button type="button" data-aba="painel">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8 15v-3M12 15V9M16 15v-5" /></svg>
+          Painel
+        </button>
+        <button type="button" data-aba="grupo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3.2" /><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5" /><circle cx="17" cy="8" r="2.4" /><path d="M17.5 13.2c2 .4 3.2 1.9 3.6 4.3" /></svg>
+          Ao vivo
+        </button>
+      </nav>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- Conteúdo (tudo fictício) ---------- */
+
+        var TIPOS = {
+          boa: "funciona",
+          vaga: "vaga demais",
+          direta: "direta demais",
+          atalho: "resolve agora, custa depois",
+        };
+
+        /* Efeitos em m: [clareza, confiança, andamento]. */
+        var MEDIDORES = [
+          { nome: "Clareza", niveis: ["confusa", "turva", "razoável", "clara", "nítida"] },
+          { nome: "Confiança", niveis: ["quebrada", "abalada", "em aberto", "firme", "alta"] },
+          { nome: "Andamento", niveis: ["parado", "arrastado", "morno", "andando", "destravado"] },
+        ];
+
+        var ROTULOS_FINAL = {
+          bom: "final que funciona",
+          meio: "final com arestas",
+          atalho: "final de atalho",
+          vago: "final vago",
+          fechou: "final duro",
+        };
+        var ORDEM_FINAIS = ["bom", "meio", "atalho", "vago", "fechou"];
+
+        var CENARIOS = [
+          /* ===== Cenário 1 ===== */
+          {
+            id: "s1",
+            titulo: "O 1:1 com quem ficou quieto",
+            resumo: "Um engenheiro do time parou de falar nas reuniões e as entregas atrasaram.",
+            canal: "chamada de vídeo",
+            outro: "Your engineer",
+            contexto: `Você lidera um time de cinco pessoas em três países. Há três semanas, um engenheiro parou de falar nas reuniões de planejamento. O job de exportação, que é dele, atrasou duas vezes. Hoje é a 1:1 de vocês: 30 minutos, por vídeo.`,
+            rodadas: 5,
+            inicio: "n1",
+            nos: {
+              n1: {
+                fala: `Hey. Not much from my side this week. Still on the export job. Anything you need from me?`,
+                escrever: {
+                  limite: 40,
+                  canal: "uma fala de abertura",
+                  data: false,
+                  assunto: ["quiet", "planning", "call", "calls", "meeting", "meetings", "export", "job", "slipped", "late", "delay", "noticed", "deliver"],
+                  dica: "planning calls, export job",
+                  exemplo: `Sorry, I just wanted to check in. I think maybe you've been a little quiet lately? It's probably nothing.`,
+                },
+                ops: [
+                  {
+                    t: "vaga",
+                    txt: `No, all good. I just wanted to check in and see how things are going in general.`,
+                    re: `Things are fine. Busy, but fine.`,
+                    nota: `"Just wanted to check in" avisa que não há assunto. Ele respondeu ao que ouviu. O motivo real da conversa continua guardado com você.`,
+                    m: [-2, 0, -1],
+                    prox: "n2b",
+                  },
+                  {
+                    t: "boa",
+                    txt: `Yes, one thing. You've been quiet in the last three planning calls, and the export job slipped twice. I'd like to understand what's going on.`,
+                    re: `Okay. Fair. I wasn't sure anyone had noticed.`,
+                    nota: `Fato observável primeiro (três reuniões, dois atrasos), pedido depois, nenhum adjetivo sobre a pessoa. Isso é lido como atenção, não como acusação.`,
+                    m: [2, 1, 0],
+                    prox: "n2a",
+                  },
+                  {
+                    t: "atalho",
+                    txt: `Yes. The export job is a week late. When can I have it?`,
+                    re: `Friday. I'll have it done by Friday.`,
+                    nota: `Você saiu com uma data e sem o motivo. Cobrar o prazo antes de perguntar o que houve costuma ser lido como: o porquê não interessa.`,
+                    m: [1, -1, 1],
+                    prox: "n2b",
+                  },
+                ],
+              },
+              n2a: {
+                fala: `Honestly? In the queue review I raised the retry problem twice. We went with the other design anyway, and nobody said why. So I stopped raising things.`,
+                ops: [
+                  {
+                    t: "direta",
+                    txt: `That decision was made by the whole team. You can't go silent every time a call doesn't go your way.`,
+                    re: `Right. Understood.`,
+                    nota: `Pode até ser verdade, mas "you can't" fecha a porta que ele acabou de abrir. "Understood", aqui, não é acordo: é o fim da conversa.`,
+                    m: [1, -3, -1],
+                  },
+                  {
+                    t: "atalho",
+                    txt: `You're right, that was unfair to you. I'll reopen the queue decision this week.`,
+                    re: `Oh. Okay. That would be great, actually.`,
+                    nota: `Alívio na hora, conta para depois. Você prometeu reabrir uma decisão do time sem falar com o time. Se não reabrir, perde a palavra. Se reabrir, ensina que silêncio reverte decisão.`,
+                    m: [0, 1, 1],
+                  },
+                  {
+                    t: "boa",
+                    txt: `Thanks for telling me. You raised it twice and got no answer. That part is on me. Walk me through the retry problem as you see it now.`,
+                    re: `Sure. Short version: if the worker dies mid-batch, we charge twice. I can show you where.`,
+                    nota: `Você assumiu só o que é seu (a falta de resposta), sem prometer mudar a decisão. E pediu o conteúdo técnico: é aí que ele volta a falar.`,
+                    m: [1, 2, 1],
+                  },
+                ],
+                prox: "n3",
+              },
+              n2b: {
+                fala: `So, is that everything? I have a build running.`,
+                ops: [
+                  {
+                    t: "boa",
+                    txt: `Not yet. I noticed you've stopped speaking up in planning, and that's a change. Did something happen that I missed?`,
+                    re: `Maybe. In the queue review I raised the retry problem twice. Nobody answered. So I stopped.`,
+                    nota: `"That's a change" compara ele com ele mesmo, não com os outros. E "that I missed" deixa espaço para a causa ser sua. Ele precisava de menos do que parecia para falar.`,
+                    m: [2, 1, 1],
+                  },
+                  {
+                    t: "atalho",
+                    txt: `Almost. From now on I'd like a written update from you every morning, so I can follow the export job.`,
+                    re: `Every morning. Okay. I'll do that.`,
+                    nota: `Amanhã cedo você tem visibilidade. E ele vai ler isso como vigilância: mais relatório, menos conversa. O silêncio muda de lugar, não acaba.`,
+                    m: [1, -1, 1],
+                  },
+                  {
+                    t: "vaga",
+                    txt: `Sure, go ahead. And you know my door is always open, right? Anytime.`,
+                    re: `Sure. Thanks.`,
+                    nota: `"My door is always open" passa a iniciativa para quem já parou de tomar iniciativa. Em time remoto não existe porta: existe quem puxa o assunto.`,
+                    m: [-1, 0, -2],
+                  },
+                ],
+                prox: "n3",
+              },
+              n3: {
+                cena: function (ult) {
+                  return ult === "boa" ? "Faltam quinze minutos. Ele continua." : "Faltam quinze minutos. Ele quase desliga. Depois fala.";
+                },
+                fala: function (ult) {
+                  return ult === "boa"
+                    ? `There's something else. The planning calls move fast. By the time I've found the words in English, you've all moved on. So I stay out.`
+                    : `Honestly, the planning calls move fast. By the time I've found the words, you've all moved on. It's easier to stay out.`;
+                },
+                ops: [
+                  {
+                    t: "atalho",
+                    txt: `Then skip the calls for now. Send me your points in writing and I'll bring them to the team myself.`,
+                    re: `That would be easier, yes. Thank you.`,
+                    nota: `Resolve a semana e cria um intermediário. O time para de ouvir a voz dele, e você vira o gargalo. Daqui a um mês ele está mais invisível do que hoje.`,
+                    m: [0, 1, 1],
+                    prox: "n4b",
+                  },
+                  {
+                    t: "boa",
+                    txt: `That's a problem with how I run the call, not with you. From Monday I'll send the agenda a day early and ask for your view first on the items you own. Would that work?`,
+                    re: `First is hard. But with the agenda a day before, yes. I can prepare.`,
+                    nota: `Você mudou o formato, não a pessoa. Pauta na véspera e ordem de fala definida são ajustes comuns em time de vários países. E terminou com pergunta, então ele pôde corrigir o plano.`,
+                    m: [2, 2, 1],
+                    prox: "n4a",
+                  },
+                  {
+                    t: "vaga",
+                    txt: `I understand, it happens to everyone. Try to jump in a little more when you can, okay?`,
+                    re: `Yeah. I'll try.`,
+                    nota: `"Try to jump in a little more" devolve o problema para ele sem mudar nada na reunião. "I'll try" é a resposta educada para um pedido que não dá para cumprir.`,
+                    m: [-2, 0, -1],
+                    prox: "n4b",
+                  },
+                ],
+              },
+              n4a: {
+                fala: `Can I be direct about something? In the queue review I flagged a retry problem and it was dropped. It's still there. If we ship as designed, we will double charge someone.`,
+                ops: [
+                  {
+                    t: "boa",
+                    txt: `Good, say it out loud. Write up the failure case in half a page by Wednesday. I'll put it first on Thursday's agenda and you present it. If it holds, we change the design.`,
+                    re: `Half a page by Wednesday. I can do that.`,
+                    nota: `Pedido com dono, tamanho e data. Você não prometeu o resultado: prometeu o espaço. Para quem ficou sem resposta, isso vale mais do que concordar.`,
+                    m: [2, 2, 2],
+                  },
+                  {
+                    t: "direta",
+                    txt: `The decision is made and the date is set. I need you focused on the export job, not on reopening the queue.`,
+                    re: `Got it. Export job. Nothing else from me.`,
+                    nota: `Ele acabou de fazer o que você pediu: falar. A resposta ensinou que falar não adianta. "Nothing else from me" é o silêncio voltando, agora com motivo.`,
+                    m: [1, -3, 0],
+                  },
+                  {
+                    t: "atalho",
+                    txt: `You may be right. I'll tell the team we're switching to your design.`,
+                    re: `Wait, really? Okay. Good.`,
+                    nota: `Trocar o desenho sozinho, numa 1:1, tira a decisão do time e põe o peso todo nele. Se a ideia falhar, ele fica exposto. Concordar rápido demais também é um jeito de não ouvir.`,
+                    m: [0, 1, 1],
+                  },
+                ],
+                prox: "n5",
+              },
+              n4b: {
+                fala: `About the export job. I know it's late. I got stuck on the date formats and didn't want to ask in the channel. Everyone looks busy.`,
+                ops: [
+                  {
+                    t: "direta",
+                    txt: `You were stuck for a week and said nothing? That's exactly the kind of thing I need to know on day one.`,
+                    re: `Yes. Sorry. It won't happen again.`,
+                    nota: `A pergunta com "and said nothing?" não pede informação: acusa. Ele pediu desculpa e aprendeu a esconder melhor da próxima vez.`,
+                    m: [1, -3, 0],
+                  },
+                  {
+                    t: "atalho",
+                    txt: `Leave it with me. I'll fix the date formats tonight and you can pick it up from there.`,
+                    re: `Oh. Thanks. That helps a lot.`,
+                    nota: `O job anda amanhã. Mas você trabalhou no seu fim de dia, ele não aprendeu a destravar, e o time viu que travar em silêncio dá certo: o líder resolve.`,
+                    m: [0, 0, 2],
+                  },
+                  {
+                    t: "boa",
+                    txt: `Asking early is part of the job here, not a favor. Next time you're stuck for more than half a day, post it in the channel and tag me. What's blocking you right now?`,
+                    re: `Half a day. Okay. Right now it's the time zones in the old records.`,
+                    nota: `Regra concreta (meio dia), canal definido e uma pergunta sobre o agora. Em muito time de fora, pedir ajuda cedo é sinal de senioridade, e ninguém vai adivinhar que você travou.`,
+                    m: [2, 1, 2],
+                  },
+                ],
+                prox: "n5",
+              },
+              n5: {
+                cena: "Últimos dois minutos.",
+                fala: `We're almost out of time. What do you need from me after this call?`,
+                escrever: {
+                  limite: 45,
+                  canal: "o fecho de uma chamada",
+                  data: true,
+                  assunto: null,
+                  exemplo: `I think we could maybe just see how it goes, and talk again sometime if something comes up.`,
+                },
+                ops: [
+                  {
+                    t: "atalho",
+                    txt: `I'll write down what we agreed and send it to you. You just focus on the export job.`,
+                    re: `Okay. I'll wait for your notes.`,
+                    nota: `Parece cuidado, mas o plano virou seu. Quem escreve o combinado é quem se compromete com ele. Ele sai da conversa esperando, não fazendo.`,
+                    m: [1, 0, 1],
+                  },
+                  {
+                    t: "boa",
+                    txt: `Two things. Post your status on the export job in the channel by Wednesday, stuck or not. And let's talk again next Tuesday, same time. Can you repeat it back so we're aligned?`,
+                    re: `Status in the channel by Wednesday, stuck or not. And we talk next Tuesday.`,
+                    nota: `Dois pedidos, cada um com data. "Can you repeat it back" não é desconfiança: entre duas pessoas que não têm o inglês como primeira língua, é o jeito mais barato de saber se o combinado é o mesmo dos dois lados.`,
+                    m: [2, 1, 2],
+                  },
+                  {
+                    t: "vaga",
+                    txt: `Let's just see how the next weeks go, and we can talk again if something comes up.`,
+                    re: `Sure. Sounds good.`,
+                    nota: `Sem dono, sem data, sem próximo passo. "If something comes up" quase sempre quer dizer que a próxima conversa só acontece quando algo quebrar.`,
+                    m: [-2, 0, -2],
+                  },
+                ],
+                prox: "fim",
+              },
+            },
+            finais: {
+              bom: {
+                titulo: "Ele voltou a falar.",
+                como: `Na quarta, o status dele apareceu no canal antes de alguém pedir. Na quinta, ele apresentou o caso de falha da fila para o time, com a pauta em mãos desde a véspera. A entrega atrasada tem data, e ele tem um motivo para falar de novo.`,
+                gestor: `Um líder que nomeia o fato sem julgar a pessoa, ajusta o próprio formato e fecha com dono e data. À distância, é isso que substitui o corredor: ninguém precisou adivinhar nada.`,
+              },
+              meio: {
+                titulo: "Ele voltou, com um pé atrás.",
+                como: `A conversa abriu mais do que fechou. Ele disse parte do que estava pegando e saiu com algum combinado. Mas em pelo menos um momento ouviu de você o contrário do que precisava, e vai testar na próxima reunião se valeu a pena falar.`,
+                gestor: `Boa leitura do problema, condução irregular. Quem olha de fora vê um líder que sabe qual conversa precisa ter e ainda escorrega no meio dela. Uma frase fora do tom pesa mais em inglês do que em português.`,
+              },
+              atalho: {
+                titulo: "A entrega saiu. O silêncio ficou.",
+                como: `O job de exportação andou, porque você cobrou, assumiu ou intermediou. Ele agradeceu. Três semanas depois, continua quieto nas reuniões, e agora depende de você para aparecer.`,
+                gestor: `Um líder que resolve rápido e carrega o time nas costas. Funciona com cinco pessoas e um fuso. Não escala, e o problema original, alguém que parou de falar, segue sem dono.`,
+              },
+              vago: {
+                titulo: "Conversa agradável. Nada mudou.",
+                como: `Foram trinta minutos cordiais. Ele saiu sem saber que os atrasos e o silêncio eram o assunto. Você saiu sem saber o motivo. A próxima 1:1 vai ser igual a esta.`,
+                gestor: `Gentileza sem recado. Em cultura de trabalho mais direta, o que não foi dito não aconteceu. De fora, parece que o líder não percebeu o problema, ou percebeu e não quis nomear.`,
+              },
+              fechou: {
+                titulo: "Ele concordou com tudo e se fechou.",
+                como: `Ele respondeu que entendeu e que não vai se repetir. As próximas entregas devem sair no prazo por um tempo. O que ele pensa sobre a fila, sobre as reuniões e sobre você, ninguém mais vai ouvir.`,
+                gestor: `Clareza com custo alto. O recado chegou, e junto chegou outro: aqui não é seguro discordar. Em time remoto, quem se cala não bate a porta. Só para de avisar.`,
+              },
+            },
+            versao: `You've been quiet in the last three planning calls, and the export job slipped twice. I'd like to understand what's going on.
+
+From Monday I'll send the agenda a day early and ask for your view first on the items you own. Would that work?
+
+Before we close, two things. Post your status in the channel by Wednesday, stuck or not. And let's talk again next Tuesday, same time. Can you repeat it back so we're aligned?`,
+          },
+
+          /* ===== Cenário 2 ===== */
+          {
+            id: "s2",
+            titulo: "Feedback difícil por escrito",
+            resumo: "Pedir que um colega mais antigo refaça um desenho técnico, por mensagem, com 6 horas de fuso.",
+            canal: "mensagem",
+            outro: "Senior colleague",
+            contexto: `Você é tech lead do novo serviço de notificações. Um colega mais antigo, com oito anos de casa, escreveu o desenho técnico. A seção 3 grava no banco principal a cada envio, e isso não aguenta o pico. Você precisa pedir que ele refaça essa parte. Ele está seis horas à frente, e tudo acontece por mensagem.`,
+            rodadas: 4,
+            inicio: "n1",
+            nos: {
+              n1: {
+                cena: "Segunda, 9h10 para você. Lá são 15h10: ele sai em duas horas.",
+                fala: `Design doc for the notification service is up. Planning to start building Wednesday. Shout if you see anything.`,
+                escrever: {
+                  limite: 80,
+                  canal: "uma mensagem",
+                  data: true,
+                  assunto: ["doc", "design", "section", "database", "notification", "data layer", "send path", "peak", "load", "queue", "write"],
+                  dica: "doc, section 3, database",
+                  exemplo: `Hi! Sorry to bother you. I just had a few small thoughts on the data layer, I think maybe we could chat sometime if you have a minute? No rush at all.`,
+                },
+                ops: [
+                  {
+                    t: "atalho",
+                    txt: `To save us a day of back and forth, I rewrote section 3 with a queue in between. New version is in the doc. Take a look when you're online.`,
+                    re: `I see you rewrote my section. I'd have appreciated a conversation first. I've restored my version so we can compare the two properly.`,
+                    nota: `Você ganhou um dia e perdeu o autor. Reescrever o trabalho de alguém mais antigo sem pedir comunica que a opinião dele era opcional. Agora há dois desenhos e uma disputa.`,
+                    m: [1, -2, 1],
+                    prox: "n2b",
+                  },
+                  {
+                    t: "vaga",
+                    txt: `Hey! Thanks for the doc, lots of good stuff in there. I had a few small thoughts on the data layer, maybe we could chat sometime this week if you have a minute?`,
+                    re: `Thanks! Sure, grab any slot on my calendar. I'll start on the data layer Wednesday as planned.`,
+                    nota: `"A few small thoughts" e "maybe we could chat sometime" dizem que não é urgente. Ele leu, agradeceu e manteve o plano. Com seis horas de fuso, uma mensagem que não diz o que você quer custa um dia inteiro.`,
+                    m: [-2, 0, -2],
+                    prox: "n2b",
+                  },
+                  {
+                    t: "boa",
+                    txt: `Read the doc this morning. One blocking concern before Wednesday: the send path writes to the main database on every notification, and at last November's peak that's about 40x today's write load. Could you rework section 3 to isolate those writes, by Thursday your time? Details are in the doc comments. I can pair on it at 9am your time tomorrow.`,
+                    re: `40x is higher than I assumed. I see the comments. Not sure what the right fix is, though. Give me a day.`,
+                    nota: `Primeira frase com contexto, um pedido só, com seção, data e fuso dele. O número faz o trabalho que o tom não faz. Ele não concordou, mas está discutindo o problema, não você.`,
+                    m: [2, 1, 2],
+                    prox: "n2a",
+                  },
+                ],
+              },
+              n2a: {
+                cena: "Terça, 8h40. A resposta chegou enquanto você dormia.",
+                fala: `Looked at the numbers. I still think a queue would be overkill: one more moving part and one more thing on call, for a peak that happens twice a year. I'd rather batch the writes. Thoughts?`,
+                ops: [
+                  {
+                    t: "direta",
+                    txt: `Batching doesn't solve it. We'd still be coupled to the main database. I've seen this fail before and I don't want to see it fail here.`,
+                    re: `You've seen it fail somewhere else. I've run this system for eight years. Let's take it to the architecture review and let them decide.`,
+                    nota: `"Doesn't solve it" e "I've seen this fail" pedem que ele confie em você contra a própria experiência. Sem dado, vira disputa de autoridade, e a dele é maior. Escalar foi a saída que sobrou para ele.`,
+                    m: [1, -3, -1],
+                  },
+                  {
+                    t: "boa",
+                    txt: `Batching could work, and it's less to operate. What I'd need to see is the write load at peak with batching on. Could you add that estimate to section 3 by Thursday? If it stays under what the main database handles today, I'm fine with batching.`,
+                    re: `That's fair. I'll run the numbers tonight.`,
+                    nota: `Você largou a sua solução e segurou o critério. Dizer o que te faria mudar de ideia ("if it stays under... I'm fine") transforma discordância em teste. É assim que se discorda de alguém mais antigo sem virar braço de ferro.`,
+                    m: [2, 2, 1],
+                  },
+                  {
+                    t: "atalho",
+                    txt: `Fair enough, you know the system better than I do. Let's go with batching and revisit if we see problems at peak.`,
+                    re: `Great. I'll start building tomorrow.`,
+                    nota: `A conversa acabou bem e o risco ficou onde estava. "Revisit if we see problems" quer dizer descobrir no pico, em produção. E você ensinou que a sua objeção some na primeira resistência.`,
+                    m: [-1, 0, 2],
+                  },
+                ],
+                prox: "n3",
+              },
+              n2b: {
+                cena: "Terça, 8h40. Falta um dia para ele começar a construir.",
+                fala: `Quick heads-up: unless something changes, I start on the data layer tomorrow morning my time, from my version of the doc. If anything is blocking, now is the moment.`,
+                ops: [
+                  {
+                    t: "boa",
+                    txt: `Yes, one blocker. Section 3 writes to the main database on every send. At last November's peak that's about 40x today's write load. Could you hold the data layer until we've agreed on that section? I can do 9am your time tomorrow, or reply in the doc comments.`,
+                    re: `40x? I assumed far less. Okay, I'll hold the data layer and start with the API instead. 9am works.`,
+                    nota: `Ele perguntou se havia bloqueio e você respondeu "yes, one blocker": a palavra dele, na primeira linha. Número, pedido e duas saídas no fuso dele. Deu para recuperar o dia perdido.`,
+                    m: [2, 1, 2],
+                  },
+                  {
+                    t: "atalho",
+                    txt: `Yes. I'm adding the architecture group to this thread so we get a decision on section 3 before you start.`,
+                    re: `Looping in the architecture group before talking to me? Okay. Noted.`,
+                    nota: `Você vai ter uma decisão rápida, vinda de cima. E ele soube da sua objeção ao mesmo tempo que os chefes dele. Em quase todo lugar isso se chama passar por cima, e "noted" é como a conta chega.`,
+                    m: [1, -2, 1],
+                  },
+                  {
+                    t: "vaga",
+                    txt: `Not blocking exactly, but I do have some concerns about the database part. Maybe we should sync before you go too far?`,
+                    re: `Sure, let's sync next week. I'll get started in the meantime so we have something concrete to look at.`,
+                    nota: `"Not blocking exactly" respondeu à pergunta dele: não está bloqueado. O resto ele leu como detalhe. Por escrito, quem começa negando a urgência não consegue recuperá-la na frase seguinte.`,
+                    m: [-2, 0, -2],
+                  },
+                ],
+                prox: "n3",
+              },
+              n3: {
+                cena: "Quarta, 8h30.",
+                fala: function (ult) {
+                  return ult === "boa"
+                    ? `Ran the numbers after we talked. Even if I batch the writes, peak is about 6x what the main database takes today. So you have a point. I still don't love a queue. What do you propose?`
+                    : `I looked at peak load again. It's worse than I assumed, I'll give you that. But I'm not redoing the whole doc on a hunch. What exactly do you want changed?`;
+                },
+                ops: [
+                  {
+                    t: "direta",
+                    txt: `Section 3 has to be redone with a queue. The numbers leave no other option.`,
+                    re: `There's always another option. But fine, tell me what you want and I'll type it up.`,
+                    nota: `"Has to be" e "no other option" tiram dele a autoria. Ele vai executar, não desenhar. "I'll type it up" é um sênior avisando que deixou de ser dono do documento.`,
+                    m: [2, -3, 1],
+                    prox: "n4a",
+                  },
+                  {
+                    t: "atalho",
+                    txt: `Let's not block on it. Ship your version now and I'll open a ticket to add the queue next quarter.`,
+                    re: `Works for me. I'll start tomorrow.`,
+                    nota: `Todo mundo destravou hoje. Mas "next quarter", sem dono e sem data, é onde ticket vai morrer, e o pico vem antes. O risco agora tem o seu nome, porque foi você quem liberou.`,
+                    m: [0, 1, 2],
+                    prox: "n4b",
+                  },
+                  {
+                    t: "boa",
+                    txt: `Only section 3, the rest stands. My proposal: a queue between the send path and the database, so a peak slows delivery instead of taking the database down. If you see a simpler way to get the same isolation, I'd take it. Can you send a revised section 3 by Thursday, end of your day?`,
+                    re: `Isolation is the real requirement, then. I can get there with a write buffer, less to run than a queue. Revised section Thursday.`,
+                    nota: `Você delimitou o pedido ("only section 3, the rest stands"), deu o motivo e deixou a solução aberta. Ele trouxe uma ideia mais simples que a sua, e o desenho continua sendo dele.`,
+                    m: [2, 2, 2],
+                    prox: "n4a",
+                  },
+                ],
+              },
+              n4a: {
+                cena: "Quinta, 9h. A seção nova está no documento. Falta um ponto: o que acontece quando ela enche.",
+                fala: function (ult) {
+                  return ult === "boa"
+                    ? `Revised section 3 is up. I used a write buffer: same isolation, less to operate than a queue. Have a look. I'd like to start Monday.`
+                    : `Section 3 now has your queue in it. I typed up what you asked for. Check it and tell me if I can start Monday.`;
+                },
+                ops: [
+                  {
+                    t: "boa",
+                    txt: `Read it. The new section gives us the isolation I was asking for, thank you. One thing before I approve: the doc doesn't say what happens when it's full. Could you add that to section 3 by Friday? With that in, you're good to start Monday.`,
+                    re: `Good catch. Drop the oldest, alert whoever is on call. I'll add it today.`,
+                    nota: `Reconheceu o que foi resolvido, em uma linha e sem exagero. Um ponto só, com data, e a consequência clara: com isso, pode começar. Aprovação com condição explícita é o formato que funciona por escrito.`,
+                    m: [2, 1, 2],
+                  },
+                  {
+                    t: "vaga",
+                    txt: `Looks good overall! Maybe just double-check what happens when it fills up, but no rush. Nice work.`,
+                    re: `Thanks. Will do at some point. Starting Monday.`,
+                    nota: `"Looks good overall" é o que fica. O "maybe just double-check" e o "no rush" rebaixaram o único ponto que faltava a sugestão opcional. Ele começa na segunda sem ele.`,
+                    m: [-2, 1, 0],
+                  },
+                  {
+                    t: "atalho",
+                    txt: `Approved. I'll add the missing part about what happens when it's full myself, so you can start Monday.`,
+                    re: `Perfect, thanks. Starting Monday.`,
+                    nota: `Ele começa na data e o documento fica com um trecho que o autor não escreveu nem defendeu. Quando encher em produção, ninguém vai saber de quem era aquela decisão.`,
+                    m: [0, 0, 2],
+                  },
+                ],
+                prox: "fim",
+              },
+              n4b: {
+                cena: "Quinta, 9h. Ele já está construindo.",
+                fala: `Started on my version, as agreed. One thing: the ticket for the queue has no owner and no date. Who's picking that up?`,
+                ops: [
+                  {
+                    t: "atalho",
+                    txt: `Could you take it, since you know the service best? No date, whenever you get to it.`,
+                    re: `Sure. Whenever I get to it.`,
+                    nota: `Problema fora da sua mesa em uma linha. E a correção que você queria virou tarefa sem data na fila de quem não acreditava nela. Ele repetiu a sua frase de propósito.`,
+                    m: [0, 0, 1],
+                  },
+                  {
+                    t: "boa",
+                    txt: `I am, and you're right to ask. I'll write the proposal for isolating those writes by next Wednesday, and I'd like you to review it, since it's your service. Does that work?`,
+                    re: `Works. Put it on my calendar and I'll make time.`,
+                    nota: `Dono e data na primeira linha, e o autor do serviço dentro da solução. Dá para consertar um atalho, desde que alguém diga em voz alta de quem é a conta.`,
+                    m: [2, 1, 1],
+                  },
+                  {
+                    t: "vaga",
+                    txt: `Good question. Let's figure it out as a team once things calm down a bit.`,
+                    re: `So nobody. Got it.`,
+                    nota: `"As a team" e "once things calm down" são dois jeitos de dizer ninguém e nunca. Ele entendeu na hora, e registrou.`,
+                    m: [-2, -1, -1],
+                  },
+                ],
+                prox: "fim",
+              },
+            },
+            finais: {
+              bom: {
+                titulo: "O desenho mudou e continua sendo dele.",
+                como: `Na quinta, a seção 3 voltou com uma solução mais simples que a sua. Na sexta, ele acrescentou o que faltava. Começa a construir na segunda, depois de cinco dias de troca e nenhuma chamada.`,
+                gestor: `Alguém que discorda por escrito de um colega mais antigo sem transformar em disputa: contexto na primeira linha, um pedido, uma data, o critério na mesa. É o tipo de mensagem que dá para encaminhar sem editar.`,
+              },
+              meio: {
+                titulo: "Mudou, com um dia a mais e uma aresta.",
+                como: `O desenho melhorou no ponto que importava. No caminho, uma das suas mensagens custou um dia de fuso ou um pouco da boa vontade dele. Nada grave, e ele vai lembrar na próxima revisão.`,
+                gestor: `O conteúdo estava certo desde o começo. O que oscilou foi a forma. Por escrito e com seis horas de diferença, cada mensagem imprecisa cobra um dia, e quem está de fora conta os dias.`,
+              },
+              atalho: {
+                titulo: "Destravou hoje. O risco ficou com o seu nome.",
+                como: `Ninguém ficou parado e ninguém brigou. O serviço começou a ser construído com o problema que você apontou, ou com um remendo que não tem autor. O pico do fim do ano vem antes do ticket.`,
+                gestor: `Alguém pragmático, que evita atrito e mantém o time andando. E que, quando o banco cair no pico, vai ser lembrado como quem viu o problema e liberou assim mesmo.`,
+              },
+              vago: {
+                titulo: "Ele seguiu sem saber o quanto você discordava.",
+                como: `Suas mensagens foram educadas e ele respondeu a todas. Em quase nenhuma estava escrito, com todas as letras, o que você queria que ele fizesse e até quando. Ele seguiu o plano dele.`,
+                gestor: `De fora, quase não existe objeção sua registrada. Existe um elogio ao documento e um pedido para conversar um dia. Por escrito, o que não foi pedido com todas as letras não foi pedido.`,
+              },
+              fechou: {
+                titulo: "Você tinha razão e ganhou um adversário.",
+                como: `A seção vai mudar, por ordem de cima ou por cansaço dele. O colega mais antigo do projeto agora responde em uma linha e espera você errar. As próximas revisões vão custar o dobro.`,
+                gestor: `Tecnicamente correto, caro de trabalhar junto. Quem lê a troca vê alguém passando por cima de quem tem oito anos de casa. Em empresa remota, essa troca fica gravada e é lida por gente que não estava nela.`,
+              },
+            },
+            versao: `Read the doc this morning. One blocking concern before Wednesday: the send path writes to the main database on every notification, and at last November's peak that's about 40x today's write load.
+
+Could you rework section 3 to isolate those writes, by Thursday your time? If you see a simpler way than a queue to get the same isolation, I'd take it.
+
+Details are in the doc comments. I can pair on it at 9am your time tomorrow.`,
+          },
+
+          /* ===== Cenário 3 ===== */
+          {
+            id: "s3",
+            titulo: "Discordar do seu gestor",
+            resumo: "Ele quer cortar o prazo; você acha que quebra. Reunião de 20 minutos, no fim do seu dia.",
+            canal: "reunião de 20 min",
+            outro: "Your manager",
+            contexto: `A migração do checkout está planejada para seis semanas. Seu gestor acabou de prometer três a um cliente grande. Em três semanas não cabe o teste de rollback, que depende de um ciclo de cobrança inteiro. Vocês têm vinte minutos, às 18h40 do seu dia.`,
+            rodadas: 5,
+            inicio: "n1",
+            nos: {
+              n1: {
+                cena: "18h40 para você. Ele entra na chamada dois minutos atrasado.",
+                fala: `Thanks for jumping on late. Short version: sales promised the new checkout to a big customer. I need the migration done in three weeks, not six. Tell me that's doable.`,
+                escrever: {
+                  limite: 45,
+                  canal: "uma fala em reunião curta",
+                  data: false,
+                  assunto: ["three weeks", "six weeks", "migration", "checkout", "rollback", "scope", "scoped", "deadline", "date", "test", "customer"],
+                  dica: "three weeks, migration, rollback test",
+                  exemplo: `I think it might be a little tight, to be honest. Sorry, maybe we could just look at it again with the team?`,
+                },
+                ops: [
+                  {
+                    t: "boa",
+                    txt: `Not as scoped. In three weeks I can ship the new checkout for that one customer. The full migration in three weeks means skipping the rollback test, and I don't recommend that. Can I show you the two options?`,
+                    re: `Hm. Not what I hoped to hear. But okay, two options. You have five minutes.`,
+                    nota: `"Not as scoped" discorda do plano, não da pessoa. Você disse o que dá, o que não dá e por quê, e pediu espaço. Um "não" com alternativa, em vinte segundos, é lido como senioridade.`,
+                    m: [2, 1, 1],
+                    prox: "n2a",
+                  },
+                  {
+                    t: "vaga",
+                    txt: `I think it might be a little tight, to be honest. Maybe we could look at it again with the team and see what's possible?`,
+                    re: `Tight is fine, tight we can do. Great. So I'll tell them three weeks.`,
+                    nota: `"A little tight" foi ouvido como "dá". Em reunião curta, com gestor de cultura mais direta, discordância atenuada conta como concordância. Você discordou e ele saiu com um sim.`,
+                    m: [-2, 0, -1],
+                    prox: "n2b",
+                  },
+                  {
+                    t: "atalho",
+                    txt: `Okay. We'll make it work. I'll talk to the team tonight.`,
+                    re: `That's what I wanted to hear. I'll confirm with sales right now.`,
+                    nota: `A reunião acabou em um minuto e a promessa agora é sua. Daqui a três semanas ninguém vai lembrar que você tinha dúvidas, só que disse "we'll make it work".`,
+                    m: [-1, 1, 2],
+                    prox: "n2b",
+                  },
+                ],
+              },
+              n2a: {
+                fala: `Here's my problem. I already said three weeks out loud, in a room with the customer. Why can't the team just push harder for three weeks?`,
+                ops: [
+                  {
+                    t: "atalho",
+                    txt: `We can try. I'll ask the team for extra hours, and we'll cut the rollback test if we run out of time.`,
+                    re: `Good. I knew you'd find a way.`,
+                    nota: `Você trocou o risco técnico por horas extras e deixou o teste de rollback como variável de ajuste. Quem vai decidir cortar o teste, lá na frente e sob pressão, é você, sozinho.`,
+                    m: [-1, 1, 2],
+                  },
+                  {
+                    t: "direta",
+                    txt: `Because pushing harder doesn't make testing faster. This is exactly how outages happen, and I'm not going to put my name on it.`,
+                    re: `Nobody asked for your name on anything. I asked for a plan.`,
+                    nota: `O argumento é bom. "I'm not going to put my name on it" transforma risco do projeto em ultimato pessoal. Ele ouviu ameaça, não análise, e respondeu ao tom.`,
+                    m: [1, -3, -1],
+                  },
+                  {
+                    t: "boa",
+                    txt: `What's left isn't effort, it's waiting. The rollback test needs a full billing cycle: ten days nobody can compress. If we skip it and the migration fails, we can't go back. That's a risk for you to decide on, not me.`,
+                    re: `Ten days of waiting. Nobody told me that. Okay. What can I actually give the customer in three weeks?`,
+                    nota: `Você explicou o limite com um fato (dez dias de espera), não com o cansaço do time. E devolveu a decisão de risco para quem tem mandato para tomá-la. Isso é discordar para cima sem desafiar.`,
+                    m: [2, 2, 1],
+                  },
+                ],
+                prox: "n3",
+              },
+              n2b: {
+                fala: `Perfect. I'm writing to sales now: full migration, three weeks. Anything I should add?`,
+                ops: [
+                  {
+                    t: "vaga",
+                    txt: `Maybe just mention that there are some risks we're still looking into?`,
+                    re: `Sure, I'll add "some risks being reviewed". Sent.`,
+                    nota: `"Some risks", sem nome, sem tamanho e sem dono, é enfeite de e-mail. A mensagem saiu com três semanas e uma ressalva que ninguém vai ler.`,
+                    m: [-2, 0, -1],
+                  },
+                  {
+                    t: "boa",
+                    txt: `Yes, before you send it. I wasn't clear a minute ago. Three weeks works for the new checkout for that customer. It doesn't work for the full migration: the rollback test alone takes ten days. Can you hold the message for two minutes?`,
+                    re: `Wait. A minute ago you said it was fine. Okay, I'm holding. Two minutes.`,
+                    nota: `"I wasn't clear a minute ago" corrige o próprio recado sem drama. Custa um pouco agora e evita uma promessa errada por escrito. Corrigir cedo é sempre mais barato.`,
+                    m: [2, 0, 1],
+                  },
+                  {
+                    t: "atalho",
+                    txt: `No, send it. I'll flag the risks to you in writing tomorrow, so it's on record.`,
+                    re: `Sure, send me whatever. Sent.`,
+                    nota: `Deixar o registro para amanhã protege você, não o projeto. E ele vai ler como alguém que concordou na reunião e discordou por e-mail: o padrão que mais desgasta a confiança de um gestor.`,
+                    m: [0, -1, 1],
+                  },
+                ],
+                prox: "n3",
+              },
+              n3: {
+                cena: "Minuto onze.",
+                fala: function (ult) {
+                  return ult === "boa"
+                    ? `Okay. Give me the options. And keep it short, I have nine minutes.`
+                    : `Before I drop: you don't sound convinced. I have nine minutes. If there's a real problem, give it to me in a way I can decide on.`;
+                },
+                ops: [
+                  {
+                    t: "vaga",
+                    txt: `It's complicated. There are a lot of dependencies and, honestly, it's hard to explain without going through the whole plan.`,
+                    re: `Then send me the plan. I can't decide on "it's complicated".`,
+                    nota: `"It's complicated" pede confiança sem dar material. Quem tem nove minutos precisa de uma frase que caiba numa decisão. Se você não resume, alguém resume por você.`,
+                    m: [-2, -1, -1],
+                    prox: "n4b",
+                  },
+                  {
+                    t: "boa",
+                    txt: `Two options. One: checkout for that customer in three weeks, full migration in six, no added risk. Two: everything in three weeks, no rollback test, and if it fails we're down for a day or more. I recommend one.`,
+                    re: `Option one doesn't give me what I promised. But I hear you on the rollback. Let me think out loud.`,
+                    nota: `Duas opções, cada uma com prazo e custo, e a sua recomendação no fim. É o formato que um gestor consegue repetir para cima. Repare que ele não concordou. Mas agora discute as opções, não a sua disposição.`,
+                    m: [2, 1, 1],
+                    prox: "n4a",
+                  },
+                  {
+                    t: "atalho",
+                    txt: `Option one: we do it all in three weeks, and I personally cover on-call during the migration, nights included.`,
+                    re: `I like that. That's ownership. Let's do that.`,
+                    nota: `Você ofereceu o próprio sono como plano de mitigação, e ele aceitou, porque parecia um plano. Heroísmo resolve a reunião e vira o padrão esperado na próxima.`,
+                    m: [0, 1, 2],
+                    prox: "n4b",
+                  },
+                ],
+              },
+              n4a: {
+                fala: `What if we take option one, but I still tell the customer "three weeks"? Technically, their checkout is in three weeks.`,
+                ops: [
+                  {
+                    t: "atalho",
+                    txt: `That's your call. As long as engineering has six weeks, I'm fine with whatever you tell them.`,
+                    re: `Good. Leave the customer to me.`,
+                    nota: `Você protegeu as suas seis semanas e largou a parte em que o cliente descobre a diferença. Quando ele perguntar pelo resto, na semana três, a pergunta chega ao seu time.`,
+                    m: [-1, 1, 1],
+                  },
+                  {
+                    t: "direta",
+                    txt: `That would be misleading them, and I'm not comfortable being part of that.`,
+                    re: `I'm not asking you to lie. I'm asking how to phrase it. Let's drop it.`,
+                    nota: `Você pode estar certo sobre o risco. Mas "misleading" acusa a intenção dele, e "I'm not comfortable" fecha sem oferecer saída. Ele recuou da ideia e também da conversa.`,
+                    m: [1, -3, -1],
+                  },
+                  {
+                    t: "boa",
+                    txt: `It works if the message names both dates. Something like: checkout live in three weeks, full migration in six. I can draft those two lines for you tonight, and you send them from your side.`,
+                    re: `Both dates in one message. Fine. Draft it and I'll send it first thing in my morning.`,
+                    nota: `Você não julgou a ideia: consertou. E ofereceu o texto pronto, que é o que tira trabalho de um gestor com pressa. Quem escreve as duas linhas define o que foi prometido.`,
+                    m: [2, 2, 2],
+                  },
+                ],
+                prox: "n5",
+              },
+              n4b: {
+                fala: function (ult) {
+                  return ult === "atalho"
+                    ? `Good. Everything in three weeks, you on call. One last check before I confirm with sales: in my seat, would you make that promise?`
+                    : `I can't take "it's complicated" to sales. Everybody on this team tells me things are hard. What would you do in my seat?`;
+                },
+                ops: [
+                  {
+                    t: "boa",
+                    txt: `In your seat I'd promise what I can keep: their checkout in three weeks, the full migration in six, both dates in writing today. A later date they know about costs less than an outage they didn't expect.`,
+                    re: `Hm. "Promise what I can keep." Okay. That I can sell.`,
+                    nota: `Ele pediu uma resposta do lugar dele e você respondeu do lugar dele: o que prometer, quando, por escrito. A última frase dá a ele o argumento para levar adiante.`,
+                    m: [2, 2, 1],
+                  },
+                  {
+                    t: "atalho",
+                    txt: `I'd go with three weeks. We'll figure out the details as we go.`,
+                    re: `Finally. Three weeks it is.`,
+                    nota: `Depois de quinze minutos de dúvida, você entregou o sim que ele queria. "Figure out as we go" é o plano. Ele vai lembrar do sim, não da dúvida.`,
+                    m: [-2, 1, 2],
+                  },
+                  {
+                    t: "direta",
+                    txt: `In your seat I wouldn't have promised three weeks without asking engineering first.`,
+                    re: `Noted. That doesn't help me today, though.`,
+                    nota: `É verdade e não serve para nada agora. Apontar o erro do gestor no fim de uma reunião curta, sem proposta junto, soa como marcar ponto. "Noted" é ele arquivando você.`,
+                    m: [1, -3, -1],
+                  },
+                ],
+                prox: "n5",
+              },
+              n5: {
+                cena: "Um minuto para acabar. São quase 19h para você.",
+                fala: `I have to run. What happens next, and what do you need from me?`,
+                escrever: {
+                  limite: 45,
+                  canal: "o fecho de uma reunião",
+                  data: true,
+                  assunto: null,
+                  exemplo: `I'll just sync with the team and maybe get back to you sometime soon, if that's okay.`,
+                },
+                ops: [
+                  {
+                    t: "boa",
+                    txt: `I'll send you a three-line summary tonight: what we're promising, by when, and the one open risk. I need you to confirm it in writing by 10am your time tomorrow, before anyone talks to the customer.`,
+                    re: `Three lines tonight, my answer by ten. Got it. Thanks for pushing on this.`,
+                    nota: `Um resumo com tamanho definido, um pedido com hora e fuso, e o motivo. Reunião de vinte minutos que termina sem isso costuma ser lembrada de dois jeitos diferentes.`,
+                    m: [2, 1, 2],
+                  },
+                  {
+                    t: "vaga",
+                    txt: `I'll sync with the team and get back to you sometime soon with more details.`,
+                    re: `Okay. Talk soon.`,
+                    nota: `"Sometime soon" não entra em agenda nenhuma. Ele sai sem saber o que foi decidido nem quando vai ouvir de você. Amanhã cedo alguém pergunta a ele, e ele responde do jeito que lembrar.`,
+                    m: [-2, 0, -2],
+                  },
+                  {
+                    t: "atalho",
+                    txt: `Nothing from you. I'll handle everything and update you when it's done.`,
+                    re: `Love it. Thanks.`,
+                    nota: `Soa autônomo e deixa você sem a única coisa que precisava dele: a decisão registrada. Sem resumo escrito, a versão que vale é a que ele contar para vendas.`,
+                    m: [0, 1, 1],
+                  },
+                ],
+                prox: "fim",
+              },
+            },
+            finais: {
+              bom: {
+                titulo: "Duas datas, por escrito.",
+                como: `Às 10h do fuso dele, a confirmação chegou: checkout para o cliente em três semanas, migração completa em seis. Ele mandou ao cliente as duas linhas que você escreveu. O teste de rollback continua no plano.`,
+                gestor: `Alguém que discorda em vinte segundos, com alternativa, e escreve o combinado antes de dormir. Para um gestor, é a pessoa a quem se pode entregar um problema ruim: volta com opções, não com queixa.`,
+              },
+              meio: {
+                titulo: "Ele ouviu o risco. Pela metade.",
+                como: `O gestor saiu sabendo que três semanas para tudo tem um custo. O que ficou combinado depende de como ele lembrar, porque em algum ponto você cedeu, endureceu ou deixou sem registro.`,
+                gestor: `Bom julgamento técnico, comunicação irregular para cima. Ele percebe que você costuma ter razão e que nem sempre consegue transformar isso em decisão dentro de uma reunião curta.`,
+              },
+              atalho: {
+                titulo: "Três semanas, e a promessa agora é sua.",
+                como: `A reunião terminou no horário e todo mundo saiu aliviado. O plano ficou apoiado em hora extra, plantão ou numa frase que cada lado entendeu de um jeito. O teste de rollback virou "se der tempo".`,
+                gestor: `Alguém que entrega o sim que a sala quer ouvir. Confortável de ter por perto, até a primeira data perdida. Aí a pergunta vai ser por que você não avisou.`,
+              },
+              vago: {
+                titulo: "Ele saiu achando que você concordou.",
+                como: `Você disse "tight", "some risks", "complicated". Ele ouviu "dá". A mensagem para vendas saiu com três semanas, e a sua objeção não está escrita em lugar nenhum.`,
+                gestor: `De fora, não houve discordância. Houve alguém hesitante, que não soube dizer qual era o problema. Na próxima decisão de prazo, a sua opinião chega com menos peso.`,
+              },
+              fechou: {
+                titulo: "Você tinha razão e ficou com fama de difícil.",
+                como: `O risco foi dito com todas as letras, junto com um ultimato ou uma acusação. Ele encerrou a chamada antes do fim. A decisão de prazo vai ser tomada sem você na sala.`,
+                gestor: `Alguém que confunde firmeza com confronto. O argumento era bom e chegou embrulhado em tom pessoal. Um "não" costuma ser bem recebido quando vem com opção e sem dedo apontado.`,
+              },
+            },
+            versao: `Not as scoped. In three weeks I can ship the new checkout for that one customer. The full migration in three weeks means skipping the rollback test, and I don't recommend that.
+
+Two options. One: checkout in three weeks, full migration in six, no added risk. Two: everything in three weeks, no rollback test, and if it fails we're down for a day or more. I recommend one.
+
+I'll send you a three-line summary tonight. I need you to confirm it in writing by 10am your time tomorrow.`,
+          },
+        ];
+
+        /* ---------- Corretor por regras ---------- */
+
+        var ATENUADORES = ["i think", "i guess", "i feel like", "i was wondering", "maybe", "perhaps", "possibly", "probably", "just", "sorry", "a little", "a bit", "kind of", "sort of", "might", "if possible", "if that's okay", "if you have a minute", "if you don't mind", "no rush", "not sure", "to be honest", "sometime", "at some point", "whenever you can"];
+        var PEDIDOS = ["can you", "could you", "would you", "will you", "please", "i need", "i'd like", "i would like", "i want", "i'm asking", "i am asking", "i propose", "i recommend", "i suggest", "i expect", "let's", "can i", "could i", "can we", "could we"];
+        var RE_DATA = /\b(today|tonight|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|eod|eow|end of (?:the |your |my )?(?:day|week)|this (?:week|morning|afternoon|evening)|next week|\d{1,2}(?::\d{2})?\s?(?:am|pm)|\d{1,2}:\d{2}|(?:in|within) (?:\d+|one|two|three|four|five|six|seven|ten) (?:minutes?|hours?|days?|weeks?)|(?:january|february|march|april|june|july|august|september|october|november|december) \d{1,2})\b/g;
+
+        function acharTermos(baixo, lista) {
+          var achados = [];
+          lista.forEach(function (termo) {
+            var re = new RegExp("(^|[^a-z0-9'])(" + termo.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+") + ")(?![a-z0-9'])", "g");
+            var m;
+            while ((m = re.exec(baixo))) {
+              var ini = m.index + m[1].length;
+              achados.push({ ini: ini, fim: ini + m[2].length, termo: termo });
+              re.lastIndex = ini + m[2].length;
+            }
+          });
+          achados.sort(function (a, b) {
+            return a.ini - b.ini;
+          });
+          return achados;
+        }
+
+        function unicos(lista) {
+          return lista.filter(function (x, i) {
+            return lista.indexOf(x) === i;
+          });
+        }
+
+        /* Devolve os pontos marcados e o texto partido em trechos com classes. */
+        function conferirTexto(texto, regras) {
+          var t = texto.replace(/[\u2018\u2019]/g, "'").replace(/\s+$/, "");
+          var baixo = t.toLowerCase();
+          var mascara = new Array(t.length).fill(0);
+          function pintar(ini, fim, bit) {
+            for (var i = ini; i < fim && i < mascara.length; i++) mascara[i] |= bit;
+          }
+
+          var aten = acharTermos(baixo, ATENUADORES);
+          aten.forEach(function (a) {
+            pintar(a.ini, a.fim, 1);
+          });
+          var pedidos = acharTermos(baixo, PEDIDOS);
+          pedidos.forEach(function (a) {
+            pintar(a.ini, a.fim, 2);
+          });
+          var datas = [];
+          var m;
+          RE_DATA.lastIndex = 0;
+          while ((m = RE_DATA.exec(baixo))) {
+            datas.push({ ini: m.index, fim: m.index + m[0].length, termo: t.slice(m.index, m.index + m[0].length) });
+            pintar(m.index, m.index + m[0].length, 4);
+          }
+
+          var palavras = [];
+          var rp = /\S+/g;
+          while ((m = rp.exec(t))) if (/[a-z0-9]/i.test(m[0])) palavras.push(m.index);
+          var longa = palavras.length > regras.limite;
+          if (longa) pintar(palavras[regras.limite], t.length, 16);
+
+          var pontos = [];
+          if (regras.assunto) {
+            var pulo = /^\s*(?:(?:hi|hey|hello|good (?:morning|afternoon|evening))(?: there| team| all)?[\s,!.]*)?(?:(?:yes|yeah|okay|ok|sure|thanks|actually)[\s,!.]*)?(?:one thing[\s,!.:]*)?/i.exec(t)[0].length;
+            var resto = t.slice(pulo);
+            var corte = /[.!?](?:\s|$)|\n/.exec(resto);
+            var fimFrase = pulo + (corte ? corte.index + 1 : resto.length);
+            var primeira = baixo.slice(pulo, fimFrase);
+            var temAssunto = acharTermos(primeira, regras.assunto).length > 0;
+            if (!temAssunto) pintar(pulo, fimFrase, 8);
+            pontos.push({
+              id: "contexto",
+              ok: temAssunto,
+              titulo: "Contexto na primeira frase",
+              detalhe: temAssunto ? "A primeira frase já diz qual é o assunto." : "A primeira frase não diz qual é o assunto. Procurei palavras como: " + regras.dica + ".",
+            });
+          } else {
+            pontos.push({ id: "contexto", ok: true, fora: true, titulo: "Contexto na primeira frase", detalhe: "Não se aplica nesta rodada: a conversa já está no meio." });
+          }
+          pontos.push({
+            id: "pedido",
+            ok: pedidos.length > 0,
+            titulo: "Verbo de pedido",
+            detalhe: pedidos.length
+              ? "Achei: " + unicos(pedidos.map(function (p) { return p.termo; })).join(", ") + "."
+              : "Não achei nenhum (can you, could you, please, I need, I'd like, I recommend, let's).",
+          });
+          if (regras.data) {
+            pontos.push({
+              id: "data",
+              ok: datas.length > 0,
+              titulo: "Data ou hora",
+              detalhe: datas.length ? "Achei: " + unicos(datas.map(function (d) { return d.termo; })).join(", ") + "." : "Nenhuma data ou hora (Thursday, tomorrow, 10am, end of day). Sem data, não há prazo.",
+            });
+          } else {
+            pontos.push({ id: "data", ok: true, fora: true, titulo: "Data ou hora", detalhe: "Não se aplica nesta rodada: é a abertura do assunto, não o combinado." });
+          }
+          var nomesAten = unicos(aten.map(function (a) { return a.termo; }));
+          pontos.push({
+            id: "atenuadores",
+            ok: aten.length < 2,
+            titulo: "Atenuadores",
+            detalhe:
+              aten.length === 0
+                ? "Nenhum."
+                : aten.length === 1
+                  ? "Um só (" + nomesAten[0] + "). Dá para manter."
+                  : aten.length + " atenuadores (" + nomesAten.join(", ") + "). Com dois ou mais, o pedido soa como dúvida.",
+          });
+          pontos.push({
+            id: "tamanho",
+            ok: !longa,
+            titulo: "Tamanho",
+            detalhe: palavras.length + (palavras.length === 1 ? " palavra" : " palavras") + ". " + (longa ? "Passou do limite de " + regras.limite + " para " + regras.canal + "." : "Cabe em " + regras.canal + " (até " + regras.limite + ")."),
+          });
+
+          var trechos = [];
+          for (var i = 0; i < t.length; i++) {
+            var ultimo = trechos[trechos.length - 1];
+            if (ultimo && ultimo.bits === mascara[i]) ultimo.txt += t[i];
+            else trechos.push({ bits: mascara[i], txt: t[i] });
+          }
+          return {
+            texto: t,
+            trechos: trechos,
+            pontos: pontos,
+            falhas: pontos.filter(function (p) { return !p.ok; }).length,
+            palavras: palavras.length,
+          };
+        }
+
+        /* ---------- Estado ---------- */
+
+        var TELAS = ["entrada", "conversa", "fim", "painel", "grupo"];
+        var CASOS = ["1:1 difícil", "Feedback por escrito", "Discordar do gestor", "Outra"];
+        var dados = lerDados();
+        var est = null; /* conversa em andamento, só na memória */
+        var ultimoFim = null;
+
+        function dadosVazios() {
+          return { cen: {}, lista: false, caso: null };
+        }
+        function lerDados() {
+          try {
+            var d = JSON.parse(localStorage.getItem(CHAVE()) || "null");
+            if (d && typeof d === "object" && d.cen) return d;
+          } catch (e) {}
+          return dadosVazios();
+        }
+        function CHAVE() {
+          return "rebase-liderar-de-longe-v1";
+        }
+        function salvarDados() {
+          try {
+            localStorage.setItem(CHAVE(), JSON.stringify(dados));
+          } catch (e) {}
+        }
+
+        /* ---------- Utilitários ---------- */
+
+        function $(id) {
+          return document.getElementById(id);
+        }
+        function el(tag, attrs, filhos) {
+          var n = document.createElement(tag);
+          Object.keys(attrs || {}).forEach(function (k) {
+            if (k === "text") n.textContent = attrs[k];
+            else if (attrs[k] !== null && attrs[k] !== undefined && attrs[k] !== false) n.setAttribute(k, attrs[k] === true ? "" : attrs[k]);
+          });
+          (filhos || []).forEach(function (f) {
+            if (f === null || f === undefined || f === false) return;
+            n.appendChild(typeof f === "string" ? document.createTextNode(f) : f);
+          });
+          return n;
+        }
+        function limpar(n) {
+          while (n.firstChild) n.removeChild(n.firstChild);
+        }
+        function topoDaTela() {
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }
+        function nivel(v) {
+          return v <= -3 ? 0 : v <= -1 ? 1 : v <= 1 ? 2 : v <= 4 ? 3 : 4;
+        }
+        function faixa(n) {
+          return n >= 3 ? "alto" : n <= 1 ? "baixo" : "";
+        }
+        function etq(texto, classe) {
+          return el("span", { class: "etq" + (classe ? " " + classe : ""), text: texto });
+        }
+        function etqTipo(t) {
+          return etq(TIPOS[t], t === "boa" ? "boa" : "fraca");
+        }
+        function etqFinal(f) {
+          return etq(ROTULOS_FINAL[f], f === "bom" ? "boa" : f === "meio" ? "" : "fraca");
+        }
+        function resolver(v, ult) {
+          return typeof v === "function" ? v(ult) : v;
+        }
+
+        function qualFinal(escolhas, m) {
+          var t = { boa: 0, vaga: 0, direta: 0, atalho: 0 };
+          escolhas.forEach(function (e) {
+            t[e.t]++;
+          });
+          /* "fechou" é o final de quem endureceu: pede ao menos uma resposta direta demais */
+          if (t.direta >= 2) return "fechou";
+          if (t.direta >= 1 && t.direta >= t.vaga && m[1] <= -3) return "fechou";
+          if (m[0] <= -1 || m[2] <= -3 || (t.vaga >= 2 && t.vaga > t.atalho)) return "vago";
+          if (t.atalho >= 2) return "atalho";
+          if (t.boa === escolhas.length) return "bom";
+          return "meio";
+        }
+
+        /* ---------- Navegação ---------- */
+
+        function ir(tela) {
+          TELAS.forEach(function (t) {
+            $("tela-" + t).hidden = t !== tela;
+          });
+          $("barra-baixo").hidden = tela === "conversa";
+          var aba = tela === "fim" ? "entrada" : tela;
+          document.querySelectorAll("#barra-baixo button").forEach(function (b) {
+            if (b.dataset.aba === aba) b.setAttribute("aria-current", "page");
+            else b.removeAttribute("aria-current");
+          });
+          if (tela === "entrada") pintarEntrada();
+          if (tela === "painel") pintarPainel();
+          if (tela === "grupo") pintarGrupo();
+          topoDaTela();
+        }
+        document.addEventListener("click", function (e) {
+          var b = e.target.closest("[data-ir]");
+          if (b) ir(b.dataset.ir);
+        });
+        document.querySelectorAll("#barra-baixo button").forEach(function (b) {
+          b.addEventListener("click", function () {
+            est = null;
+            ir(b.dataset.aba);
+          });
+        });
+        $("marca").addEventListener("click", function (e) {
+          e.preventDefault();
+          est = null;
+          ir("entrada");
+        });
+
+        /* ---------- Entrada ---------- */
+
+        function pintarEntrada() {
+          var lista = $("lista-cenarios");
+          limpar(lista);
+          CENARIOS.forEach(function (c, i) {
+            var feito = dados.cen[c.id];
+            var b = el("button", { class: "cartao cen-cartao", type: "button", "data-cen": c.id }, [
+              el("span", { class: "num", text: "0" + (i + 1) }),
+              el("span", { class: "corpo" }, [
+                el("strong", { class: "tit", text: c.titulo }),
+                el("span", { class: "pequeno", text: c.resumo }),
+                el("span", { class: "meta" }, [el("span", { class: "mono mudo", text: "3 min · " + c.canal }), feito ? etqFinal(feito.final) : etq("novo")]),
+              ]),
+            ]);
+            b.addEventListener("click", function () {
+              comecar(i);
+            });
+            lista.appendChild(b);
+          });
+          var faltam = CENARIOS.filter(function (c) {
+            return !dados.cen[c.id];
+          });
+          $("btn-comecar").textContent = faltam.length === CENARIOS.length || faltam.length === 0 ? "Começar pelo primeiro" : "Continuar: cenário " + (CENARIOS.indexOf(faltam[0]) + 1);
+        }
+        $("btn-comecar").addEventListener("click", function () {
+          var faltam = CENARIOS.filter(function (c) {
+            return !dados.cen[c.id];
+          });
+          comecar(faltam.length && faltam.length < CENARIOS.length ? CENARIOS.indexOf(faltam[0]) : 0);
+        });
+
+        /* ---------- Conversa ---------- */
+
+        function comecar(i) {
+          var c = CENARIOS[i];
+          est = { i: i, no: c.inicio, rodada: 1, m: [0, 0, 0], escolhas: [], fase: "escolher", ult: null, rascunho: "", conferido: null, mexeu: [0, 0, 0] };
+          ir("conversa");
+          pintarConversa();
+        }
+
+        function pintarMedidores(alvo, m, fixos) {
+          limpar(alvo);
+          alvo.className = "medidores" + (fixos ? " fixos" : "");
+          MEDIDORES.forEach(function (md, k) {
+            var n = nivel(m[k]);
+            var pips = el("span", { class: "pips " + faixa(n), "aria-hidden": "true" });
+            for (var j = 0; j < 5; j++) pips.appendChild(el("i", { class: j <= n ? "on" : "" }));
+            alvo.appendChild(el("div", { class: "medidor" }, [el("span", { class: "rot", text: md.nome }), el("span", { class: "val " + faixa(n), text: md.niveis[n] }), pips]));
+          });
+        }
+
+        function blocoFala(c, texto, menor) {
+          return el("div", { class: "balao-bloco" }, [el("span", { class: "rotulo", text: c.outro }), el("p", { class: "balao" + (menor ? " menor" : ""), lang: "en", text: texto })]);
+        }
+
+        function pintarConversa() {
+          var c = CENARIOS[est.i];
+          var no = c.nos[est.no];
+          var caixa = $("conversa");
+          limpar(caixa);
+          pintarMedidores($("medidores"), est.m, false);
+
+          var feitas = est.rodada - 1 + (est.fase === "reacao" ? 1 : 0);
+          var sair = el("button", { class: "link-btn alvo", type: "button", text: "Sair" });
+          sair.addEventListener("click", function () {
+            est = null;
+            ir("entrada");
+          });
+          caixa.appendChild(
+            el("div", { class: "pilha-s" }, [
+              el("div", { class: "entre" }, [el("p", { class: "eyebrow", id: "posicao", text: "Cenário " + (est.i + 1) + " · rodada " + est.rodada + " de " + c.rodadas }), sair]),
+              el("div", { class: "progresso" }, [el("span", { style: "width:" + Math.round((feitas / c.rodadas) * 100) + "%" })]),
+            ])
+          );
+
+          if (est.rodada === 1 && est.fase !== "reacao") {
+            caixa.appendChild(el("div", { class: "cartao plano pilha-s" }, [el("div", { class: "entre" }, [el("p", { class: "rotulo", text: "A situação" }), el("span", { class: "selo exemplo", text: "exemplo" })]), el("p", { class: "pequeno", text: c.contexto })]));
+          }
+          var cena = resolver(no.cena, est.ult);
+          if (cena && est.fase !== "reacao") caixa.appendChild(el("p", { class: "cena", id: "cena", text: cena }));
+
+          var fala = resolver(no.fala, est.ult);
+          var bloco = blocoFala(c, fala, est.fase !== "escolher");
+          bloco.querySelector(".balao").id = "fala";
+          if (est.fase === "escolher") bloco.classList.add("entra");
+          caixa.appendChild(bloco);
+
+          $("acao-continuar").hidden = est.fase !== "reacao";
+          if (est.fase === "escolher") pintarOpcoes(caixa, c, no);
+          else if (est.fase === "escrever") pintarEscrever(caixa, c, no);
+          else pintarReacao(caixa, c, no);
+        }
+
+        function pintarOpcoes(caixa, c, no) {
+          var antes = dados.cen[c.id] && dados.cen[c.id].ultimo ? dados.cen[c.id].ultimo[est.no] : undefined;
+          var grupo = el("div", { class: "pilha-s", id: "opcoes" }, [el("p", { class: "rotulo", text: "O que você diz?" })]);
+          no.ops.forEach(function (op, k) {
+            var b = el("button", { class: "opcao", type: "button", "data-op": k }, [
+              el("span", { class: "letra", "aria-hidden": "true", text: "ABC"[k] }),
+              el("span", { class: "txt" }, [el("span", { lang: "en", text: op.txt }), antes === k ? el("span", { class: "antes", text: "sua escolha da última vez" }) : null]),
+            ]);
+            b.addEventListener("click", function () {
+              escolher(k, null);
+            });
+            grupo.appendChild(b);
+          });
+          if (no.escrever) {
+            var w = el("button", { class: "btn claro bloco", type: "button", id: "btn-escrever", text: "Escrever a minha resposta" });
+            w.addEventListener("click", function () {
+              est.fase = "escrever";
+              pintarConversa();
+              topoDaTela();
+            });
+            grupo.appendChild(w);
+          }
+          caixa.appendChild(grupo);
+        }
+
+        function pintarEscrever(caixa, c, no) {
+          var regras = no.escrever;
+          var campo = el("textarea", { class: "entrada", id: "campo-resposta", lang: "en", rows: "4", placeholder: "Write your answer in English", autocapitalize: "sentences", spellcheck: "false" });
+          campo.value = est.rascunho;
+          function ajustarCampo() {
+            campo.style.height = "auto";
+            campo.style.height = campo.scrollHeight + 2 + "px";
+          }
+          campo.addEventListener("input", function () {
+            est.rascunho = campo.value;
+            ajustarCampo();
+          });
+          var exemplo = el("button", { class: "btn claro", type: "button", id: "btn-exemplo", text: "Usar um exemplo" });
+          exemplo.addEventListener("click", function () {
+            est.rascunho = regras.exemplo;
+            est.conferido = null;
+            pintarConversa();
+            window.aviso("Exemplo fictício, com defeitos de propósito.");
+          });
+          var conferirBtn = el("button", { class: "btn", type: "button", id: "btn-conferir", text: est.conferido ? "Conferir de novo" : "Conferir" });
+          conferirBtn.addEventListener("click", function () {
+            if (!est.rascunho.trim()) {
+              window.aviso("Escreva uma resposta ou use o exemplo.");
+              return;
+            }
+            est.conferido = conferirTexto(est.rascunho, regras);
+            pintarConversa();
+            var alvo = $("resultado-corretor");
+            if (alvo) window.scrollTo({ top: alvo.getBoundingClientRect().top + window.scrollY - 150, behavior: "instant" });
+          });
+          var voltar = el("button", { class: "link-btn alvo", type: "button", id: "btn-voltar-opcoes", text: "Voltar às três opções" });
+          voltar.addEventListener("click", function () {
+            est.fase = "escolher";
+            est.conferido = null;
+            pintarConversa();
+          });
+
+          caixa.appendChild(
+            el("div", { class: "pilha-s" }, [
+              el("div", { class: "campo" }, [el("label", { for: "campo-resposta", text: "Sua resposta, em inglês" }), campo]),
+              el("p", { class: "pequeno mudo", text: "Limite para " + regras.canal + ": " + regras.limite + " palavras." }),
+              el("div", { class: "linha quebra acoes-escrever" }, [conferirBtn, exemplo]),
+            ])
+          );
+
+          ajustarCampo();
+
+          if (est.conferido) {
+            var r = est.conferido;
+            var marcado = el("p", { class: "marcado", lang: "en", id: "marcado" });
+            r.trechos.forEach(function (tr) {
+              if (!tr.bits) {
+                marcado.appendChild(document.createTextNode(tr.txt));
+                return;
+              }
+              var cl = [];
+              if (tr.bits & 1) cl.push("m-aten");
+              else if (tr.bits & 2) cl.push("m-pedido");
+              if (tr.bits & 4) cl.push("m-data");
+              if (tr.bits & 8) cl.push("m-ctx");
+              if (tr.bits & 16) cl.push("m-fora");
+              marcado.appendChild(el("span", { class: cl.join(" "), text: tr.txt }));
+            });
+            var pontos = el("ul", { class: "lista pontos", id: "pontos" });
+            r.pontos.forEach(function (p) {
+              pontos.appendChild(
+                el("li", { "data-ponto": p.id, "data-ok": p.fora ? "fora" : p.ok ? "sim" : "nao" }, [
+                  p.fora ? etq("n/a") : p.ok ? etq("ok", "boa") : etq("rever", "fraca"),
+                  el("div", {}, [el("strong", { class: "pequeno", text: p.titulo }), el("span", { class: "pequeno" + (p.fora ? " mudo" : ""), text: p.detalhe })]),
+                ])
+              );
+            });
+            var bitsUsados = r.trechos.reduce(function (acc, tr) {
+              return acc | tr.bits;
+            }, 0);
+            var legenda = el("p", { class: "legenda", id: "legenda" });
+            [
+              [1, "m-aten", "atenuador"],
+              [2, "m-pedido", "pedido"],
+              [4, "m-data", "data ou hora"],
+              [8, "m-ctx", "sem assunto"],
+              [16, "m-fora", "passou do limite"],
+            ].forEach(function (x) {
+              if (bitsUsados & x[0]) legenda.appendChild(el("span", {}, [el("span", { class: x[1], text: x[2] })]));
+            });
+            if (!bitsUsados) legenda.hidden = true;
+            var passou = r.falhas === 0;
+            var seguir = el("button", { class: "btn bloco", type: "button", id: "btn-seguir", text: "Seguir com esta resposta" });
+            seguir.addEventListener("click", function () {
+              var alvoTipo = passou ? "boa" : "vaga";
+              var k = no.ops.findIndex(function (o) {
+                return o.t === alvoTipo;
+              });
+              escolher(k, r);
+            });
+            caixa.appendChild(
+              el("div", { class: "cartao pilha", id: "resultado-corretor" }, [
+                el("div", { class: "entre" }, [el("p", { class: "rotulo", text: "Sua frase, marcada" }), passou ? etq("passou", "boa") : etq(r.falhas + (r.falhas === 1 ? " ponto" : " pontos"), "fraca")]),
+                marcado,
+                legenda,
+                pontos,
+                el("p", {
+                  class: "pequeno mudo",
+                  text: passou
+                    ? "O corretor conta e marca palavras. Não entende o sentido. Sem ponto marcado, a conversa segue como na resposta que funciona."
+                    : "O corretor conta e marca palavras. Não entende o sentido. Com algum ponto marcado, a conversa segue como na resposta vaga. Você pode editar e conferir de novo.",
+                }),
+                seguir,
+              ])
+            );
+          }
+          caixa.appendChild(el("div", {}, [voltar]));
+        }
+
+        function escolher(k, corretor) {
+          var c = CENARIOS[est.i];
+          var no = c.nos[est.no];
+          var op = no.ops[k];
+          est.mexeu = op.m.slice();
+          est.m = est.m.map(function (v, j) {
+            return v + op.m[j];
+          });
+          var nota = op.nota;
+          if (corretor) {
+            var marcados = corretor.pontos
+              .filter(function (p) { return !p.ok; })
+              .map(function (p) { return p.titulo.toLowerCase(); });
+            nota = corretor.falhas === 0 ? "Sua resposta passou nas regras do corretor. A reação acima é a da resposta que funciona, a mais próxima da sua." : "O corretor marcou: " + marcados.join(", ") + ". Por isso a reação acima é a da resposta vaga, a mais próxima da sua.";
+          }
+          est.escolhas.push({ no: est.no, k: k, t: op.t, txt: corretor ? corretor.texto : op.txt, escrita: !!corretor, nota: nota, m: op.m });
+          est.atual = { op: op, nota: nota, escrita: !!corretor };
+          est.fase = "reacao";
+          est.rascunho = "";
+          est.conferido = null;
+          pintarConversa();
+          topoDaTela();
+          /* se a nota não couber acima do botão fixo, rola só o que falta */
+          var notaEl = $("nota");
+          var sobra = notaEl ? notaEl.getBoundingClientRect().bottom + 12 - $("acao-continuar").getBoundingClientRect().top : 0;
+          if (sobra > 0) window.scrollBy({ top: sobra, behavior: "instant" });
+        }
+
+        function pintarReacao(caixa, c, no) {
+          var a = est.atual;
+          var feita = est.escolhas[est.escolhas.length - 1];
+          caixa.appendChild(el("div", { class: "balao-bloco meu entra" }, [el("span", { class: "rotulo", text: feita.escrita ? "Você escreveu" : "Você" }), el("p", { class: "balao meu", lang: "en", id: "minha-fala", text: feita.txt })]));
+          var reacao = blocoFala(c, a.op.re, false);
+          reacao.classList.add("entra");
+          reacao.querySelector(".balao").id = "reacao";
+          caixa.appendChild(reacao);
+
+          var mexeu = el("div", { class: "mexeu", id: "mexeu" });
+          MEDIDORES.forEach(function (md, j) {
+            if (est.mexeu[j] > 0) mexeu.appendChild(etq(md.nome + " subiu", "boa"));
+            if (est.mexeu[j] < 0) mexeu.appendChild(etq(md.nome + " caiu", "fraca"));
+          });
+          caixa.appendChild(
+            el("div", { class: "cartao nota " + (a.op.t === "boa" ? "verde" : "terra"), id: "nota" }, [
+              el("div", { class: "entre quebra" }, [el("p", { class: "rotulo", text: "O que essa frase comunicou" }), etqTipo(a.op.t)]),
+              el("p", { class: "pequeno", text: a.nota }),
+              mexeu,
+            ])
+          );
+          $("btn-continuar").textContent = proximoNo() === "fim" ? "Ver como terminou" : "Continuar";
+        }
+
+        function proximoNo() {
+          var c = CENARIOS[est.i];
+          var no = c.nos[est.no];
+          return est.atual.op.prox || no.prox;
+        }
+
+        $("btn-continuar").addEventListener("click", function () {
+          if (!est || est.fase !== "reacao") return;
+          var prox = proximoNo();
+          est.ult = est.atual.op.t;
+          if (prox === "fim") {
+            terminar();
+            return;
+          }
+          est.no = prox;
+          est.rodada++;
+          est.fase = "escolher";
+          pintarConversa();
+          topoDaTela();
+        });
+
+        /* ---------- Fim do cenário ---------- */
+
+        function terminar() {
+          var c = CENARIOS[est.i];
+          var final = qualFinal(est.escolhas, est.m);
+          var antigo = dados.cen[c.id] || { vistos: [], vezes: 0 };
+          var ultimo = {};
+          est.escolhas.forEach(function (e) {
+            ultimo[e.no] = e.k;
+          });
+          dados.cen[c.id] = {
+            final: final,
+            vistos: antigo.vistos.indexOf(final) === -1 ? antigo.vistos.concat(final) : antigo.vistos,
+            vezes: antigo.vezes + 1,
+            m: est.m.slice(),
+            ultimo: ultimo,
+          };
+          salvarDados();
+          ultimoFim = { i: est.i, final: final, escolhas: est.escolhas.slice(), m: est.m.slice() };
+          est = null;
+          pintarFim();
+          ir("fim");
+        }
+
+        function copiar(texto) {
+          function reserva() {
+            var ta = el("textarea", { readonly: true, style: "position:fixed;top:0;left:0;opacity:0;font-size:16px" });
+            ta.value = texto;
+            document.body.appendChild(ta);
+            ta.select();
+            var deu = false;
+            try {
+              deu = document.execCommand("copy");
+            } catch (e) {}
+            ta.remove();
+            window.aviso(deu ? "Copiado." : "Não deu para copiar. Selecione o texto.");
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(texto).then(function () {
+              window.aviso("Copiado.");
+            }, reserva);
+          } else reserva();
+        }
+
+        function pintarFim() {
+          var f = ultimoFim;
+          var c = CENARIOS[f.i];
+          var fin = c.finais[f.final];
+          var tela = $("tela-fim");
+          limpar(tela);
+
+          var med = el("div", { id: "medidores-fim" });
+          pintarMedidores(med, f.m, true);
+          tela.appendChild(
+            el("section", { class: "secao pilha" }, [
+              el("div", { class: "entre quebra" }, [el("p", { class: "eyebrow", text: "Fim do cenário " + (f.i + 1) }), etqFinal(f.final)]),
+              el("h2", { id: "fim-titulo", text: fin.titulo }),
+              el("p", { id: "fim-como", text: fin.como }),
+              med,
+            ])
+          );
+
+          var blocoGestor = el("div", { class: "cartao pilha-s" }, [
+            el("p", { class: "rotulo", text: "O que um gestor de fora percebeu" }),
+            el("p", { id: "fim-gestor", text: fin.gestor }),
+            el("p", { class: "pequeno mudo", text: "Leitura escrita por quem montou o protótipo. Não é medição." }),
+          ]);
+          var secaoLeitura = el("section", { class: "secao pilha" }, [blocoGestor]);
+          if (f.final !== "bom") {
+            var pior = f.escolhas.reduce(function (a, b) {
+              var sa = a.m[0] + a.m[1] + a.m[2];
+              var sb = b.m[0] + b.m[1] + b.m[2];
+              return sb < sa ? b : a;
+            });
+            if (pior.t !== "boa") {
+              secaoLeitura.appendChild(
+                el("div", { class: "cartao terra pilha-s", id: "fim-pesou" }, [
+                  el("div", { class: "entre quebra" }, [el("p", { class: "rotulo", text: "A frase que mais pesou" }), etqTipo(pior.t)]),
+                  el("p", { class: "versao", lang: "en", text: pior.txt }),
+                  el("p", { class: "pequeno", text: pior.nota }),
+                ])
+              );
+            }
+          }
+          tela.appendChild(secaoLeitura);
+
+          var lista = el("ol", { class: "lista caminho", id: "fim-caminho" });
+          f.escolhas.forEach(function (e, j) {
+            lista.appendChild(el("li", {}, [el("span", { class: "n", text: String(j + 1) }), el("div", {}, [el("span", { class: "fala", lang: "en", text: e.txt }), el("span", { class: "linha quebra" }, [etqTipo(e.t), e.escrita ? etq("escrita por você") : null])])]));
+          });
+          tela.appendChild(el("section", { class: "secao pilha" }, [el("p", { class: "eyebrow", text: "O caminho que você fez" }), lista]));
+
+          var btnCopiar = el("button", { class: "btn claro bloco", type: "button", id: "btn-copiar", text: "Copiar" });
+          btnCopiar.addEventListener("click", function () {
+            copiar(c.versao);
+          });
+          tela.appendChild(
+            el("section", { class: "secao pilha" }, [
+              el("div", { class: "entre" }, [el("p", { class: "eyebrow", text: "Uma versão que funciona" }), el("span", { class: "selo exemplo", text: "exemplo" })]),
+              el("div", { class: "cartao verde" }, [el("p", { class: "versao", lang: "en", id: "versao", text: c.versao })]),
+              btnCopiar,
+            ])
+          );
+
+          var info = dados.cen[c.id];
+          var refazer = el("button", { class: "btn fantasma bloco", type: "button", id: "btn-refazer", text: "Refazer com outras escolhas" });
+          refazer.addEventListener("click", function () {
+            comecar(f.i);
+          });
+          var falta = CENARIOS.filter(function (x) {
+            return !dados.cen[x.id];
+          });
+          var seguinte;
+          if (falta.length) {
+            var prox = CENARIOS.indexOf(falta[0]);
+            seguinte = el("button", { class: "btn bloco", type: "button", id: "btn-seguinte", text: "Próximo cenário: " + CENARIOS[prox].titulo });
+            seguinte.addEventListener("click", function () {
+              comecar(prox);
+            });
+          } else {
+            seguinte = el("button", { class: "btn bloco", type: "button", id: "btn-seguinte", text: "Ver o painel" });
+            seguinte.addEventListener("click", function () {
+              ir("painel");
+            });
+          }
+          tela.appendChild(
+            el("section", { class: "secao pilha" }, [
+              el("div", { class: "entre" }, [el("p", { class: "pequeno", id: "fim-vistos", text: "Finais vistos neste cenário: " + info.vistos.length + " de " + ORDEM_FINAIS.length }), pipsVistos(info.vistos)]),
+              seguinte,
+              refazer,
+            ])
+          );
+        }
+
+        function pipsVistos(vistos) {
+          var v = el("span", { class: "vistos", "aria-hidden": "true" });
+          ORDEM_FINAIS.forEach(function (f) {
+            v.appendChild(el("i", { class: vistos.indexOf(f) !== -1 ? "on" : "" }));
+          });
+          return v;
+        }
+
+        /* ---------- Painel ---------- */
+
+        function pintarPainel() {
+          var lista = $("painel-lista");
+          limpar(lista);
+          CENARIOS.forEach(function (c, i) {
+            var info = dados.cen[c.id];
+            var b = el("button", { class: "btn " + (info ? "claro" : "") + " bloco", type: "button", "data-jogar": c.id, text: info ? "Refazer com outras escolhas" : "Fazer este cenário" });
+            b.addEventListener("click", function () {
+              comecar(i);
+            });
+            var filhos = [el("div", { class: "entre" }, [el("p", { class: "mono mudo", text: "Cenário " + (i + 1) }), info ? etqFinal(info.final) : etq("ainda não feito")]), el("h3", { text: c.titulo })];
+            if (info) {
+              var med = el("div", {});
+              pintarMedidores(med, info.m, true);
+              filhos.push(el("p", { class: "pequeno", "data-final": info.final, text: c.finais[info.final].titulo }));
+              filhos.push(med);
+              filhos.push(el("div", { class: "entre" }, [el("p", { class: "pequeno mudo", text: "Finais vistos: " + info.vistos.length + " de " + ORDEM_FINAIS.length + " · feito " + info.vezes + (info.vezes === 1 ? " vez" : " vezes") }), pipsVistos(info.vistos)]));
+            } else {
+              filhos.push(el("p", { class: "pequeno mudo", text: c.resumo }));
+            }
+            filhos.push(b);
+            lista.appendChild(el("div", { class: "cartao pilha-s", "data-painel": c.id }, filhos));
+          });
+        }
+        $("btn-recomecar").addEventListener("click", function () {
+          dados = dadosVazios();
+          try {
+            localStorage.removeItem(CHAVE());
+          } catch (e) {}
+          est = null;
+          ultimoFim = null;
+          pintarPainel();
+          window.aviso("Painel apagado deste navegador.");
+        });
+
+        /* ---------- Grupo ao vivo (simulado) ---------- */
+
+        function pintarGrupo() {
+          var chips = $("chips-caso");
+          limpar(chips);
+          CASOS.forEach(function (nome) {
+            var b = el("button", { class: "chip", type: "button", "aria-pressed": dados.caso === nome ? "true" : "false", text: nome });
+            b.addEventListener("click", function () {
+              dados.caso = dados.caso === nome ? null : nome;
+              salvarDados();
+              pintarGrupo();
+            });
+            chips.appendChild(b);
+          });
+          var area = $("lista-area");
+          limpar(area);
+          if (dados.lista) {
+            var sairLista = el("button", { class: "link-btn alvo", type: "button", id: "btn-sair-lista", text: "Sair da lista" });
+            sairLista.addEventListener("click", function () {
+              dados.lista = false;
+              salvarDados();
+              pintarGrupo();
+            });
+            area.appendChild(
+              el("div", { class: "cartao terra pilha-s", id: "lista-ok" }, [
+                el("div", { class: "entre" }, [el("h3", { text: "Você está na lista" }), el("span", { class: "selo simulado", text: "simulado" })]),
+                el("p", { class: "pequeno", text: "Nada foi enviado e nenhum lugar foi reservado. Na versão real, você receberia um aviso quando o grupo abrisse." + (dados.caso ? " Conversa que você traria: " + dados.caso + "." : "") }),
+                el("div", {}, [sairLista]),
+              ])
+            );
+          } else {
+            var entrar = el("button", { class: "btn bloco", type: "button", id: "btn-lista", text: "Entrar na lista" });
+            entrar.addEventListener("click", function () {
+              dados.lista = true;
+              salvarDados();
+              pintarGrupo();
+              window.aviso("Lista simulada. Nada foi enviado.");
+            });
+            area.appendChild(entrar);
+            area.appendChild(el("p", { class: "pequeno mudo" }, ["Sem cadastro e sem pagamento. ", el("span", { class: "selo simulado", text: "simulado" })]));
+          }
+        }
+
+        /* ---------- Partida ---------- */
+
+        window.__liderar = { CENARIOS: CENARIOS, qualFinal: qualFinal, conferirTexto: conferirTexto, resolver: resolver };
+        pintarEntrada();
+      })();
+    </script>
+  </body>
+</html>
