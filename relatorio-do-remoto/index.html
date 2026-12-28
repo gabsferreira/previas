@@ -1,0 +1,1978 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light" />
+    <title>Relatório do remoto para o Brasil · protótipo Rebase</title>
+    <meta name="description" content="Números de vagas remotas que aceitam Brasil. Protótipo: todos os dados são fictícios." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Relatório do remoto para o Brasil · protótipo Rebase" />
+    <meta property="og:description" content="Números de vagas remotas que aceitam Brasil. Protótipo: todos os dados são fictícios." />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="../_base/base.css" />
+    <style>
+      html {
+        scroll-padding-top: 140px;
+      }
+
+      /* Cabeça fixa: marca + idioma + linha de demonstração */
+      .cabeca {
+        position: sticky;
+        top: var(--barra-h);
+        z-index: 40;
+      }
+      .cabeca .topo {
+        position: static;
+        padding: 6px var(--pad);
+      }
+      .idioma {
+        display: flex;
+        gap: 2px;
+        padding: 2px;
+        background: var(--cold);
+        border-radius: 10px;
+      }
+      .idioma button {
+        min-width: 46px;
+        min-height: 44px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--body);
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+      }
+      .idioma button[aria-pressed="true"] {
+        background: var(--card);
+        color: var(--ink);
+        box-shadow: 0 1px 2px rgba(34, 39, 46, 0.12);
+      }
+      .demo {
+        padding: 7px var(--pad);
+        background: linear-gradient(var(--terra-soft), var(--terra-soft)), var(--bg);
+        border-bottom: 1px dashed var(--terra-line);
+        color: var(--terra-text);
+        font-size: 11.5px;
+        font-weight: 500;
+        line-height: 1.35;
+      }
+
+      /* Alvos de toque com 44 px */
+      .chip {
+        min-height: 44px;
+        padding: 8px 15px;
+      }
+      .abas button {
+        min-height: 44px;
+        line-height: 1.2;
+        padding: 4px 6px;
+      }
+      .link-btn {
+        min-height: 44px;
+        text-align: left;
+      }
+      .cartao.verde .link-btn {
+        color: var(--green-text);
+      }
+
+      /* Topo da edição */
+      .capa h1 {
+        font-size: 1.75rem;
+      }
+      .capa > .eyebrow {
+        letter-spacing: 0.09em;
+      }
+      .manchete-num {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .manchete-num .mn {
+        font-size: 5rem;
+        font-weight: 600;
+        letter-spacing: -0.04em;
+        line-height: 0.9;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .manchete-num .md {
+        font-size: 1.35rem;
+        font-weight: 600;
+        color: var(--ink);
+        letter-spacing: -0.01em;
+      }
+      .manchete-txt {
+        font-size: 1.08rem;
+        line-height: 1.4;
+      }
+      .nota-pequena {
+        color: var(--terra-text);
+        font-size: 0.875rem;
+        line-height: 1.45;
+      }
+
+      /* Gráficos */
+      .grafico h3 {
+        font-size: 1.12rem;
+      }
+      .base {
+        color: var(--stone);
+        line-height: 1.5;
+      }
+      .empilhada {
+        display: flex;
+        gap: 2px;
+        height: 48px;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .empilhada span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 3px;
+        overflow: hidden;
+        white-space: nowrap;
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .seg-sim {
+        background: var(--green);
+        color: var(--card);
+      }
+      .seg-nao {
+        background: var(--terra);
+        color: var(--card);
+      }
+      .seg-nd {
+        background: var(--cold);
+        color: var(--ink);
+      }
+      .legenda {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 8px;
+      }
+      .legenda li {
+        display: grid;
+        grid-template-columns: 14px 1fr auto;
+        gap: 9px;
+        align-items: center;
+        font-size: 14.5px;
+        color: var(--ink);
+      }
+      .legenda i {
+        width: 14px;
+        height: 14px;
+        border-radius: 3px;
+      }
+      .valor {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--ink);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .hb {
+        display: grid;
+        gap: 12px;
+      }
+      .hb-linha {
+        display: grid;
+        gap: 5px;
+      }
+      .hb-rot {
+        font-size: 14.5px;
+        color: var(--ink);
+        line-height: 1.3;
+      }
+      .hb-trilho {
+        height: 12px;
+        background: var(--cold);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .hb-trilho span {
+        display: block;
+        height: 100%;
+        min-width: 3px;
+        background: var(--green);
+        border-radius: 999px;
+      }
+      .hb-trilho span.neutro {
+        background: var(--stone);
+      }
+      .hb-trilho span.zero {
+        min-width: 0;
+      }
+      .marca-mediana {
+        font-family: var(--mono);
+        font-size: 10.5px;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--green-text);
+        border: 1px solid var(--green-line);
+        background: var(--green-soft);
+        border-radius: 5px;
+        padding: 2px 6px;
+        margin-left: 6px;
+        white-space: nowrap;
+      }
+
+      .fluxo {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 3px;
+        border-bottom: 1px solid var(--hairline-strong);
+      }
+      .fluxo-barras {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 3px;
+        height: 138px;
+      }
+      .fb {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        width: 15px;
+        height: 100%;
+      }
+      .fb b {
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 1.3;
+        color: var(--ink);
+        letter-spacing: -0.03em;
+      }
+      .fb i {
+        display: block;
+        width: 100%;
+        border-radius: 3px 3px 0 0;
+      }
+      .fb.abriu i {
+        background: var(--green);
+      }
+      .fb.fechou i {
+        background: repeating-linear-gradient(135deg, var(--terra) 0 3px, var(--card) 3px 6px);
+        border: 1.5px solid var(--terra);
+        border-bottom: 0;
+      }
+      .fluxo-semanas {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 3px;
+        text-align: center;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--stone);
+      }
+      .fluxo-leg {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        font-size: 13.5px;
+        color: var(--ink);
+      }
+      .fluxo-leg span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .fluxo-leg i {
+        width: 14px;
+        height: 14px;
+        border-radius: 3px;
+        flex: none;
+      }
+      .fluxo-leg i.abriu {
+        background: var(--green);
+      }
+      .fluxo-leg i.fechou {
+        background: repeating-linear-gradient(135deg, var(--terra) 0 3px, var(--card) 3px 6px);
+        border: 1.5px solid var(--terra);
+      }
+      .mediana {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .mediana .numero {
+        font-size: 3rem;
+      }
+      .trio {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .trio div {
+        background: var(--bg);
+        border: 1px solid var(--hairline);
+        border-radius: 10px;
+        padding: 10px 8px;
+        display: grid;
+        gap: 4px;
+        text-align: center;
+      }
+      .trio b {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--ink);
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+      .trio span {
+        font-size: 12px;
+        line-height: 1.25;
+        color: var(--body);
+      }
+
+      /* Folha da prova */
+      .folha-topo {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .etq {
+        display: inline-flex;
+        align-self: start;
+        justify-self: start;
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        padding: 4px 8px;
+        border-radius: 6px;
+        line-height: 1.3;
+      }
+      .etq.sim {
+        background: var(--green-soft);
+        color: var(--green-text);
+        border: 1px solid var(--green-line);
+      }
+      .etq.nao {
+        background: var(--terra-soft);
+        color: var(--terra-text);
+        border: 1px solid var(--terra-line);
+      }
+      .etq.nd {
+        background: var(--cold);
+        color: var(--ink);
+        border: 1px solid var(--hairline-strong);
+      }
+      .frase {
+        margin: 0;
+        padding: 10px 12px;
+        background: var(--bg);
+        border-left: 3px solid var(--green);
+        border-radius: 0 8px 8px 0;
+        font-family: var(--mono);
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+      .frase.vazia {
+        border-left-color: var(--stone);
+        font-family: var(--font);
+        font-size: 14px;
+        color: var(--body);
+      }
+      .origem {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--stone);
+        line-height: 1.4;
+      }
+
+      .citacao {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        line-height: 1.6;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+      .cartao.escuro .btn.fantasma {
+        border-color: rgba(237, 234, 226, 0.45);
+        color: #edeae2;
+      }
+      .cartao.escuro p {
+        color: #b7bdc5;
+      }
+      .barra-baixo button,
+      .barra-baixo a {
+        padding: 0 2px;
+      }
+      .nav-filtro {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+      }
+      .nav-filtro b {
+        display: inline-grid;
+        place-items: center;
+        min-width: 16px;
+        height: 16px;
+        border-radius: 999px;
+        background: var(--green);
+        color: var(--card);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0;
+      }
+      /* No toque, o realce de "hover" do kit fica preso depois do toque: aqui ele sai. */
+      @media (hover: none) {
+        .btn.fantasma:hover {
+          background: transparent;
+          color: var(--ink);
+        }
+        .cartao.escuro .btn.fantasma:hover {
+          color: #edeae2;
+        }
+        .btn:not(.fantasma):not(.claro):hover {
+          background: var(--green);
+        }
+      }
+    </style>
+    <script>
+      window.PROTOTIPO = {
+        nome: "Relatório do remoto para o Brasil",
+        real: [
+          "Filtros de área e nível: todos os números e gráficos recalculam a partir das vagas embutidas na página.",
+          "Os cinco gráficos são desenhados em CSS a partir desses dados, sem biblioteca.",
+          "Ver a prova: abre 3 vagas do recorte com a frase literal que sustentou a classificação.",
+          "Copiar citação: copia o texto pronto com edição, recorte e nota de licença.",
+          "Baixar CSV: gera no navegador o arquivo do recorte atual.",
+          "Alternar PT e EN troca títulos, rótulos e a leitura.",
+        ],
+        simulado: [
+          "Os dados: 190 vagas de 38 empresas fictícias, geradas por código com semente fixa. Nenhum número é da Rebase.",
+          "A leitura de quem contratou é um texto de exemplo.",
+          "Inscrição por e-mail: nada é enviado nem guardado.",
+          "Os botões do Rebase Jobs e da mentoria não abrem nada.",
+        ],
+        hipoteses: [
+          "Página semanal com uma edição trimestral de fechamento.",
+          "Números abertos, sem pedir e-mail.",
+          "Licença de citação com atribuição e link.",
+          "Patrocínio como bônus, não como premissa.",
+          "Versão em inglês com ângulo para quem contrata.",
+        ],
+      };
+    </script>
+    <script src="../_base/base.js" defer></script>
+  </head>
+  <body>
+    <div class="app">
+      <div class="cabeca">
+        <header class="topo">
+          <a class="marca" href="#inicio">
+            <svg viewBox="209 224 255 359" aria-hidden="true"><path fill="#2E7D5B" d="M209 224H299L464 389V419L299 583H209L389 404Z" /></svg>
+            rebase<span class="cursor"></span>
+            <span class="produto" data-en="report">relatório</span>
+          </a>
+          <div class="idioma" role="group" aria-label="Idioma">
+            <button type="button" data-idioma="pt" aria-pressed="true" aria-label="Português">PT</button>
+            <button type="button" data-idioma="en" aria-pressed="false" aria-label="English">EN</button>
+          </div>
+        </header>
+        <p class="demo" data-en="Demo edition: the numbers below are examples">Edição de demonstração: os números abaixo são de exemplo</p>
+      </div>
+
+      <main>
+        <!-- 1. Topo da edição -->
+        <section class="secao pilha capa" id="inicio">
+          <p class="eyebrow" data-en="Demo edition · sample week">Edição de demonstração · semana de exemplo</p>
+          <h1 data-en="What open remote roles say about hiring in Brazil">Relatório do remoto para o Brasil</h1>
+          <p class="lead">
+            <span id="amostra"></span>
+            <span data-en="Every week, what open remote roles say about hiring people who live in Brazil.">Toda semana, o que as vagas remotas abertas dizem sobre contratar quem mora no Brasil.</span>
+          </p>
+
+          <div class="cartao pilha-s">
+            <div class="entre">
+              <p class="eyebrow" data-en="This edition's number">Número da edição</p>
+              <span class="selo exemplo">exemplo</span>
+            </div>
+            <div class="pilha-s" id="manchete" aria-live="polite"></div>
+            <hr class="divisor" />
+            <p class="pequeno mudo" data-en="Source: Rebase Jobs listings, read from each company's careers page over the last 8 weeks.">Fonte: vagas do Rebase Jobs, lidas na página de carreira de cada empresa nas últimas 8 semanas.</p>
+          </div>
+
+          <div class="pilha-s">
+            <a class="btn bloco" href="#filtros" data-en="Filter by area and level">Filtrar por área e nível</a>
+            <button class="btn fantasma bloco" type="button" id="usar-exemplo" data-en="Use an example: Senior Backend">Usar um exemplo: Backend sênior</button>
+          </div>
+          <p class="pequeno">
+            <span data-en="Updated every week. Closed out once a quarter.">Atualiza toda semana. Fechamento a cada trimestre.</span>
+            <span class="selo hipotese">hipótese</span>
+          </p>
+        </section>
+
+        <!-- 2. Filtros -->
+        <section class="secao pilha" id="filtros">
+          <h2 data-en="Pick a cut">Escolha o recorte</h2>
+          <p class="pequeno" data-en="Tap a chip: every number and chart below is recalculated.">Toque num chip: todos os números e gráficos abaixo recalculam.</p>
+          <div class="pilha-s">
+            <p class="rotulo" data-en="Area">Área</p>
+            <div class="chips" data-chips="area"></div>
+          </div>
+          <div class="pilha-s">
+            <p class="rotulo" data-en="Level">Nível</p>
+            <div class="chips" data-chips="nivel"></div>
+          </div>
+          <div class="entre quebra">
+            <p class="pequeno" data-resumo-recorte aria-live="polite"></p>
+            <button class="link-btn" type="button" data-limpar data-en="Clear filters">Limpar filtros</button>
+          </div>
+        </section>
+
+        <!-- 3. Gráficos -->
+        <section class="secao pilha" id="numeros">
+          <div class="pilha-s">
+            <h2 data-en="The numbers">Os números</h2>
+            <p class="mono base" data-linha-recorte></p>
+          </div>
+
+          <article class="cartao pilha grafico" id="g-aceita">
+            <div class="entre">
+              <h3 data-en="Does the role accept Brazil?">A vaga aceita quem mora no Brasil?</h3>
+              <span class="selo exemplo">exemplo</span>
+            </div>
+            <div class="pilha" data-corpo="aceita"></div>
+            <button class="btn claro bloco" type="button" data-prova="aceita" data-en="See the proof">Ver a prova</button>
+          </article>
+
+          <article class="cartao pilha grafico" id="g-contrato">
+            <div class="entre">
+              <h3 data-en="Contract model, read from the posting">Modelo de contrato, lido do texto da vaga</h3>
+              <span class="selo exemplo">exemplo</span>
+            </div>
+            <div class="pilha" data-corpo="contrato"></div>
+            <button class="btn claro bloco" type="button" data-prova="contrato" data-en="See the proof">Ver a prova</button>
+          </article>
+
+          <div class="pilha-s">
+            <p class="rotulo" data-en="Flow and time open: which roles">Fluxo e tempo aberta: quais vagas</p>
+            <div class="abas" role="tablist" aria-label="Base do fluxo">
+              <button type="button" role="tab" data-so-br="0" aria-selected="true" data-en="All roles">Todas as vagas</button>
+              <button type="button" role="tab" data-so-br="1" aria-selected="false" data-en="Only those accepting Brazil">Só as que aceitam Brasil</button>
+            </div>
+          </div>
+
+          <article class="cartao pilha grafico" id="g-fluxo">
+            <div class="entre">
+              <h3 data-en="Opened and closed, week by week">Abriram e fecharam, semana a semana</h3>
+              <span class="selo exemplo">exemplo</span>
+            </div>
+            <div class="pilha" data-corpo="fluxo"></div>
+            <button class="btn claro bloco" type="button" data-prova="fluxo" data-en="See the proof">Ver a prova</button>
+          </article>
+
+          <article class="cartao pilha grafico" id="g-dias">
+            <div class="entre">
+              <h3 data-en="How many days a role stays open">Quantos dias a vaga fica aberta</h3>
+              <span class="selo exemplo">exemplo</span>
+            </div>
+            <div class="pilha" data-corpo="dias"></div>
+            <button class="btn claro bloco" type="button" data-prova="dias" data-en="See the proof">Ver a prova</button>
+          </article>
+
+          <article class="cartao pilha grafico" id="g-pais">
+            <div class="entre">
+              <h3 data-en="Where the hiring company is from">País de origem da empresa</h3>
+              <span class="selo exemplo">exemplo</span>
+            </div>
+            <div class="pilha" data-corpo="pais"></div>
+            <button class="btn claro bloco" type="button" data-prova="pais" data-en="See the proof">Ver a prova</button>
+          </article>
+        </section>
+
+        <!-- 5. Leitura -->
+        <section class="secao pilha" id="leitura">
+          <div class="entre">
+            <h2 data-en="A read from the hiring side">Leitura de quem contratou</h2>
+            <span class="selo exemplo">exemplo</span>
+          </div>
+          <p class="pequeno mudo" data-en="One paragraph per edition, written by someone who has hired and led Brazilian developers.">Um parágrafo por edição, de quem já contratou e liderou devs brasileiros.</p>
+          <div class="cartao verde pilha">
+            <p id="leitura-texto"></p>
+            <div class="pilha-s">
+              <p class="rotulo" id="pergunta-rotulo"></p>
+              <blockquote class="frase" id="pergunta-texto"></blockquote>
+              <button class="btn claro bloco" type="button" id="copiar-pergunta"></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Citar e baixar -->
+        <section class="secao pilha" id="citar">
+          <h2 data-en="Quote and download">Citar e baixar</h2>
+          <p>
+            <span data-en="Open numbers, no e-mail required.">Números abertos, sem pedir e-mail.</span>
+            <span class="selo hipotese">hipótese</span>
+          </p>
+          <div class="cartao plano pilha-s">
+            <div class="entre">
+              <p class="rotulo" data-en="Ready-made quote for this cut">Citação pronta deste recorte</p>
+              <span class="selo exemplo">exemplo</span>
+            </div>
+            <p class="citacao" id="citacao-texto"></p>
+          </div>
+          <p class="pequeno">
+            <span data-en="License: free to quote and reproduce with attribution and a link to this page.">Licença: livre para citar e reproduzir com atribuição e link para esta página.</span>
+            <span class="selo hipotese">hipótese</span>
+          </p>
+          <div class="pilha-s">
+            <button class="btn bloco" type="button" id="copiar-citacao" data-en="Copy quote">Copiar citação</button>
+            <button class="btn fantasma bloco" type="button" id="baixar-csv"></button>
+          </div>
+          <p class="pequeno mudo" id="csv-nota"></p>
+        </section>
+
+        <!-- 7. Receber -->
+        <section class="secao pilha" id="receber">
+          <div class="entre">
+            <h2 data-en="Get the next edition">Receber a próxima edição</h2>
+            <span class="selo simulado">simulado</span>
+          </div>
+          <p class="pequeno" data-en="E-mail is only for this: one message when a new edition comes out. The numbers stay open.">O e-mail serve só para isto: um aviso quando sair edição nova. Os números continuam abertos.</p>
+          <div class="pilha" id="inscricao">
+            <div class="campo">
+              <label for="email" data-en="Your e-mail">Seu e-mail</label>
+              <input class="entrada" id="email" type="email" inputmode="email" autocomplete="off" placeholder="voce@exemplo.com" />
+            </div>
+            <p class="nota-pequena" id="email-erro" hidden></p>
+            <button class="btn bloco" type="button" id="inscrever" data-en="Send me the next edition">Quero a próxima edição</button>
+            <button class="link-btn" type="button" id="email-exemplo" data-en="Use an example">Usar um exemplo</button>
+          </div>
+          <div class="cartao verde pilha-s" id="inscricao-ok" hidden>
+            <h3 data-en="Simulated sign-up done.">Inscrição simulada feita.</h3>
+            <p class="pequeno" id="inscricao-ok-texto"></p>
+            <button class="link-btn" type="button" id="inscricao-desfazer" data-en="Start over">Recomeçar</button>
+          </div>
+        </section>
+
+        <!-- 8. Método -->
+        <section class="secao pilha" id="metodo">
+          <h2 data-en="Method">Método</h2>
+          <ul class="lista marcada">
+            <li data-en="<strong>Collection.</strong> Roles come from Rebase Jobs, which reads each panel company's careers page. Only remote software engineering roles are counted. A reposted role counts once."><strong>Coleta.</strong> As vagas vêm do Rebase Jobs, que lê a página de carreira de cada empresa do painel. Entram só vagas remotas de engenharia de software. Vaga repostada conta uma vez.</li>
+            <li data-en="<strong>Accepts Brazil: yes.</strong> The text names Brazil, Latin America or the Americas, gives a time zone range that includes Brazil, or says the company hires in any country."><strong>Aceita Brasil: sim.</strong> O texto cita Brasil, América Latina ou Américas, dá um intervalo de fuso que inclui o Brasil, ou diz que contrata em qualquer país.</li>
+            <li data-en="<strong>No.</strong> The text limits the role to a country or region without Brazil, or requires work authorization somewhere else."><strong>Não.</strong> O texto limita a vaga a um país ou região sem o Brasil, ou exige autorização de trabalho em outro lugar.</li>
+            <li data-en="<strong>Doesn't say.</strong> The posting says remote and names no country, region or time zone. It is not counted as yes."><strong>Não diz.</strong> A vaga fala em remoto e não cita país, região nem fuso. Não entra como sim.</li>
+            <li data-en="<strong>Contract, flow and days.</strong> Contract is counted only when a sentence in the posting states it. Flow uses the week the role entered and left the careers page."><strong>Contrato, fluxo e dias.</strong> O contrato só conta quando há uma frase na vaga. O fluxo usa a semana em que a vaga entrou e saiu da página de carreira.</li>
+            <li data-en="<strong>Limits.</strong> This is a panel of a few dozen companies, not the market. Companies with many roles weigh more. Small cuts are flagged."><strong>Limites.</strong> É um painel de algumas dezenas de empresas, não o mercado. Empresa com muitas vagas pesa mais. Recorte pequeno vem avisado.</li>
+          </ul>
+          <div class="cartao terra pilha-s">
+            <h3 data-en="What is still a hypothesis">O que ainda é hipótese</h3>
+            <ul class="lista">
+              <li class="pequeno"><span data-en="Weekly page with a quarterly edition as the close-out.">Página semanal com edição trimestral de fechamento.</span> <span class="selo hipotese">hipótese</span></li>
+              <li class="pequeno"><span data-en="Open numbers, no e-mail required.">Números abertos, sem pedir e-mail.</span> <span class="selo hipotese">hipótese</span></li>
+              <li class="pequeno"><span data-en="Quote license with attribution.">Licença de citação com atribuição.</span> <span class="selo hipotese">hipótese</span></li>
+              <li class="pequeno"><span data-en="Sponsorship as a bonus, not a premise. This edition has no sponsor.">Patrocínio como bônus, não como premissa. Esta edição não tem patrocinador.</span> <span class="selo hipotese">hipótese</span></li>
+              <li class="pequeno"><span data-en="English version aimed at hiring teams.">Versão em inglês, voltada a quem contrata.</span> <span class="selo hipotese">hipótese</span></li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 10. Ligação -->
+        <section class="secao pilha" id="ligacao">
+          <div class="cartao escuro pilha">
+            <h2 data-en="From the number to the application">Do número para a candidatura</h2>
+            <p data-en="The roles behind this report are on Rebase Jobs, free, with the ones that accept Brazil already sorted.">As vagas por trás deste relatório estão no Rebase Jobs, grátis, com as que aceitam Brasil já separadas.</p>
+            <button class="btn bloco" type="button" data-ligacao="jobs" data-en="See the roles on Rebase Jobs">Ver as vagas no Rebase Jobs</button>
+            <p data-en="The Rebase mentorship covers the rest: target, positioning and hiring process, with people who have hired.">A mentoria da Rebase cuida do resto: alvo, posicionamento e processo seletivo, com quem já contratou.</p>
+            <button class="btn fantasma bloco" type="button" data-ligacao="mentoria" data-en="About the mentorship">Conhecer a mentoria</button>
+          </div>
+          <p class="pequeno mudo">
+            <span data-en="In this prototype the two buttons above open nothing.">Neste protótipo, os dois botões acima não abrem nada.</span>
+            <span class="selo simulado">simulado</span>
+          </p>
+        </section>
+
+        <footer class="rodape">
+          <p data-en="Rebase prototype on an unlisted link. Every number here is fictional.">Protótipo da Rebase em link não listado. Todos os números aqui são fictícios.</p>
+        </footer>
+      </main>
+
+      <nav class="barra-baixo" aria-label="Seções">
+        <a href="#numeros" data-nav="numeros" data-en="Numbers">Números</a>
+        <button type="button" id="abrir-filtro">Filtrar</button>
+        <a href="#leitura" data-nav="leitura" data-en="Read">Leitura</a>
+        <a href="#citar" data-nav="citar" data-en="Quote">Citar</a>
+        <a href="#metodo" data-nav="metodo" data-en="Method">Método</a>
+      </nav>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ============================================================
+         * 1. Dados fictícios, gerados por código com semente fixa
+         * ============================================================ */
+        var SEMENTE = 20261;
+        var TOTAL = 190;
+        var SEM_INI = 7; // primeira semana mostrada no fluxo
+        var SEM_FIM = 14; // semana desta edição
+        var HOJE = SEM_FIM * 7 - 1; // último dia da semana da edição
+
+        function mulberry32(a) {
+          return function () {
+            a |= 0;
+            a = (a + 0x6d2b79f5) | 0;
+            var t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+        var rng = mulberry32(SEMENTE);
+        function sortear(lista) {
+          return lista[Math.floor(rng() * lista.length)];
+        }
+        function ponderado(pares) {
+          var soma = 0;
+          for (var i = 0; i < pares.length; i++) soma += pares[i][1];
+          var x = rng() * soma;
+          for (var j = 0; j < pares.length; j++) {
+            x -= pares[j][1];
+            if (x < 0) return pares[j][0];
+          }
+          return pares[pares.length - 1][0];
+        }
+        function gauss() {
+          var u = 1 - rng();
+          var v = rng();
+          return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+        }
+
+        // Empresas fictícias: [nome, país, sede]
+        var EMPRESAS = [
+          ["Northwind Labs", "us", "Austin, TX"],
+          ["Fablewick", "us", "Denver, CO"],
+          ["Tallowbrook Data", "us", "Seattle, WA"],
+          ["Quillmoor Pay", "us", "New York, NY"],
+          ["Embergate Cloud", "us", "San Francisco, CA"],
+          ["Mossvale Health", "us", "Boston, MA"],
+          ["Larkspur Nine", "us", "Chicago, IL"],
+          ["Oxbow Ledger", "us", "Miami, FL"],
+          ["Hollowpine", "us", "Portland, OR"],
+          ["Saltmarsh Data", "us", "Atlanta, GA"],
+          ["Cobaltfern", "us", "San Diego, CA"],
+          ["Wrenfield Systems", "us", "Raleigh, NC"],
+          ["Thistledown AI", "us", "San Francisco, CA"],
+          ["Pebbleforth", "us", "Salt Lake City, UT"],
+          ["Kettlebrook", "us", "Nashville, TN"],
+          ["Marrowgate", "us", "New York, NY"],
+          ["Ashlantern", "us", "Los Angeles, CA"],
+          ["Brindlewood Freight", "us", "Columbus, OH"],
+          ["Copperquay", "us", "Austin, TX"],
+          ["Dapplemoor", "us", "Boulder, CO"],
+          ["Elmshore Logistics", "ca", "Toronto, Canada"],
+          ["Foxglove Metrics", "ca", "Vancouver, Canada"],
+          ["Gantry Meadow", "ca", "Montreal, Canada"],
+          ["Harrowbyte", "ca", "Toronto, Canada"],
+          ["Inkwell Harbor", "uk", "London, UK"],
+          ["Jadecairn", "uk", "Manchester, UK"],
+          ["Kelpworks", "uk", "Edinburgh, UK"],
+          ["Lowtide Robotics", "uk", "Bristol, UK"],
+          ["Mapleforge", "de", "Berlin, Germany"],
+          ["Nettlebank", "de", "Munich, Germany"],
+          ["Quarryloop", "de", "Hamburg, Germany"],
+          ["Rookhaven", "nl", "Amsterdam, Netherlands"],
+          ["Sablecreek", "nl", "Utrecht, Netherlands"],
+          ["Vilaforte Tech", "pt", "Lisbon, Portugal"],
+          ["Marazul Labs", "pt", "Porto, Portugal"],
+          ["Solandra", "es", "Barcelona, Spain"],
+          ["Penalta Software", "es", "Madrid, Spain"],
+          ["Empresa A", "outros", "Tallinn, Estonia"],
+          ["Empresa B", "outros", "Dublin, Ireland"],
+          ["Empresa C", "outros", "Sydney, Australia"],
+        ].map(function (e) {
+          return { nome: e[0] + " (exemplo)", pais: e[1], sede: e[2], peso: 1 + Math.floor(rng() * 5) };
+        });
+
+        var CARGOS = {
+          backend: ["Backend Engineer", "Software Engineer, Backend", "API Platform Engineer"],
+          frontend: ["Frontend Engineer", "Web Engineer (React)", "UI Engineer"],
+          dados: ["Data Engineer", "Analytics Engineer", "Machine Learning Engineer"],
+          devops: ["DevOps Engineer", "Site Reliability Engineer", "Platform Engineer"],
+          mobile: ["Mobile Engineer (iOS)", "Android Engineer", "React Native Engineer"],
+        };
+        var PREFIXO = { pleno: "", senior: "Senior ", staff: "Staff " };
+
+        var FRASES_SIM = [
+          "Open to candidates based in LATAM",
+          "Remote across the Americas (UTC-8 to UTC-3)",
+          "We hire in Brazil, Argentina, Colombia and Mexico",
+          "Work from anywhere in the world",
+          "Location: Remote, Brazil",
+          "This role is open to candidates in Latin America",
+        ];
+        var FRASES_NAO = {
+          america: [
+            "Must be authorized to work in the US",
+            "Remote (US only)",
+            "This role is open to candidates residing in the United States or Canada",
+            "We can only hire in the US states listed below",
+          ],
+          europa: [
+            "Remote within the EU or UK only",
+            "You must be based in Europe (CET +/- 2 hours)",
+            "We can only hire in countries where we have a legal entity: UK, Germany and the Netherlands",
+          ],
+          outros: ["Remote within EMEA only", "Remote (APAC time zones only)"],
+        };
+        var LOCAIS_ND = ["Remote", "Fully remote", "Remote, flexible hours", "Distributed team"];
+        var FRASES_CONTRATO = {
+          pj: ["This is a contractor role, paid monthly in USD", "Independent contractor agreement (B2B)", "You will work as a full-time contractor"],
+          eor: ["Employment through our Employer of Record partner in your country", "Hired via an EOR in your country of residence"],
+          clt: ["Full-time employment (CLT) through our Brazilian entity", "Employment contract with our local entity in Brazil"],
+        };
+        var PROB_ACEITA = {
+          us: [["sim", 25], ["nao", 40], ["nd", 35]],
+          ca: [["sim", 28], ["nao", 34], ["nd", 38]],
+          uk: [["sim", 24], ["nao", 34], ["nd", 42]],
+          de: [["sim", 26], ["nao", 32], ["nd", 42]],
+          nl: [["sim", 30], ["nao", 28], ["nd", 42]],
+          pt: [["sim", 52], ["nao", 12], ["nd", 36]],
+          es: [["sim", 44], ["nao", 18], ["nd", 38]],
+          outros: [["sim", 34], ["nao", 26], ["nd", 40]],
+        };
+        var PROB_CONTRATO = {
+          sim: [["pj", 48], ["eor", 22], ["clt", 10], ["nd", 20]],
+          nd: [["pj", 14], ["eor", 8], ["nd", 78]],
+          nao: [["pj", 10], ["nd", 90]],
+        };
+        var MEDIANA_DIAS = { sim: 27, nao: 34, nd: 40 };
+        var REGIAO = { us: "america", ca: "america", uk: "europa", de: "europa", nl: "europa", pt: "europa", es: "europa", outros: "outros" };
+
+        function gerarVagas() {
+          var vagas = [];
+          var pesosEmp = EMPRESAS.map(function (e, i) {
+            return [i, e.peso];
+          });
+          var guarda = 0;
+          while (vagas.length < TOTAL && guarda++ < 5000) {
+            var emp = EMPRESAS[ponderado(pesosEmp)];
+            var area = ponderado([["backend", 30], ["frontend", 20], ["dados", 18], ["devops", 17], ["mobile", 15]]);
+            var nivel = ponderado([["pleno", 30], ["senior", 48], ["staff", 22]]);
+            var aceita = ponderado(PROB_ACEITA[emp.pais]);
+            var frase = aceita === "sim" ? sortear(FRASES_SIM) : aceita === "nao" ? sortear(FRASES_NAO[REGIAO[emp.pais]]) : "";
+            var local = aceita === "nd" ? sortear(LOCAIS_ND) : "";
+            var contrato = ponderado(PROB_CONTRATO[aceita]);
+            var fraseContrato = contrato === "nd" ? "" : sortear(FRASES_CONTRATO[contrato]);
+            var cargo = PREFIXO[nivel] + sortear(CARGOS[area]);
+            var semAbriu = 1 + Math.floor(rng() * SEM_FIM);
+            var diaAbriu = (semAbriu - 1) * 7 + Math.floor(rng() * 7);
+            var duracao = Math.max(5, Math.min(110, Math.round(MEDIANA_DIAS[aceita] * Math.exp(0.55 * gauss()))));
+            var diaFechou = diaAbriu + duracao;
+            var semFechou = diaFechou <= HOJE ? Math.floor(diaFechou / 7) + 1 : 0;
+            if (semFechou && semFechou < SEM_INI) continue; // fechou antes da janela de 8 semanas
+            vagas.push({
+              id: "V" + String(vagas.length + 1).padStart(3, "0"),
+              cargo: cargo,
+              emp: emp.nome,
+              pais: emp.pais,
+              fraseSede: "We are a remote-first company headquartered in " + emp.sede,
+              area: area,
+              nivel: nivel,
+              aceita: aceita,
+              frase: frase,
+              local: local,
+              contrato: contrato,
+              fraseContrato: fraseContrato,
+              semAbriu: semAbriu,
+              semFechou: semFechou, // 0 = ainda aberta
+              dias: semFechou ? duracao : HOJE - diaAbriu + 1,
+            });
+          }
+          return vagas;
+        }
+        var VAGAS = gerarVagas();
+
+        /* ============================================================
+         * 2. Textos (PT e EN)
+         * ============================================================ */
+        var AREAS = ["todas", "backend", "frontend", "dados", "devops", "mobile"];
+        var NIVEIS = ["todos", "pleno", "senior", "staff"];
+        var ORDEM_ACEITA = ["sim", "nao", "nd"];
+        var ORDEM_CONTRATO = ["pj", "eor", "clt", "nd"];
+        var FAIXAS = [
+          [0, 14],
+          [15, 29],
+          [30, 44],
+          [45, 59],
+          [60, 999],
+        ];
+
+        function pl(n, um, muitos) {
+          return n === 1 ? um : muitos;
+        }
+
+        var TX = {
+          pt: {
+            selo: { exemplo: "exemplo", hipotese: "hipótese", simulado: "simulado" },
+            area: { todas: "Todas", backend: "Backend", frontend: "Frontend", dados: "Dados", devops: "DevOps", mobile: "Mobile" },
+            nivel: { todos: "Todos", pleno: "Pleno", senior: "Sênior", staff: "Staff" },
+            aceita: { sim: "sim", nao: "não", nd: "não diz" },
+            aceitaLongo: { sim: "Sim, aceita", nao: "Não aceita", nd: "Não diz" },
+            contrato: { pj: "PJ (contractor)", eor: "EOR (empregador de registro)", clt: "CLT (entidade no Brasil)", nd: "Não diz" },
+            contratoCurto: { pj: "PJ", eor: "EOR", clt: "CLT", nd: "não diz" },
+            pais: { us: "EUA", ca: "Canadá", uk: "Reino Unido", de: "Alemanha", nl: "Países Baixos", pt: "Portugal", es: "Espanha", outros: "Outros" },
+            sem: "S",
+            todasAreas: "todas as áreas",
+            todosNiveis: "todos os níveis",
+            vagas: function (n) {
+              return n + " " + pl(n, "vaga", "vagas");
+            },
+            amostra: function (n, e, filtrado) {
+              return "<strong>" + n + " " + pl(n, "vaga", "vagas") + " de " + e + " " + pl(e, "empresa", "empresas") + (filtrado ? " neste recorte" : "") + "; é um painel, não o mercado inteiro.</strong>";
+            },
+            deCada: "de cada 100",
+            mancheteTxt: "vagas remotas de engenharia lidas em 8 semanas <strong>aceitam quem mora no Brasil</strong>.",
+            mancheteResto: function (nao, nd) {
+              return nao + " dizem que não. " + nd + " não dizem.";
+            },
+            recorte: "Recorte",
+            semVagas: "Nenhuma vaga neste recorte. Limpe os filtros para ver os números.",
+            pequeno: function (n) {
+              return "Recorte pequeno (n = " + n + "): leia como exemplo, não como taxa.";
+            },
+            resumo: function (n, e) {
+              return "<strong>" + n + " " + pl(n, "vaga", "vagas") + "</strong> de " + e + " " + pl(e, "empresa", "empresas") + " neste recorte";
+            },
+            base: function (n) {
+              return "Base: " + n + " " + pl(n, "vaga", "vagas") + " do recorte";
+            },
+            baseBR: function (n) {
+              return "Base: " + n + " " + pl(n, "vaga", "vagas") + " do recorte que aceitam Brasil";
+            },
+            baseFechadas: function (n, soBR) {
+              return "Base: " + n + " " + pl(n, "vaga que já fechou", "vagas que já fecharam") + (soBR ? ", só as que aceitam Brasil" : "");
+            },
+            semanaEdicao: "S14 é a semana desta edição.",
+            abriram: "Abriram (barra cheia)",
+            fecharam: "Fecharam (barra listrada)",
+            trio: ["abriram em 8 semanas", "fecharam em 8 semanas", "seguem abertas"],
+            diasMediana: "dias (mediana)",
+            faixa: function (a, b) {
+              return b > 900 ? a + " dias ou mais" : a === 0 ? "até " + b + " dias" : a + " a " + b + " dias";
+            },
+            medianaAqui: "mediana",
+            semFechadas: "Nenhuma vaga deste recorte fechou ainda. Sem base para a mediana.",
+            provaTitulo: {
+              aceita: "A prova: aceita Brasil",
+              contrato: "A prova: modelo de contrato",
+              fluxo: "A prova: abriu e fechou",
+              dias: "A prova: dias aberta",
+              pais: "A prova: país da empresa",
+            },
+            provaSub: "3 vagas deste recorte e a frase literal, em inglês, que sustentou a classificação.",
+            provaVazia: "Sem vagas neste recorte para mostrar.",
+            outras: "Mostrar outras 3 vagas",
+            fechar: "Fechar",
+            provaReal: "Na versão real, cada vaga abre o anúncio original.",
+            etqAceita: "aceita Brasil: ",
+            etqContrato: "contrato: ",
+            etqPais: "empresa: ",
+            abriuNa: "abriu na ",
+            fechouNa: "fechou na ",
+            segueAberta: "segue aberta",
+            diasAberta: function (d) {
+              return d + " " + pl(d, "dia aberta", "dias aberta");
+            },
+            origemPais: "frase literal sobre país ou região",
+            origemContrato: "frase literal sobre contrato",
+            origemSede: "frase literal sobre a sede",
+            semFrasePais: function (local) {
+              return "Nenhuma frase sobre país, região ou fuso. O campo de local só diz: \u201c" + local + "\u201d. Classificação: não diz.";
+            },
+            semFraseContrato: "Nenhuma frase sobre o modelo de contrato. Classificação: não diz.",
+            leitura: function (nd, sim) {
+              return (
+                "Nesta edição de exemplo, <strong>" +
+                nd +
+                " de cada 100 vagas não dizem</strong> se aceitam quem mora no Brasil, contra " +
+                sim +
+                " que dizem sim. \u201cNão diz\u201d não é sim nem não. Quase sempre quem escreveu a vaga pensou só no país da empresa, e a resposta depende de ela ter como contratar aqui. Antes de adaptar o CV, mande uma pergunta curta a quem recruta. Resposta clara, a vaga entra na sua rodada. Resposta vaga ou silêncio, trate como não e siga para a próxima."
+              );
+            },
+            perguntaRotulo: "O que perguntar ao recrutador",
+            pergunta: "Do you hire in Brazil for this role, and under which arrangement: contractor, EOR or a local entity?",
+            copiarPergunta: "Copiar a pergunta",
+            perguntaCopiada: "Pergunta copiada.",
+            citacao: function (rec, sim, n, e) {
+              return (
+                "Relatório do remoto para o Brasil (Rebase), edição de demonstração, semana de exemplo. Recorte: " +
+                rec +
+                ". De cada 100 vagas remotas de engenharia lidas no painel em 8 semanas, " +
+                sim +
+                " aceitam quem mora no Brasil (" +
+                n +
+                " " +
+                pl(n, "vaga", "vagas") +
+                " de " +
+                e +
+                " " +
+                pl(e, "empresa", "empresas") +
+                "). Dados fictícios de protótipo. Licença, ainda em hipótese: livre para citar com atribuição e link para a página."
+              );
+            },
+            citacaoCopiada: "Citação copiada.",
+            copiaFalhou: "Não deu para copiar aqui. Selecione o texto e copie.",
+            baixar: function (n) {
+              return "Baixar CSV do recorte (" + n + " " + pl(n, "linha", "linhas") + ")";
+            },
+            csvNota: "O CSV é gerado no seu navegador, com os mesmos dados fictícios. Nada é enviado.",
+            csvBaixado: function (nome) {
+              return "CSV gerado: " + nome;
+            },
+            csvVazio: "Este recorte não tem vagas para baixar.",
+            emailErro: "Digite um e-mail válido, como voce@exemplo.com.",
+            emailOk: function (e) {
+              return "Em uso real, " + e + " receberia um aviso a cada edição nova. Aqui nada foi enviado nem guardado.";
+            },
+            ligacao: { jobs: "No protótipo, este botão não abre o Rebase Jobs.", mentoria: "No protótipo, este botão não abre a página da mentoria." },
+            filtrar: "Filtrar",
+            filtroTitulo: "Escolha o recorte",
+            verNumeros: "Ver os números",
+            limpar: "Limpar filtros",
+            rotArea: "Área",
+            rotNivel: "Nível",
+            exemploAplicado: "Recorte aplicado: Backend · Sênior",
+            csv: {
+              cab: ["id", "cargo", "empresa", "pais_empresa", "area", "nivel", "aceita_brasil", "frase_literal", "contrato", "frase_contrato", "semana_abriu", "semana_fechou", "dias_aberta", "observacao"],
+              aberta: "aberta",
+              obs: "dado ficticio de prototipo",
+              arquivo: "relatorio-do-remoto-demo",
+            },
+          },
+          en: {
+            selo: { exemplo: "example", hipotese: "hypothesis", simulado: "simulated" },
+            area: { todas: "All", backend: "Backend", frontend: "Frontend", dados: "Data", devops: "DevOps", mobile: "Mobile" },
+            nivel: { todos: "All", pleno: "Mid-level", senior: "Senior", staff: "Staff" },
+            aceita: { sim: "yes", nao: "no", nd: "doesn't say" },
+            aceitaLongo: { sim: "Yes, accepts", nao: "Does not accept", nd: "Doesn't say" },
+            contrato: { pj: "Contractor (PJ in Brazil)", eor: "EOR (employer of record)", clt: "Local entity (CLT)", nd: "Doesn't say" },
+            contratoCurto: { pj: "contractor", eor: "EOR", clt: "local entity", nd: "doesn't say" },
+            pais: { us: "USA", ca: "Canada", uk: "United Kingdom", de: "Germany", nl: "Netherlands", pt: "Portugal", es: "Spain", outros: "Other" },
+            sem: "W",
+            todasAreas: "all areas",
+            todosNiveis: "all levels",
+            vagas: function (n) {
+              return n + " " + pl(n, "role", "roles");
+            },
+            amostra: function (n, e, filtrado) {
+              return "<strong>" + n + " " + pl(n, "role", "roles") + " from " + e + " " + pl(e, "company", "companies") + (filtrado ? " in this cut" : "") + "; a panel, not the whole market.</strong>";
+            },
+            deCada: "out of 100",
+            mancheteTxt: "remote engineering roles read over 8 weeks <strong>accept candidates living in Brazil</strong>.",
+            mancheteResto: function (nao, nd) {
+              return nao + " say no. " + nd + " don't say.";
+            },
+            recorte: "Cut",
+            semVagas: "No roles in this cut. Clear the filters to see the numbers.",
+            pequeno: function (n) {
+              return "Small cut (n = " + n + "): read it as an example, not as a rate.";
+            },
+            resumo: function (n, e) {
+              return "<strong>" + n + " " + pl(n, "role", "roles") + "</strong> from " + e + " " + pl(e, "company", "companies") + " in this cut";
+            },
+            base: function (n) {
+              return "Base: " + n + " " + pl(n, "role", "roles") + " in this cut";
+            },
+            baseBR: function (n) {
+              return "Base: " + n + " " + pl(n, "role", "roles") + " in this cut that accept Brazil";
+            },
+            baseFechadas: function (n, soBR) {
+              return "Base: " + n + " " + pl(n, "role already closed", "roles already closed") + (soBR ? ", only those accepting Brazil" : "");
+            },
+            semanaEdicao: "W14 is this edition's week.",
+            abriram: "Opened (solid bar)",
+            fecharam: "Closed (striped bar)",
+            trio: ["opened in 8 weeks", "closed in 8 weeks", "still open"],
+            diasMediana: "days (median)",
+            faixa: function (a, b) {
+              return b > 900 ? a + " days or more" : a === 0 ? "up to " + b + " days" : a + " to " + b + " days";
+            },
+            medianaAqui: "median",
+            semFechadas: "No role in this cut has closed yet. No base for a median.",
+            provaTitulo: {
+              aceita: "The proof: accepts Brazil",
+              contrato: "The proof: contract model",
+              fluxo: "The proof: opened and closed",
+              dias: "The proof: days open",
+              pais: "The proof: company country",
+            },
+            provaSub: "3 roles from this cut and the literal sentence that backed the classification.",
+            provaVazia: "No roles in this cut to show.",
+            outras: "Show 3 other roles",
+            fechar: "Close",
+            provaReal: "In the real version, each role opens the original posting.",
+            etqAceita: "accepts Brazil: ",
+            etqContrato: "contract: ",
+            etqPais: "company: ",
+            abriuNa: "opened in ",
+            fechouNa: "closed in ",
+            segueAberta: "still open",
+            diasAberta: function (d) {
+              return d + " " + pl(d, "day open", "days open");
+            },
+            origemPais: "literal sentence about country or region",
+            origemContrato: "literal sentence about contract",
+            origemSede: "literal sentence about headquarters",
+            semFrasePais: function (local) {
+              return "No sentence about country, region or time zone. The location field only says: \u201c" + local + "\u201d. Classified as: doesn't say.";
+            },
+            semFraseContrato: "No sentence about the contract model. Classified as: doesn't say.",
+            leitura: function (nd, sim) {
+              return (
+                "In this demo edition, <strong>" +
+                nd +
+                " out of 100 roles don't say</strong> whether someone living in Brazil can apply, against " +
+                sim +
+                " that say yes. From the candidate's side, silence reads as a maybe, and many experienced people skip a maybe. If you can hire in Brazil, say so in one line: the countries or time zone range you cover, and the arrangement. If you can't, say that too. It saves both sides a screening call."
+              );
+            },
+            perguntaRotulo: "A line your posting can carry",
+            pergunta: "Open to candidates based in Brazil. Arrangement: contractor, EOR or local entity.",
+            copiarPergunta: "Copy the line",
+            perguntaCopiada: "Line copied.",
+            citacao: function (rec, sim, n, e) {
+              return (
+                "Relatório do remoto para o Brasil (Rebase), demo edition, sample week. Cut: " +
+                rec +
+                ". Out of every 100 remote engineering roles read in the panel over 8 weeks, " +
+                sim +
+                " accept candidates living in Brazil (" +
+                n +
+                " " +
+                pl(n, "role", "roles") +
+                " from " +
+                e +
+                " " +
+                pl(e, "company", "companies") +
+                "). Fictional prototype data. License, still a hypothesis: free to quote with attribution and a link to the page."
+              );
+            },
+            citacaoCopiada: "Quote copied.",
+            copiaFalhou: "Could not copy here. Select the text and copy it.",
+            baixar: function (n) {
+              return "Download CSV for this cut (" + n + " " + pl(n, "row", "rows") + ")";
+            },
+            csvNota: "The CSV is built in your browser from the same fictional data. Nothing is sent.",
+            csvBaixado: function (nome) {
+              return "CSV built: " + nome;
+            },
+            csvVazio: "This cut has no roles to download.",
+            emailErro: "Type a valid e-mail, such as you@example.com.",
+            emailOk: function (e) {
+              return "In real use, " + e + " would get a note on every new edition. Here nothing was sent or stored.";
+            },
+            ligacao: { jobs: "In this prototype, this button does not open Rebase Jobs.", mentoria: "In this prototype, this button does not open the mentorship page." },
+            filtrar: "Filter",
+            filtroTitulo: "Pick a cut",
+            verNumeros: "See the numbers",
+            limpar: "Clear filters",
+            rotArea: "Area",
+            rotNivel: "Level",
+            exemploAplicado: "Cut applied: Backend · Senior",
+            csv: {
+              cab: ["id", "title", "company", "company_country", "area", "level", "accepts_brazil", "literal_sentence", "contract", "contract_sentence", "week_opened", "week_closed", "days_open", "note"],
+              aberta: "open",
+              obs: "fictional prototype data",
+              arquivo: "brazil-remote-report-demo",
+            },
+          },
+        };
+
+        /* ============================================================
+         * 3. Estado e utilitários
+         * ============================================================ */
+        var E = { area: "todas", nivel: "todos", soBR: false, lang: "pt", prova: null, salto: 0 };
+
+        function L() {
+          return TX[E.lang];
+        }
+        function $(s, raiz) {
+          return (raiz || document).querySelector(s);
+        }
+        function $$(s, raiz) {
+          return Array.prototype.slice.call((raiz || document).querySelectorAll(s));
+        }
+        function esc(s) {
+          return String(s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+        function num(x) {
+          return x.toLocaleString(E.lang === "pt" ? "pt-BR" : "en-US", { maximumFractionDigits: 1 });
+        }
+        function selo(tipo) {
+          return '<span class="selo ' + tipo + '">' + L().selo[tipo] + "</span>";
+        }
+        function recorte() {
+          return VAGAS.filter(function (v) {
+            return (E.area === "todas" || v.area === E.area) && (E.nivel === "todos" || v.nivel === E.nivel);
+          });
+        }
+        function filtrado() {
+          return E.area !== "todas" || E.nivel !== "todos";
+        }
+        function rotuloRecorte() {
+          var t = L();
+          return (E.area === "todas" ? t.todasAreas : t.area[E.area]) + " · " + (E.nivel === "todos" ? t.todosNiveis : t.nivel[E.nivel]);
+        }
+        function contar(lista, campo, ordem) {
+          var c = {};
+          ordem.forEach(function (k) {
+            c[k] = 0;
+          });
+          lista.forEach(function (v) {
+            c[v[campo]] = (c[v[campo]] || 0) + 1;
+          });
+          return c;
+        }
+        // Percentuais inteiros que somam 100 (maior resto)
+        function pcts(valores) {
+          var n = valores.reduce(function (a, b) {
+            return a + b;
+          }, 0);
+          if (!n) return valores.map(function () { return 0; });
+          var exatos = valores.map(function (c) { return (c * 100) / n; });
+          var base = exatos.map(Math.floor);
+          var falta = 100 - base.reduce(function (a, b) { return a + b; }, 0);
+          var ordem = exatos
+            .map(function (e, i) { return [e - base[i], i]; })
+            .sort(function (a, b) { return b[0] - a[0] || a[1] - b[1]; });
+          for (var k = 0; k < falta; k++) base[ordem[k][1]]++;
+          return base;
+        }
+        function mediana(nums) {
+          if (!nums.length) return null;
+          var s = nums.slice().sort(function (a, b) { return a - b; });
+          var m = Math.floor(s.length / 2);
+          return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+        }
+        function avisoPequeno(n) {
+          return n > 0 && n < 10 ? '<p class="nota-pequena">' + L().pequeno(n) + "</p>" : "";
+        }
+        function semana(w) {
+          return L().sem + w;
+        }
+
+        /* ============================================================
+         * 4. Desenho dos blocos (tudo sai dos dados)
+         * ============================================================ */
+        function barrasH(linhas, total) {
+          // linhas: [{rotulo, n, pct, neutro, extra}]
+          var maior = Math.max.apply(null, linhas.map(function (l) { return l.n; }).concat([1]));
+          return (
+            '<div class="hb">' +
+            linhas
+              .map(function (l) {
+                return (
+                  '<div class="hb-linha"><div class="entre"><span class="hb-rot">' +
+                  esc(l.rotulo) +
+                  (l.extra || "") +
+                  '</span><span class="valor">' +
+                  l.n +
+                  " · " +
+                  l.pct +
+                  '%</span></div><div class="hb-trilho"><span class="' +
+                  (l.neutro ? "neutro" : "") +
+                  (l.n ? "" : " zero") +
+                  '" style="width:' +
+                  (l.n / maior) * 100 +
+                  '%"></span></div></div>'
+                );
+              })
+              .join("") +
+            "</div>"
+          );
+        }
+
+        function desenharManchete(lista, emp) {
+          var t = L();
+          var n = lista.length;
+          $("#amostra").innerHTML = t.amostra(n, emp, filtrado()) + " " + selo("exemplo");
+          var el = $("#manchete");
+          if (!n) {
+            el.innerHTML = '<p class="manchete-num"><span class="mn">0</span><span class="md">' + t.deCada + '</span></p><p class="nota-pequena">' + t.semVagas + "</p>";
+            return { sim: 0, nao: 0, nd: 0 };
+          }
+          var c = contar(lista, "aceita", ORDEM_ACEITA);
+          var p = pcts(ORDEM_ACEITA.map(function (k) { return c[k]; }));
+          el.innerHTML =
+            '<p class="manchete-num"><span class="mn" id="manchete-numero">' +
+            p[0] +
+            '</span><span class="md">' +
+            t.deCada +
+            '</span></p><p class="manchete-txt">' +
+            t.mancheteTxt +
+            '</p><p class="pequeno">' +
+            t.mancheteResto(p[1], p[2]) +
+            '</p><p class="mono base">' +
+            t.recorte +
+            ": " +
+            esc(rotuloRecorte()) +
+            " · n = " +
+            n +
+            "</p>" +
+            avisoPequeno(n);
+          return { sim: p[0], nao: p[1], nd: p[2] };
+        }
+
+        // o sufixo que marca a empresa como inventada acompanha o idioma
+        function nomeEmp(nome) {
+          return E.lang === "en" ? nome.replace("(exemplo)", "(example)") : nome;
+        }
+
+        function desenharAceita(lista) {
+          var t = L();
+          var n = lista.length;
+          var el = $('[data-corpo="aceita"]');
+          if (!n) return (el.innerHTML = '<p class="pequeno mudo">' + t.semVagas + "</p>");
+          var c = contar(lista, "aceita", ORDEM_ACEITA);
+          var p = pcts(ORDEM_ACEITA.map(function (k) { return c[k]; }));
+          // o nome só entra na barra se couber em todos os trechos (cerca de 7,4 px por letra, barra de 300 px no celular);
+          // senão fica só o percentual e a legenda abaixo dá o nome
+          var cabeNome = ORDEM_ACEITA.every(function (k, i) {
+            return !c[k] || (t.aceita[k] + " " + p[i] + "%").length * 7.4 + 8 <= 3 * p[i];
+          });
+          var segs = ORDEM_ACEITA.map(function (k, i) {
+            if (!c[k]) return "";
+            var dentro = cabeNome ? t.aceita[k] + " " + p[i] + "%" : p[i] >= 11 ? p[i] + "%" : "";
+            return '<span class="seg-' + k + '" style="flex:' + c[k] + ' 1 0">' + dentro + "</span>";
+          }).join("");
+          var leg = ORDEM_ACEITA.map(function (k, i) {
+            return '<li><i class="seg-' + k + '"></i><span>' + t.aceitaLongo[k] + '</span><span class="valor">' + c[k] + " · " + p[i] + "%</span></li>";
+          }).join("");
+          el.innerHTML = '<p class="mono base">' + t.base(n) + "</p>" + '<div class="empilhada" role="img" aria-label="' + esc(ORDEM_ACEITA.map(function (k, i) { return t.aceita[k] + " " + p[i] + "%"; }).join(", ")) + '">' + segs + '</div><ul class="legenda">' + leg + "</ul>" + avisoPequeno(n);
+        }
+
+        function desenharContrato(lista) {
+          var t = L();
+          var n = lista.length;
+          var el = $('[data-corpo="contrato"]');
+          if (!n) return (el.innerHTML = '<p class="pequeno mudo">' + t.semVagas + "</p>");
+          var c = contar(lista, "contrato", ORDEM_CONTRATO);
+          var p = pcts(ORDEM_CONTRATO.map(function (k) { return c[k]; }));
+          el.innerHTML =
+            '<p class="mono base">' +
+            t.base(n) +
+            "</p>" +
+            barrasH(
+              ORDEM_CONTRATO.map(function (k, i) {
+                return { rotulo: t.contrato[k], n: c[k], pct: p[i], neutro: k === "nd" };
+              })
+            ) +
+            avisoPequeno(n);
+        }
+
+        function baseFluxo(lista) {
+          return E.soBR ? lista.filter(function (v) { return v.aceita === "sim"; }) : lista;
+        }
+
+        function desenharFluxo(lista) {
+          var t = L();
+          var base = baseFluxo(lista);
+          var n = base.length;
+          var el = $('[data-corpo="fluxo"]');
+          if (!n) return (el.innerHTML = '<p class="pequeno mudo">' + t.semVagas + "</p>");
+          var semanas = [];
+          var maior = 1;
+          var totalA = 0;
+          var totalF = 0;
+          for (var w = SEM_INI; w <= SEM_FIM; w++) {
+            var a = 0;
+            var f = 0;
+            base.forEach(function (v) {
+              if (v.semAbriu === w) a++;
+              if (v.semFechou === w) f++;
+            });
+            semanas.push({ w: w, a: a, f: f });
+            maior = Math.max(maior, a, f);
+            totalA += a;
+            totalF += f;
+          }
+          var abertas = base.filter(function (v) { return !v.semFechou; }).length;
+          var alturaMax = 114;
+          var colunas = semanas
+            .map(function (s) {
+              return (
+                '<div class="fluxo-barras"><span class="fb abriu"><b>' +
+                s.a +
+                '</b><i style="height:' +
+                Math.round((s.a / maior) * alturaMax) +
+                'px"></i></span><span class="fb fechou"><b>' +
+                s.f +
+                '</b><i style="height:' +
+                Math.round((s.f / maior) * alturaMax) +
+                'px"></i></span></div>'
+              );
+            })
+            .join("");
+          var rotulos = semanas.map(function (s) { return "<span>" + semana(s.w) + "</span>"; }).join("");
+          var descricao = semanas.map(function (s) { return semana(s.w) + ": " + s.a + " / " + s.f; }).join(", ");
+          el.innerHTML =
+            '<p class="mono base">' +
+            (E.soBR ? t.baseBR(n) : t.base(n)) +
+            '</p><div class="fluxo-leg"><span><i class="abriu"></i>' +
+            t.abriram +
+            '</span><span><i class="fechou"></i>' +
+            t.fecharam +
+            '</span></div><div class="pilha-s"><div class="fluxo" role="img" aria-label="' +
+            esc(descricao) +
+            '">' +
+            colunas +
+            '</div><div class="fluxo-semanas">' +
+            rotulos +
+            '</div></div><div class="trio"><div><b>' +
+            totalA +
+            "</b><span>" +
+            t.trio[0] +
+            "</span></div><div><b>" +
+            totalF +
+            "</b><span>" +
+            t.trio[1] +
+            "</span></div><div><b>" +
+            abertas +
+            "</b><span>" +
+            t.trio[2] +
+            '</span></div></div><p class="pequeno mudo">' +
+            t.semanaEdicao +
+            "</p>" +
+            avisoPequeno(n);
+        }
+
+        function fechadas(lista) {
+          return baseFluxo(lista).filter(function (v) { return v.semFechou; });
+        }
+
+        function desenharDias(lista) {
+          var t = L();
+          var base = fechadas(lista);
+          var n = base.length;
+          var el = $('[data-corpo="dias"]');
+          if (!n) return (el.innerHTML = '<p class="mono base">' + t.baseFechadas(0, E.soBR) + '</p><p class="pequeno mudo">' + t.semFechadas + "</p>");
+          var dias = base.map(function (v) { return v.dias; });
+          var med = mediana(dias);
+          var cont = FAIXAS.map(function (f) {
+            return dias.filter(function (d) { return d >= f[0] && d <= f[1]; }).length;
+          });
+          var p = pcts(cont);
+          el.innerHTML =
+            '<p class="mono base">' +
+            t.baseFechadas(n, E.soBR) +
+            '</p><p class="mediana"><span class="numero" id="mediana-numero">' +
+            num(med) +
+            "</span><span>" +
+            t.diasMediana +
+            "</span></p>" +
+            barrasH(
+              FAIXAS.map(function (f, i) {
+                var aqui = med >= f[0] && med < f[1] + 1;
+                return { rotulo: t.faixa(f[0], f[1]), n: cont[i], pct: p[i], extra: aqui ? '<span class="marca-mediana">' + t.medianaAqui + "</span>" : "" };
+              })
+            ) +
+            avisoPequeno(n);
+        }
+
+        function paisesOrdenados(lista) {
+          var c = {};
+          lista.forEach(function (v) {
+            c[v.pais] = (c[v.pais] || 0) + 1;
+          });
+          return Object.keys(c)
+            .map(function (k) { return [k, c[k]]; })
+            .sort(function (a, b) {
+              if (a[0] === "outros") return 1;
+              if (b[0] === "outros") return -1;
+              return b[1] - a[1] || (a[0] < b[0] ? -1 : 1);
+            });
+        }
+
+        function desenharPais(lista) {
+          var t = L();
+          var n = lista.length;
+          var el = $('[data-corpo="pais"]');
+          if (!n) return (el.innerHTML = '<p class="pequeno mudo">' + t.semVagas + "</p>");
+          var ord = paisesOrdenados(lista);
+          var p = pcts(ord.map(function (x) { return x[1]; }));
+          el.innerHTML =
+            '<p class="mono base">' +
+            t.base(n) +
+            "</p>" +
+            barrasH(
+              ord.map(function (x, i) {
+                return { rotulo: t.pais[x[0]], n: x[1], pct: p[i], neutro: x[0] === "outros" };
+              })
+            ) +
+            avisoPequeno(n);
+        }
+
+        function desenharChips() {
+          var t = L();
+          $$("[data-chips]").forEach(function (cx) {
+            var tipo = cx.getAttribute("data-chips");
+            var ops = tipo === "area" ? AREAS : NIVEIS;
+            cx.innerHTML = ops
+              .map(function (o) {
+                return '<button type="button" class="chip" data-valor="' + o + '" aria-pressed="' + (E[tipo] === o) + '">' + t[tipo][o] + "</button>";
+              })
+              .join("");
+          });
+        }
+
+        function textoCitacao(lista, emp) {
+          var c = contar(lista, "aceita", ORDEM_ACEITA);
+          var p = pcts(ORDEM_ACEITA.map(function (k) { return c[k]; }));
+          return L().citacao(rotuloRecorte(), p[0], lista.length, emp);
+        }
+
+        function desenhar() {
+          var t = L();
+          var lista = recorte();
+          var n = lista.length;
+          var emp = {};
+          lista.forEach(function (v) { emp[v.emp] = 1; });
+          var nEmp = Object.keys(emp).length;
+
+          desenharChips();
+          desenharManchete(lista, nEmp);
+          $$("[data-resumo-recorte]").forEach(function (el) { el.innerHTML = t.resumo(n, nEmp); });
+          $$("[data-limpar]").forEach(function (el) { el.hidden = !filtrado(); });
+          $$("[data-linha-recorte]").forEach(function (el) {
+            el.textContent = t.recorte + ": " + rotuloRecorte() + " · n = " + n;
+          });
+          desenharAceita(lista);
+          desenharContrato(lista);
+          desenharFluxo(lista);
+          desenharDias(lista);
+          desenharPais(lista);
+          $$("[data-so-br]").forEach(function (b) {
+            b.setAttribute("aria-selected", String((b.getAttribute("data-so-br") === "1") === E.soBR));
+          });
+
+          // Leitura: usa o painel inteiro (é a leitura da edição, não do recorte)
+          var cg = contar(VAGAS, "aceita", ORDEM_ACEITA);
+          var pg = pcts(ORDEM_ACEITA.map(function (k) { return cg[k]; }));
+          $("#leitura-texto").innerHTML = t.leitura(pg[2], pg[0]);
+          $("#pergunta-rotulo").textContent = t.perguntaRotulo;
+          $("#pergunta-texto").textContent = "\u201c" + t.pergunta + "\u201d";
+          $("#copiar-pergunta").textContent = t.copiarPergunta;
+
+          $("#citacao-texto").textContent = textoCitacao(lista, nEmp);
+          $("#baixar-csv").textContent = t.baixar(n);
+          $("#csv-nota").textContent = t.csvNota;
+
+          var ativos = (E.area !== "todas" ? 1 : 0) + (E.nivel !== "todos" ? 1 : 0);
+          $("#abrir-filtro").innerHTML = '<span class="nav-filtro">' + t.filtrar + (ativos ? "<b>" + ativos + "</b>" : "") + "</span>";
+          if (E.prova) desenharProva();
+        }
+
+        /* ============================================================
+         * 5. Folhas: prova e filtro
+         * ============================================================ */
+        var folhaAberta = null;
+        function fecharFolha() {
+          if (folhaAberta) folhaAberta.remove();
+          folhaAberta = null;
+          E.prova = null;
+        }
+        function abrirFolha(rotulo) {
+          fecharFolha();
+          var fundo = document.createElement("div");
+          fundo.className = "folha-fundo";
+          fundo.setAttribute("role", "dialog");
+          fundo.setAttribute("aria-modal", "true");
+          fundo.setAttribute("aria-label", rotulo);
+          var folha = document.createElement("div");
+          folha.className = "folha";
+          fundo.appendChild(folha);
+          fundo.addEventListener("click", function (e) {
+            if (e.target === fundo || e.target.closest("[data-fechar]")) fecharFolha();
+          });
+          document.body.appendChild(fundo);
+          folhaAberta = fundo;
+          return folha;
+        }
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") fecharFolha();
+        });
+
+        function rodar(lista, salto) {
+          return lista.length ? lista[salto % lista.length] : null;
+        }
+        // Escolhe até 3 vagas do recorte, uma por grupo, girando com o botão "outras 3"
+        function amostrasDaProva(tipo, lista, salto) {
+          var grupos = [];
+          if (tipo === "aceita") {
+            grupos = ORDEM_ACEITA.map(function (k) { return lista.filter(function (v) { return v.aceita === k; }); });
+          } else if (tipo === "contrato") {
+            var presentes = ORDEM_CONTRATO.filter(function (k) { return lista.some(function (v) { return v.contrato === k; }); });
+            var giro = presentes.length > 3 ? salto % presentes.length : 0;
+            presentes = presentes.slice(giro).concat(presentes.slice(0, giro)).slice(0, 3);
+            grupos = presentes.map(function (k) { return lista.filter(function (v) { return v.contrato === k; }); });
+          } else if (tipo === "fluxo") {
+            var b = baseFluxo(lista);
+            grupos = [
+              b.filter(function (v) { return v.semAbriu >= SEM_INI && v.semFechou; }),
+              b.filter(function (v) { return !v.semFechou; }),
+              b.filter(function (v) { return v.semAbriu < SEM_INI && v.semFechou; }),
+            ];
+          } else if (tipo === "dias") {
+            var f = fechadas(lista).slice().sort(function (a, c) { return a.dias - c.dias || (a.id < c.id ? -1 : 1); });
+            var terco = Math.ceil(f.length / 3);
+            grupos = [f.slice(0, terco), f.slice(terco, 2 * terco), f.slice(2 * terco).reverse()];
+          } else if (tipo === "pais") {
+            grupos = paisesOrdenados(lista)
+              .slice(0, 3)
+              .map(function (x) { return lista.filter(function (v) { return v.pais === x[0]; }); });
+          }
+          var saida = [];
+          grupos.forEach(function (g) {
+            var v = rodar(g, salto);
+            if (v && saida.indexOf(v) < 0) saida.push(v);
+          });
+          // completa até 3 se algum grupo estava vazio
+          var todos = [].concat.apply([], grupos);
+          for (var i = 0; saida.length < 3 && i < todos.length; i++) {
+            var cand = todos[(i + salto) % todos.length];
+            if (saida.indexOf(cand) < 0) saida.push(cand);
+          }
+          return saida;
+        }
+
+        function cartaoProva(tipo, v) {
+          var t = L();
+          var etq, fato, frase, origem;
+          var fluxoTxt = t.abriuNa + semana(v.semAbriu) + " · " + (v.semFechou ? t.fechouNa + semana(v.semFechou) : t.segueAberta);
+          if (tipo === "contrato") {
+            etq = '<span class="etq ' + (v.contrato === "nd" ? "nd" : "sim") + '">' + t.etqContrato + t.contratoCurto[v.contrato] + "</span>";
+            frase = v.fraseContrato ? '<blockquote class="frase">\u201c' + esc(v.fraseContrato) + "\u201d</blockquote>" : '<p class="frase vazia">' + t.semFraseContrato + "</p>";
+            origem = v.fraseContrato ? t.origemContrato : "";
+          } else if (tipo === "pais") {
+            etq = '<span class="etq nd">' + t.etqPais + t.pais[v.pais] + "</span>";
+            frase = '<blockquote class="frase">\u201c' + esc(v.fraseSede) + "\u201d</blockquote>";
+            origem = t.origemSede;
+          } else {
+            etq = '<span class="etq ' + v.aceita + '">' + t.etqAceita + t.aceita[v.aceita] + "</span>";
+            frase = v.frase ? '<blockquote class="frase">\u201c' + esc(v.frase) + "\u201d</blockquote>" : '<p class="frase vazia">' + t.semFrasePais(esc(v.local)) + "</p>";
+            origem = v.frase ? t.origemPais : "";
+            if (tipo === "fluxo" || tipo === "dias") fato = (tipo === "dias" ? t.diasAberta(v.dias) + " · " : "") + fluxoTxt + (tipo === "fluxo" ? " · " + t.diasAberta(v.dias) : "");
+          }
+          return (
+            '<div class="cartao plano pilha-s" data-vaga="' +
+            v.id +
+            '">' +
+            etq +
+            "<h3>" +
+            esc(v.cargo) +
+            '</h3><p class="pequeno mudo">' +
+            esc(nomeEmp(v.emp)) +
+            " · " +
+            t.pais[v.pais] +
+            " · " +
+            v.id +
+            "</p>" +
+            (fato ? '<p class="valor" style="white-space:normal">' + esc(fato) + "</p>" : "") +
+            frase +
+            (origem ? '<p class="origem">' + origem + "</p>" : "") +
+            "</div>"
+          );
+        }
+
+        function desenharProva() {
+          if (!folhaAberta || !E.prova) return;
+          var t = L();
+          var folha = $(".folha", folhaAberta);
+          var lista = recorte();
+          var vagas = amostrasDaProva(E.prova, lista, E.salto);
+          folha.innerHTML =
+            '<div class="folha-topo"><div class="pilha-s"><p class="eyebrow">' +
+            esc(t.recorte + ": " + rotuloRecorte()) +
+            "</p><h2>" +
+            t.provaTitulo[E.prova] +
+            '</h2></div><button class="btn claro p" type="button" data-fechar style="min-height:44px">' +
+            t.fechar +
+            '</button></div><p class="pequeno">' +
+            t.provaSub +
+            " " +
+            selo("exemplo") +
+            "</p>" +
+            (vagas.length ? vagas.map(function (v) { return cartaoProva(E.prova, v); }).join("") : '<p class="pequeno mudo">' + t.provaVazia + "</p>") +
+            (vagas.length ? '<button class="btn bloco" type="button" id="outras-3">' + t.outras + "</button>" : "") +
+            '<p class="pequeno mudo">' +
+            t.provaReal +
+            " " +
+            selo("simulado") +
+            "</p>";
+          var outras = $("#outras-3", folha);
+          if (outras)
+            outras.addEventListener("click", function () {
+              E.salto++;
+              desenharProva();
+              folha.scrollTop = 0;
+            });
+        }
+
+        function abrirProva(tipo) {
+          abrirFolha(L().provaTitulo[tipo]);
+          E.prova = tipo;
+          E.salto = 0;
+          desenharProva();
+          var f = $("[data-fechar]", folhaAberta);
+          if (f) f.focus();
+        }
+
+        function abrirFiltro() {
+          var t = L();
+          var folha = abrirFolha(t.filtroTitulo);
+          folha.innerHTML =
+            '<div class="folha-topo"><h2>' +
+            t.filtroTitulo +
+            '</h2><button class="btn claro p" type="button" data-fechar style="min-height:44px">' +
+            t.fechar +
+            '</button></div><div class="pilha-s"><p class="rotulo">' +
+            t.rotArea +
+            '</p><div class="chips" data-chips="area"></div></div><div class="pilha-s"><p class="rotulo">' +
+            t.rotNivel +
+            '</p><div class="chips" data-chips="nivel"></div></div><p class="pequeno" data-resumo-recorte></p><button class="btn bloco" type="button" id="filtro-ver">' +
+            t.verNumeros +
+            '</button><button class="link-btn" type="button" data-limpar>' +
+            t.limpar +
+            "</button>";
+          $("#filtro-ver", folha).addEventListener("click", function () {
+            fecharFolha();
+            irPara("numeros");
+          });
+          desenhar();
+        }
+
+        /* ============================================================
+         * 6. Ações
+         * ============================================================ */
+        function irPara(id) {
+          var el = document.getElementById(id);
+          if (el) el.scrollIntoView({ block: "start" });
+        }
+
+        // Chips (na página e na folha de filtro) e limpar
+        document.addEventListener("click", function (e) {
+          var chip = e.target.closest(".chip[data-valor]");
+          if (chip) {
+            var tipo = chip.parentElement.getAttribute("data-chips");
+            E[tipo] = chip.getAttribute("data-valor");
+            E.salto = 0;
+            desenhar();
+            return;
+          }
+          if (e.target.closest("[data-limpar]")) {
+            E.area = "todas";
+            E.nivel = "todos";
+            desenhar();
+            return;
+          }
+          var prova = e.target.closest("[data-prova]");
+          if (prova) return abrirProva(prova.getAttribute("data-prova"));
+          var so = e.target.closest("[data-so-br]");
+          if (so) {
+            E.soBR = so.getAttribute("data-so-br") === "1";
+            desenhar();
+            return;
+          }
+          var lig = e.target.closest("[data-ligacao]");
+          if (lig) return window.aviso(L().ligacao[lig.getAttribute("data-ligacao")], 3200);
+          var idi = e.target.closest("[data-idioma]");
+          if (idi) return trocarIdioma(idi.getAttribute("data-idioma"));
+        });
+
+        $("#usar-exemplo").addEventListener("click", function () {
+          E.area = "backend";
+          E.nivel = "senior";
+          desenhar();
+          irPara("numeros");
+          window.aviso(L().exemploAplicado);
+        });
+        $("#abrir-filtro").addEventListener("click", abrirFiltro);
+
+        // Copiar (com reserva para navegador sem a API de área de transferência)
+        function copiar(texto, ok) {
+          function reserva() {
+            var ta = document.createElement("textarea");
+            ta.value = texto;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            var deu = false;
+            try {
+              deu = document.execCommand("copy");
+            } catch (err) {
+              deu = false;
+            }
+            ta.remove();
+            window.aviso(deu ? ok : L().copiaFalhou);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(texto).then(function () {
+              window.aviso(ok);
+            }, reserva);
+          } else reserva();
+        }
+        $("#copiar-citacao").addEventListener("click", function () {
+          copiar($("#citacao-texto").textContent, L().citacaoCopiada);
+        });
+        $("#copiar-pergunta").addEventListener("click", function () {
+          copiar(L().pergunta, L().perguntaCopiada);
+        });
+
+        // CSV do recorte atual, gerado no navegador
+        function gerarCSV(lista) {
+          var t = L();
+          function campo(x) {
+            var s = String(x == null ? "" : x);
+            return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+          }
+          var linhas = [t.csv.cab.join(",")];
+          lista.forEach(function (v) {
+            linhas.push(
+              [
+                v.id,
+                v.cargo,
+                v.emp,
+                t.pais[v.pais],
+                t.area[v.area],
+                t.nivel[v.nivel],
+                t.aceita[v.aceita],
+                v.frase,
+                t.contratoCurto[v.contrato],
+                v.fraseContrato,
+                semana(v.semAbriu),
+                v.semFechou ? semana(v.semFechou) : t.csv.aberta,
+                v.dias,
+                t.csv.obs,
+              ]
+                .map(campo)
+                .join(",")
+            );
+          });
+          return "\ufeff" + linhas.join("\r\n") + "\r\n";
+        }
+        $("#baixar-csv").addEventListener("click", function () {
+          var t = L();
+          var lista = recorte();
+          if (!lista.length) return window.aviso(t.csvVazio);
+          var nome = t.csv.arquivo + "-" + E.area + "-" + E.nivel + ".csv";
+          var url = URL.createObjectURL(new Blob([gerarCSV(lista)], { type: "text/csv;charset=utf-8" }));
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = nome;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () {
+            URL.revokeObjectURL(url);
+          }, 2000);
+          window.aviso(t.csvBaixado(nome), 3200);
+        });
+
+        // Inscrição simulada (não envia nem guarda nada)
+        function inscrever() {
+          var v = $("#email").value.trim();
+          var erro = $("#email-erro");
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+            erro.textContent = L().emailErro;
+            erro.hidden = false;
+            $("#email").focus();
+            return;
+          }
+          erro.hidden = true;
+          $("#inscricao").hidden = true;
+          $("#inscricao-ok").hidden = false;
+          $("#inscricao-ok-texto").textContent = L().emailOk(v);
+        }
+        $("#inscrever").addEventListener("click", inscrever);
+        $("#email").addEventListener("keydown", function (e) {
+          if (e.key === "Enter") inscrever();
+        });
+        $("#email-exemplo").addEventListener("click", function () {
+          $("#email").value = E.lang === "pt" ? "dev@exemplo.com" : "hiring@example.com";
+          $("#email-erro").hidden = true;
+        });
+        $("#inscricao-desfazer").addEventListener("click", function () {
+          $("#email").value = "";
+          $("#inscricao").hidden = false;
+          $("#inscricao-ok").hidden = true;
+        });
+
+        // Idioma: troca os textos fixos (data-en) e redesenha os dinâmicos
+        var fixos = $$("[data-en]");
+        fixos.forEach(function (el) {
+          el._pt = el.innerHTML;
+        });
+        function trocarIdioma(lang) {
+          E.lang = lang === "en" ? "en" : "pt";
+          document.documentElement.lang = E.lang === "pt" ? "pt-BR" : "en";
+          fixos.forEach(function (el) {
+            el.innerHTML = E.lang === "en" ? el.getAttribute("data-en") : el._pt;
+          });
+          $$(".selo").forEach(function (s) {
+            ["exemplo", "hipotese", "simulado"].forEach(function (k) {
+              if (s.classList.contains(k)) s.textContent = L().selo[k];
+            });
+          });
+          $$("[data-idioma]").forEach(function (b) {
+            b.setAttribute("aria-pressed", String(b.getAttribute("data-idioma") === E.lang));
+          });
+          $("#email").placeholder = E.lang === "pt" ? "voce@exemplo.com" : "you@example.com";
+          if (!$("#email-erro").hidden) $("#email-erro").textContent = L().emailErro;
+          if (!$("#inscricao-ok").hidden) $("#inscricao-ok-texto").textContent = L().emailOk($("#email").value.trim());
+          desenhar();
+        }
+
+        // Marca a seção atual na barra de baixo
+        var navs = $$("[data-nav]");
+        function marcarSecao() {
+          var atual = "";
+          navs.forEach(function (a) {
+            var s = document.getElementById(a.getAttribute("data-nav"));
+            if (s && s.getBoundingClientRect().top <= 180) atual = a.getAttribute("data-nav");
+          });
+          navs.forEach(function (a) {
+            if (a.getAttribute("data-nav") === atual) a.setAttribute("aria-current", "page");
+            else a.removeAttribute("aria-current");
+          });
+        }
+        window.addEventListener("scroll", marcarSecao, { passive: true });
+
+        // Para conferência (capturas): expõe os dados e o estado, só leitura
+        window.__relatorio = { vagas: VAGAS, estado: E, recorte: recorte };
+
+        desenhar();
+        marcarSecao();
+      })();
+    </script>
+  </body>
+</html>

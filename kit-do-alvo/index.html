@@ -1,0 +1,1760 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light" />
+    <title>Kit do Alvo · protótipo Rebase</title>
+    <meta name="description" content="Sete perguntas para sair com um alvo só por rodada de busca de trabalho remoto: a frase, as vagas que casam e um painel de 2 ou 3 processos. Protótipo com dados de exemplo." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Kit do Alvo · protótipo Rebase" />
+    <meta property="og:description" content="Sete perguntas para sair com um alvo só por rodada de busca de trabalho remoto: a frase, as vagas que casam e um painel de 2 ou 3 processos. Protótipo com dados de exemplo." />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="../_base/base.css" />
+    <style>
+      /* Só cores da paleta do kit. Celular primeiro, testado em 390 e 320 px. */
+      .app {
+        display: flex;
+        flex-direction: column;
+      }
+      main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .secao {
+        padding: 22px var(--pad);
+      }
+      .topo {
+        padding-block: 10px;
+      }
+      .btn.p {
+        min-height: 44px;
+      }
+      .link-btn {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-self: start;
+        text-align: left;
+      }
+      /* Botão que ainda não pode seguir: sem opacidade, para o texto continuar legível. */
+      .btn[aria-disabled="true"] {
+        opacity: 1;
+        background: var(--cold);
+        border-color: transparent;
+        color: var(--body);
+      }
+      .entre > * {
+        min-width: 0;
+      }
+      .entre > .selo {
+        flex: none;
+      }
+      .dupla {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 10px;
+      }
+      .dupla-igual {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .dupla-igual .btn {
+        padding-inline: 8px;
+        min-width: 0;
+      }
+
+      /* ---------- Perguntas ---------- */
+      .tela-pergunta {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      .tela-pergunta .acao-fixa {
+        margin-top: auto;
+      }
+      .tela-pergunta h2:focus {
+        outline: none;
+      }
+      .opcoes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .opcoes.uma {
+        grid-template-columns: 1fr;
+      }
+      .chip.g {
+        display: grid;
+        align-content: center;
+        justify-items: start;
+        gap: 2px;
+        min-height: 56px;
+        min-width: 0;
+        padding: 10px 14px;
+        border-radius: 12px;
+        font-size: 16px;
+        line-height: 1.25;
+        text-align: left;
+      }
+      .chip.g small {
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.35;
+        color: var(--stone);
+      }
+      .chip.g[aria-pressed="true"] small {
+        color: var(--on-green);
+      }
+      .chip.m {
+        min-height: 48px;
+        padding: 8px 16px;
+        font-size: 15px;
+      }
+
+      /* ---------- Horário ---------- */
+      .relogio {
+        display: grid;
+        gap: 10px;
+      }
+      .relogio-linha {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .relogio-controle {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .passo-btn {
+        width: 48px;
+        height: 48px;
+        flex: none;
+        border-radius: 12px;
+        border: 1px solid var(--hairline-strong);
+        background: var(--card);
+        color: var(--ink);
+        font-size: 22px;
+        font-weight: 600;
+        line-height: 1;
+      }
+      .relogio-valor {
+        min-width: 78px;
+        text-align: center;
+        font-size: 1.45rem;
+        font-weight: 600;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+        line-height: 1.1;
+      }
+      .relogio-valor small {
+        display: block;
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--stone);
+      }
+      .fuso-linha {
+        display: grid;
+        gap: 4px;
+      }
+      .fuso-linha .entre {
+        font-size: 14px;
+        color: var(--ink);
+      }
+      .fuso-valor {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .trilho {
+        position: relative;
+        height: 10px;
+        border-radius: 999px;
+        background: var(--cold);
+        overflow: hidden;
+      }
+      .trilho .bloco {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+      }
+      .bloco.voce {
+        background: var(--ink);
+      }
+      .bloco.zona {
+        background: var(--stone);
+        opacity: 0.45;
+      }
+      .bloco.comum {
+        background: var(--green);
+      }
+      .eixo {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--stone);
+      }
+
+      /* ---------- Alvo ---------- */
+      .cartao.escuro .eyebrow {
+        color: inherit;
+      }
+      .frase {
+        font-size: 1.22rem;
+        font-weight: 500;
+        line-height: 1.32;
+        letter-spacing: -0.01em;
+        overflow-wrap: anywhere;
+      }
+      .contagem {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+      }
+      .contagem .numero {
+        font-size: 3rem;
+      }
+      .contagem p:last-child {
+        min-width: 0;
+      }
+      .medidor {
+        display: grid;
+        gap: 6px;
+      }
+      .medidor-trilho {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 2fr 1fr;
+        gap: 3px;
+        height: 12px;
+      }
+      .faixa {
+        border-radius: 3px;
+      }
+      .faixa.e {
+        background: var(--terra-line);
+        border-radius: 999px 3px 3px 999px;
+      }
+      .faixa.p {
+        background: var(--green);
+      }
+      .faixa.l {
+        background: var(--terra-line);
+        border-radius: 3px 999px 999px 3px;
+      }
+      .agulha {
+        position: absolute;
+        top: 50%;
+        width: 22px;
+        height: 22px;
+        margin: -11px 0 0 -11px;
+        border-radius: 50%;
+        background: var(--ink);
+        border: 3px solid var(--bg);
+        box-shadow: 0 1px 3px rgba(34, 39, 46, 0.3);
+        transition: left 0.35s ease;
+      }
+      .medidor-legenda {
+        display: grid;
+        grid-template-columns: 1fr 2fr 1fr;
+        gap: 3px;
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--stone);
+        text-align: center;
+      }
+      .medidor-legenda span:first-child {
+        text-align: left;
+      }
+      .medidor-legenda span:last-child {
+        text-align: right;
+      }
+      .sugestao {
+        display: grid;
+        gap: 3px;
+        width: 100%;
+        min-height: 58px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--terra-line);
+        background: var(--card);
+        color: var(--ink);
+        text-align: left;
+      }
+      .sugestao b {
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.25;
+      }
+      .sugestao span {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--terra-text);
+      }
+      .ajuste {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 4px 4px 4px 12px;
+        border: 1px solid var(--hairline-strong);
+        border-radius: 10px;
+        background: var(--card);
+        font-size: 14px;
+        color: var(--ink);
+      }
+      .ajuste span {
+        min-width: 0;
+      }
+      .ajuste .link-btn {
+        flex: none;
+        padding-inline: 8px;
+      }
+      .vaga {
+        display: grid;
+        gap: 10px;
+      }
+      .vaga-titulo {
+        color: var(--ink);
+        font-size: 1.05rem;
+        font-weight: 500;
+        line-height: 1.3;
+      }
+      .vaga-empresa {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: var(--ink);
+      }
+      .vaga-dados {
+        margin: 0;
+        display: grid;
+        gap: 5px;
+      }
+      .vaga-dados div {
+        display: grid;
+        grid-template-columns: 82px minmax(0, 1fr);
+        gap: 8px;
+        align-items: baseline;
+      }
+      .vaga-dados dt {
+        font-family: var(--mono);
+        font-size: 10.5px;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--stone);
+      }
+      .vaga-dados dd {
+        margin: 0;
+        font-size: 14.5px;
+        line-height: 1.4;
+        color: var(--ink);
+      }
+      .vaga-dados dd b {
+        color: var(--green-text);
+        font-weight: 600;
+      }
+      .citacao {
+        margin: 0;
+        padding: 8px 10px;
+        border-left: 3px solid var(--green);
+        border-radius: 0 8px 8px 0;
+        background: var(--green-soft);
+        font-family: var(--mono);
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+      .na-rodada {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--green-text);
+      }
+
+      /* ---------- Painel ---------- */
+      .espacos {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 12px;
+      }
+      .espaco.vazio {
+        display: grid;
+        gap: 4px;
+        padding: 16px 18px;
+        border: 1.5px dashed var(--hairline-strong);
+        border-radius: var(--radius);
+      }
+      .estados {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        padding: 4px;
+        background: var(--cold);
+        border-radius: 10px;
+      }
+      .estados button {
+        min-height: 44px;
+        min-width: 0;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--body);
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .estados button[aria-pressed="true"] {
+        background: var(--card);
+        color: var(--ink);
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgba(34, 39, 46, 0.12);
+      }
+      .candidata {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .candidata:last-child {
+        border-bottom: 0;
+      }
+      .candidata > div {
+        min-width: 0;
+      }
+      .candidata .btn {
+        flex: none;
+      }
+      .candidata p {
+        font-size: 14px;
+        line-height: 1.35;
+      }
+
+      /* ---------- Ações ---------- */
+      .etapas {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 6px;
+        font-family: var(--mono);
+        font-size: 12.5px;
+      }
+      .etapas li {
+        display: grid;
+        grid-template-columns: 22px minmax(0, 1fr);
+        gap: 6px;
+      }
+      .barra-baixo button {
+        min-width: 0;
+        padding: 0 4px;
+      }
+      @media (min-width: 380px) {
+        .frase {
+          font-size: 1.3rem;
+        }
+      }
+    </style>
+    <script>
+      window.PROTOTIPO = {
+        nome: "Kit do Alvo",
+        real: [
+          "As sete perguntas, com voltar e barra de progresso.",
+          "A frase de alvo, montada com as suas respostas.",
+          "O filtro sobre a base embutida de 60 vagas.",
+          "As horas em comum entre o seu horário (Brasília, UTC-3) e o fuso de cada vaga.",
+          "A regra de largo ou estreito e o efeito de cada sugestão na contagem.",
+          "O painel da rodada: três espaços, estado de cada processo, aviso na quarta vaga.",
+          "Copiar a frase e salvar o alvo neste aparelho.",
+        ],
+        simulado: [
+          "As 60 vagas e as empresas são inventadas.",
+          "Ver essas vagas no Rebase Jobs: nesta prévia o quadro não abre.",
+          "Receber vaga nova desse alvo: nenhum aviso é enviado.",
+        ],
+        hipoteses: [
+          "Limites da regra: menos de 4 vagas é estreito, mais de 12 é largo.",
+          "Mínimo de 4 horas em comum para a vaga entrar na conta.",
+          "Fusos fixos no horário padrão, sem horário de verão.",
+        ],
+      };
+    </script>
+    <script src="../_base/base.js" defer></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topo">
+        <span class="marca">
+          <svg viewBox="209 224 255 359" aria-hidden="true"><path fill="#2E7D5B" d="M209 224H299L464 389V419L299 583H209L389 404Z" /></svg>
+          rebase<span class="cursor"></span>
+        </span>
+        <span class="eyebrow">Kit do Alvo</span>
+      </header>
+
+      <main id="tela"></main>
+
+      <nav class="barra-baixo" id="nav" aria-label="Partes do kit" hidden>
+        <button type="button" data-a="aba" data-aba="alvo">Alvo</button>
+        <button type="button" data-a="aba" data-aba="painel" id="nav-painel">Painel</button>
+        <button type="button" data-a="aba" data-aba="acoes">Ações</button>
+      </nav>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ============ Constantes ============ */
+        var CHAVE = "rebase.kit-do-alvo.v1";
+        var BRASILIA_UTC = -3;
+        var MIN_COMUM = 240; // minutos: mínimo de horas em comum para a vaga contar (hipótese)
+        var LIMITE_ESTREITO = 4; // menos que isso é estreito demais (hipótese)
+        var LIMITE_LARGO = 12; // mais que isso é largo demais (hipótese)
+        var MAX_PROCESSOS = 3;
+
+        var AREAS = [
+          { id: "backend", nome: "Backend", techs: ["Node.js", "Python", "Go", "Java", "Ruby"] },
+          { id: "frontend", nome: "Frontend", techs: ["React", "Vue", "Angular", "Svelte"] },
+          { id: "fullstack", nome: "Fullstack", techs: ["React", "Node.js", "Python", "Ruby", "Vue"] },
+          { id: "mobile", nome: "Mobile", techs: ["React Native", "Flutter", "Swift", "Kotlin"] },
+          { id: "dados", nome: "Dados", techs: ["Python", "SQL", "Spark", "dbt"] },
+          { id: "plataforma", nome: "Plataforma", techs: ["Kubernetes", "AWS", "Terraform", "GCP"] },
+        ];
+        var NIVEIS = [
+          { id: "pleno", nome: "Pleno", frase: "pleno" },
+          { id: "senior", nome: "Sênior", frase: "sênior" },
+          { id: "staff", nome: "Staff", frase: "staff" },
+        ];
+        var CONTRATOS = [
+          { id: "pj", nome: "PJ", dica: "Contrato direto com a empresa, como prestador.", frase: "contrato PJ" },
+          { id: "eor", nome: "Por intermediária", dica: "Uma intermediária contrata você no Brasil em nome da empresa.", frase: "contrato por intermediária" },
+          { id: "tanto", nome: "Tanto faz", dica: "Entram os dois tipos.", frase: "contrato PJ ou por intermediária" },
+        ];
+        var TAMANHOS = [
+          { id: "t1", nome: "Até 50 pessoas", frase: "de até 50 pessoas", min: 0, max: 50 },
+          { id: "t2", nome: "De 50 a 300", frase: "de 50 a 300 pessoas", min: 51, max: 300 },
+          { id: "t3", nome: "De 300 a 1.000", frase: "de 300 a 1.000 pessoas", min: 301, max: 1000 },
+          { id: "t4", nome: "Mais de 1.000", frase: "de mais de 1.000 pessoas", min: 1001, max: 1e9 },
+          { id: "tanto", nome: "Tanto faz", frase: "" },
+        ];
+        var SETORES = [
+          { id: "fintech", nome: "Fintech", frase: "fintech" },
+          { id: "saude", nome: "Saúde", frase: "empresa de saúde" },
+          { id: "devtools", nome: "Devtools", frase: "empresa de devtools" },
+          { id: "ecommerce", nome: "E-commerce", frase: "e-commerce" },
+          { id: "outro", nome: "Outro", frase: "" },
+        ];
+        var NAO = [
+          { id: "plantao", nome: "Plantão", frase: "plantão", vaga: "tem plantão" },
+          { id: "viagem", nome: "Viagem", frase: "viagem", vaga: "pede viagem" },
+          { id: "teste", nome: "Teste longo em casa", frase: "teste longo em casa", vaga: "tem teste longo em casa" },
+        ];
+        var ESTADOS = [
+          { id: "candidatura", nome: "Candidatura" },
+          { id: "conversa", nome: "Conversa" },
+          { id: "teste", nome: "Teste" },
+          { id: "final", nome: "Final" },
+        ];
+        var ZONAS = {
+          NY: { nome: "Nova York", utc: -5 },
+          TOR: { nome: "Toronto", utc: -5 },
+          CHI: { nome: "Chicago", utc: -6 },
+          DEN: { nome: "Denver", utc: -7 },
+          SF: { nome: "São Francisco", utc: -8 },
+          LON: { nome: "Londres", utc: 0 },
+          LIS: { nome: "Lisboa", utc: 0 },
+          BER: { nome: "Berlim", utc: 1 },
+          AMS: { nome: "Amsterdã", utc: 1 },
+          SIN: { nome: "Singapura", utc: 8 },
+          SYD: { nome: "Sydney", utc: 11 },
+        };
+        /* Fusos de referência da pergunta de horário e da frase: time das 9h às 17h no horário de lá. */
+        var REFERENCIAS = [
+          { id: "leste", nome: "Costa leste dos EUA", utc: -5 },
+          { id: "oeste", nome: "Costa oeste dos EUA", utc: -8 },
+          { id: "uk", nome: "Reino Unido", utc: 0 },
+          { id: "cet", nome: "Europa central", utc: 1 },
+        ];
+        var PERGUNTAS = [
+          { id: "area", curto: "Área e stack", titulo: "Qual é a sua área e a sua stack principal?", dica: "Uma área. Depois, uma ou duas tecnologias.", falta: "Escolha a área e pelo menos uma tecnologia." },
+          { id: "nivel", curto: "Nível", titulo: "Qual é o seu nível?", dica: "O nível que você sustenta em entrevista, não o que gostaria de ter.", falta: "Escolha um nível." },
+          { id: "horario", curto: "Horário", titulo: "Que horas você trabalha?", dica: "No horário de Brasília (UTC-3). As horas em comum saem daqui.", falta: "" },
+          { id: "contrato", curto: "Contrato", titulo: "Que contrato você aceita?", dica: "Vaga que só oferece o outro tipo fica de fora.", falta: "Escolha um tipo de contrato." },
+          { id: "tamanho", curto: "Tamanho", titulo: "Que tamanho de empresa?", dica: "Pessoas na empresa inteira, não só no time.", falta: "Escolha um tamanho." },
+          { id: "setor", curto: "Setor", titulo: "Que setor você já conhece?", dica: "Setor conhecido vira argumento no topo do CV. Em Outro, o alvo fica sem setor.", falta: "Escolha um setor." },
+          { id: "nao", curto: "Fora do alvo", titulo: "O que você não quer nesta rodada?", dica: "Pode marcar mais de um. Vaga que pede isso fica de fora.", falta: "Marque o que não quer, ou Nada disso." },
+        ];
+
+        /* ============ Base embutida: 60 vagas fictícias ============ */
+        /* empresa, título, área, stack, níveis, zona, início e fim do time (hora de lá), contrato, pessoas, setor, pede, frase da vaga */
+        var LINHAS = [
+          ["Acme Pay", "Senior Backend Engineer", "backend", ["Node.js", "Go"], ["senior"], "NY", 9, 17, "pj", 120, "fintech", ["plantao"], "Remote, Americas. We hire contractors in Brazil."],
+          ["Northwind Labs", "Backend Engineer", "backend", ["Python"], ["pleno", "senior"], "NY", 9, 17, "ambos", 80, "devtools", [], "Open to LATAM, Brazil included."],
+          ["Contoso Ledger", "Senior Software Engineer, Payments", "backend", ["Node.js"], ["senior"], "NY", 9, 18, "pj", 210, "fintech", [], "Brazil-based engineers are welcome to apply."],
+          ["Fabrikam Bank", "Backend Engineer II", "backend", ["Python", "Go"], ["pleno"], "CHI", 9, 17, "pj", 45, "fintech", [], "Hiring across Latin America, including Brazil."],
+          ["Globex Cart", "Senior Backend Engineer", "backend", ["Node.js", "Python"], ["senior"], "LON", 9, 17, "eor", 400, "ecommerce", ["viagem"], "We can hire you in Brazil through our employer of record."],
+          ["Initech Health", "Senior Backend Engineer", "backend", ["Python"], ["senior"], "TOR", 9, 17, "ambos", 150, "saude", ["plantao"], "Remote in Canada, the US or Brazil."],
+          ["Vandelay Card", "Staff Backend Engineer", "backend", ["Node.js", "Java"], ["senior", "staff"], "NY", 9, 17, "pj", 260, "fintech", [], "Contractor role. Brazil is one of our hiring countries."],
+          ["Tailspin Cloud", "Backend Engineer", "backend", ["Go"], ["pleno", "senior"], "SF", 9, 17, "pj", 60, "devtools", ["plantao"], "Remote, UTC-8 to UTC-3. Brazil is fine."],
+          ["Wingtip Credit", "Senior Backend Engineer", "backend", ["Python", "Node.js"], ["senior"], "NY", 10, 18, "pj", 90, "fintech", ["teste"], "LATAM remote. Brazil preferred."],
+          ["Litware Care", "Backend Engineer", "backend", ["Node.js"], ["pleno", "senior"], "BER", 9, 18, "eor", 320, "saude", [], "Employment via EOR available in Brazil."],
+          ["Proseware Shop", "Senior Backend Engineer", "backend", ["Python"], ["senior"], "CHI", 9, 17, "ambos", 700, "ecommerce", [], "Open to candidates living in Brazil."],
+          ["Adatum Freight", "Senior Backend Engineer", "backend", ["Node.js"], ["senior"], "DEN", 9, 17, "pj", 180, "Logística", ["viagem"], "Remote within the Americas, Brazil included."],
+          ["Acme Deploy", "Senior Software Engineer", "backend", ["Go", "Python"], ["senior", "staff"], "SF", 10, 18, "pj", 35, "devtools", [], "We work with contractors in Brazil."],
+          ["Northwind Pay", "Backend Engineer", "backend", ["Java"], ["pleno"], "LIS", 9, 18, "eor", 1500, "fintech", [], "Brazil: hired through our local partner."],
+          ["Contoso Clinic", "Senior Backend Engineer", "backend", ["Node.js", "Python"], ["senior"], "NY", 9, 17, "pj", 55, "saude", [], "Fully remote. Brazil-based contractors welcome."],
+          ["Fabrikam Market", "Backend Engineer", "backend", ["Ruby"], ["pleno", "senior"], "LON", 9, 17, "pj", 110, "ecommerce", [], "Remote, Europe or Brazil."],
+          ["Globex Bank", "Senior Backend Engineer", "backend", ["Java"], ["senior"], "NY", 9, 17, "eor", 2400, "fintech", ["plantao"], "Brazil is supported via EOR."],
+          ["Initech Logs", "Senior Backend Engineer", "backend", ["Python"], ["senior"], "BER", 8, 16, "pj", 75, "devtools", [], "Remote, CET friendly hours. Brazil accepted."],
+          ["Vandelay Learn", "Backend Engineer", "backend", ["Node.js"], ["pleno"], "NY", 9, 17, "pj", 40, "Educação", [], "Open to Brazil."],
+          ["Tailspin Pay", "Senior Backend Engineer", "backend", ["Node.js"], ["senior"], "CHI", 9, 17, "ambos", 130, "fintech", [], "We hire in Brazil, as a contractor or through EOR."],
+          ["Wingtip Build", "Staff Engineer, Backend", "backend", ["Go"], ["staff"], "NY", 9, 17, "pj", 95, "devtools", [], "Remote, LATAM. Brazil included."],
+          ["Litware Store", "Senior Backend Engineer", "backend", ["Python", "Node.js"], ["senior"], "AMS", 9, 17, "eor", 520, "ecommerce", ["teste"], "EOR employment in Brazil."],
+          ["Proseware Energy", "Senior Backend Engineer", "backend", ["Python"], ["pleno", "senior"], "NY", 9, 17, "pj", 240, "Energia", ["plantao"], "Brazil welcome, contractor agreement."],
+          ["Adatum Travel", "Backend Engineer", "backend", ["Ruby", "Node.js"], ["pleno"], "SIN", 9, 18, "pj", 65, "Viagens", [], "Remote worldwide, Brazil included."],
+
+          ["Acme Health", "Senior Fullstack Engineer", "fullstack", ["React", "Node.js"], ["senior"], "NY", 9, 17, "pj", 70, "saude", [], "Remote, LATAM. Contractors in Brazil welcome."],
+          ["Northwind Cart", "Fullstack Engineer", "fullstack", ["React", "Node.js"], ["pleno", "senior"], "TOR", 9, 17, "ambos", 140, "ecommerce", [], "Open to Canada and Brazil."],
+          ["Contoso Dev", "Senior Fullstack Engineer", "fullstack", ["React", "Python"], ["senior"], "SF", 9, 17, "pj", 30, "devtools", [], "Americas only. Brazil is on the list."],
+          ["Fabrikam Pay", "Fullstack Engineer", "fullstack", ["Vue", "Node.js"], ["pleno"], "LON", 9, 17, "eor", 250, "fintech", [], "We employ in Brazil through an EOR."],
+          ["Globex Learn", "Senior Fullstack Engineer", "fullstack", ["React", "Ruby"], ["senior"], "NY", 9, 17, "pj", 85, "Educação", ["teste"], "Brazil-based candidates accepted."],
+          ["Initech Shop", "Fullstack Engineer", "fullstack", ["React", "Node.js"], ["pleno", "senior"], "CHI", 9, 17, "pj", 48, "ecommerce", ["plantao"], "LATAM friendly. Brazil included."],
+          ["Vandelay Health", "Staff Fullstack Engineer", "fullstack", ["React", "Python"], ["senior", "staff"], "NY", 9, 18, "ambos", 380, "saude", ["viagem"], "Remote, US or Brazil."],
+          ["Tailspin Media", "Fullstack Engineer", "fullstack", ["Vue", "Python"], ["pleno"], "BER", 9, 17, "eor", 600, "Mídia", [], "EOR hiring available for Brazil."],
+          ["Wingtip Pay", "Senior Fullstack Engineer", "fullstack", ["React", "Node.js"], ["senior"], "NY", 9, 17, "pj", 160, "fintech", [], "We contract engineers in Brazil."],
+          ["Litware Labs", "Senior Fullstack Engineer", "fullstack", ["React", "Node.js"], ["senior"], "DEN", 9, 17, "pj", 22, "devtools", ["teste"], "Remote, the Americas. Brazil OK."],
+          ["Proseware HR", "Fullstack Engineer", "fullstack", ["Ruby", "React"], ["pleno", "senior"], "LON", 9, 18, "pj", 115, "RH", [], "Remote, UK or Brazil."],
+          ["Adatum Bank", "Senior Fullstack Engineer", "fullstack", ["Vue", "Node.js"], ["senior"], "SYD", 9, 17, "eor", 900, "fintech", [], "Global remote. Brazil supported through EOR."],
+
+          ["Acme Cart", "Senior Frontend Engineer", "frontend", ["React"], ["senior"], "NY", 9, 17, "pj", 95, "ecommerce", [], "Remote, LATAM. Brazil welcome."],
+          ["Northwind Health", "Frontend Engineer", "frontend", ["React", "Vue"], ["pleno"], "LON", 9, 17, "eor", 310, "saude", [], "We hire in Brazil via EOR."],
+          ["Contoso Pay", "Senior Frontend Engineer", "frontend", ["React"], ["senior"], "CHI", 9, 17, "ambos", 175, "fintech", [], "Open to Brazil, contractor or EOR."],
+          ["Fabrikam Labs", "Frontend Engineer", "frontend", ["Svelte", "React"], ["pleno", "senior"], "SF", 9, 17, "pj", 28, "devtools", [], "Americas time zones. Brazil is fine."],
+          ["Globex Travel", "Senior Frontend Engineer", "frontend", ["Angular"], ["senior"], "BER", 9, 18, "eor", 1200, "Viagens", ["viagem"], "Brazil is an approved EOR country."],
+          ["Initech Card", "Frontend Engineer", "frontend", ["Vue"], ["pleno", "senior"], "NY", 10, 18, "pj", 66, "fintech", [], "Contractors based in Brazil are welcome."],
+          ["Vandelay Shop", "Staff Frontend Engineer", "frontend", ["React"], ["staff"], "NY", 9, 17, "pj", 450, "ecommerce", [], "Remote, US and Brazil."],
+          ["Tailspin Care", "Senior Frontend Engineer", "frontend", ["React", "Angular"], ["senior"], "TOR", 9, 17, "pj", 135, "saude", ["teste"], "Open to engineers in Brazil."],
+          ["Wingtip Media", "Frontend Engineer", "frontend", ["Vue"], ["pleno"], "AMS", 8, 16, "eor", 80, "Mídia", [], "EOR contract in Brazil possible."],
+          ["Litware Pay", "Senior Frontend Engineer", "frontend", ["Angular", "React"], ["senior", "staff"], "LIS", 9, 18, "ambos", 2100, "fintech", [], "Portugal or Brazil."],
+
+          ["Acme Ledger", "Senior Data Engineer", "dados", ["Python", "Spark"], ["senior"], "NY", 9, 17, "pj", 190, "fintech", [], "Remote, LATAM. Brazil included."],
+          ["Northwind Store", "Analytics Engineer", "dados", ["SQL", "dbt"], ["pleno", "senior"], "CHI", 9, 17, "ambos", 75, "ecommerce", [], "Open to Brazil."],
+          ["Contoso Health", "Data Engineer", "dados", ["Python", "SQL"], ["pleno"], "LON", 9, 17, "eor", 520, "saude", [], "We can employ you in Brazil via EOR."],
+          ["Fabrikam Energy", "Senior Data Engineer", "dados", ["Spark", "Python"], ["senior", "staff"], "SF", 10, 18, "pj", 1300, "Energia", ["plantao"], "Contractors in Brazil accepted."],
+          ["Globex Logs", "Staff Data Engineer", "dados", ["Python", "dbt"], ["staff"], "NY", 9, 17, "pj", 58, "devtools", [], "Remote, Americas. Brazil welcome."],
+
+          ["Initech Cloud", "Senior Platform Engineer", "plataforma", ["Kubernetes", "AWS"], ["senior"], "NY", 9, 17, "pj", 105, "devtools", ["plantao"], "LATAM remote, Brazil included."],
+          ["Vandelay Pay", "Site Reliability Engineer", "plataforma", ["AWS", "Terraform"], ["pleno", "senior"], "TOR", 9, 17, "eor", 340, "fintech", ["plantao"], "Brazil supported through EOR."],
+          ["Tailspin Shop", "Platform Engineer", "plataforma", ["GCP", "Kubernetes"], ["pleno"], "BER", 9, 17, "ambos", 800, "ecommerce", [], "Remote, Europe or Brazil."],
+          ["Wingtip Health", "Senior DevOps Engineer", "plataforma", ["AWS", "Terraform"], ["senior"], "CHI", 9, 17, "pj", 62, "saude", [], "We hire contractors in Brazil."],
+          ["Litware Deploy", "Staff Platform Engineer", "plataforma", ["Kubernetes", "GCP"], ["senior", "staff"], "DEN", 9, 17, "pj", 44, "devtools", ["viagem"], "Americas only, Brazil OK."],
+
+          ["Proseware Pay", "Senior Mobile Engineer", "mobile", ["React Native"], ["senior"], "NY", 9, 17, "pj", 125, "fintech", [], "Remote, LATAM. Brazil included."],
+          ["Adatum Care", "Mobile Engineer", "mobile", ["Flutter"], ["pleno", "senior"], "LON", 9, 17, "eor", 270, "saude", [], "EOR employment in Brazil."],
+          ["Acme Travel", "Senior iOS Engineer", "mobile", ["Swift"], ["senior"], "SF", 9, 17, "pj", 38, "Viagens", ["teste"], "Open to contractors in Brazil."],
+          ["Northwind Card", "Android Engineer", "mobile", ["Kotlin", "Flutter"], ["pleno"], "CHI", 9, 17, "ambos", 1600, "fintech", [], "Brazil welcome, contractor or EOR."],
+        ];
+        var VAGAS = LINHAS.map(function (l, i) {
+          return { id: i + 1, empresa: l[0], titulo: l[1], area: l[2], stack: l[3], niveis: l[4], zona: l[5], ini: l[6], fim: l[7], contrato: l[8], tamanho: l[9], setor: l[10], pede: l[11], frase: l[12] };
+        });
+
+        var EXEMPLO = { area: "backend", stack: ["Node.js", "Python"], nivel: "senior", ini: 540, fim: 1080, contrato: "pj", tamanho: "t2", setor: "fintech", nao: ["plantao", "teste"] };
+
+        /* ============ Utilidades ============ */
+        function esc(s) {
+          return String(s).replace(/[&<>"]/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+          });
+        }
+        function clone(o) {
+          return JSON.parse(JSON.stringify(o));
+        }
+        function porId(lista, id) {
+          for (var i = 0; i < lista.length; i++) if (lista[i].id === id) return lista[i];
+          return null;
+        }
+        function com(r, mudanca) {
+          var r2 = clone(r);
+          Object.keys(mudanca).forEach(function (k) {
+            r2[k] = mudanca[k];
+          });
+          return r2;
+        }
+        function plural(n, um, varios) {
+          return n + " " + (n === 1 ? um : varios);
+        }
+        function mod(n, m) {
+          return ((n % m) + m) % m;
+        }
+        function fmtHora(min) {
+          var m = mod(min, 1440);
+          var h = Math.floor(m / 60);
+          var resto = m % 60;
+          return h + "h" + (resto ? (resto < 10 ? "0" : "") + resto : "");
+        }
+        function fmtDur(min) {
+          var h = Math.floor(min / 60);
+          var resto = min % 60;
+          return h + "h" + (resto ? (resto < 10 ? "0" : "") + resto : "");
+        }
+        function intervalo(ini, fim) {
+          var umaI = mod(ini, 1440) >= 60 && mod(ini, 1440) < 120;
+          var umaF = mod(fim, 1440) >= 60 && mod(fim, 1440) < 120;
+          return (umaI ? "da " : "das ") + fmtHora(ini) + (umaF ? " à " : " às ") + fmtHora(fim);
+        }
+
+        /* ============ Fuso: horas em comum (real) ============ */
+        /* Leva um intervalo local (minutos desde a meia-noite) para minutos em UTC. Se o fim é menor ou igual ao início, vira o dia. */
+        function emUtc(ini, fim, utc) {
+          var a = ini - utc * 60;
+          var d = fim - ini;
+          if (d <= 0) d += 1440;
+          if (d > 1440) d = 1440;
+          return [a, a + d];
+        }
+        /* Minutos em comum, por dia, entre o horário da pessoa (Brasília) e o do time (fuso da vaga). */
+        function minutosEmComum(uIni, uFim, vIni, vFim, vUtc) {
+          var u = emUtc(uIni, uFim, BRASILIA_UTC);
+          var v = emUtc(vIni, vFim, vUtc);
+          var total = 0;
+          for (var k = -2; k <= 2; k++) {
+            var a = Math.max(u[0], v[0] + k * 1440);
+            var b = Math.min(u[1], v[1] + k * 1440);
+            if (b > a) total += b - a;
+          }
+          return Math.min(total, 1440);
+        }
+        /* Pedaços de um intervalo dentro de um dia de Brasília (0 a 1440), para desenhar e para dizer "das 11h às 18h". */
+        function pedacos(ini, fim) {
+          var a = mod(ini, 1440);
+          var d = fim - ini;
+          if (d <= 0) d += 1440;
+          if (d > 1440) d = 1440;
+          if (a + d <= 1440) return [[a, a + d]];
+          return [
+            [a, 1440],
+            [0, a + d - 1440],
+          ];
+        }
+        function emBrasilia(vIni, vFim, vUtc) {
+          var desloc = (vUtc - BRASILIA_UTC) * 60;
+          return pedacos(vIni - desloc, vFim - desloc);
+        }
+        function cruzar(pa, pb) {
+          var saida = [];
+          pa.forEach(function (x) {
+            pb.forEach(function (y) {
+              var a = Math.max(x[0], y[0]);
+              var b = Math.min(x[1], y[1]);
+              if (b > a) saida.push([a, b]);
+            });
+          });
+          return saida;
+        }
+        function comumDaVaga(r, v) {
+          return minutosEmComum(r.ini, r.fim, v.ini * 60, v.fim * 60, ZONAS[v.zona].utc);
+        }
+        function trechoDaVaga(r, v) {
+          var t = cruzar(pedacos(r.ini, r.fim), emBrasilia(v.ini * 60, v.fim * 60, ZONAS[v.zona].utc));
+          return t.length === 1 ? intervalo(t[0][0], t[0][1]) + " de Brasília" : "";
+        }
+        function utcTexto(utc) {
+          return "UTC" + (utc >= 0 ? "+" : "-") + Math.abs(utc);
+        }
+
+        /* ============ Filtro (real) ============ */
+        function faixaDe(pessoas) {
+          for (var i = 0; i < TAMANHOS.length; i++) if (TAMANHOS[i].id !== "tanto" && pessoas >= TAMANHOS[i].min && pessoas <= TAMANHOS[i].max) return TAMANHOS[i].id;
+          return null;
+        }
+        /* Lista os motivos pelos quais a vaga fica de fora. Lista vazia: a vaga casa. */
+        function motivos(v, r) {
+          var m = [];
+          var temStack = v.stack.some(function (t) {
+            return r.stack.indexOf(t) >= 0;
+          });
+          if (v.area !== r.area || !temStack) m.push("area");
+          if (v.niveis.indexOf(r.nivel) < 0) m.push("nivel");
+          if (comumDaVaga(r, v) < MIN_COMUM) m.push("horario");
+          if (r.contrato !== "tanto" && v.contrato !== "ambos" && v.contrato !== r.contrato) m.push("contrato");
+          if (r.tamanho !== "tanto" && faixaDe(v.tamanho) !== r.tamanho) m.push("tamanho");
+          if (r.setor !== "outro" && v.setor !== r.setor) m.push("setor");
+          var bate = v.pede.some(function (x) {
+            return (r.nao || []).indexOf(x) >= 0;
+          });
+          if (bate) m.push("nao");
+          return m;
+        }
+        function casar(r) {
+          return VAGAS.filter(function (v) {
+            return motivos(v, r).length === 0;
+          })
+            .map(function (v) {
+              return { v: v, comum: comumDaVaga(r, v) };
+            })
+            .sort(function (a, b) {
+              return b.comum - a.comum || a.v.id - b.v.id;
+            });
+        }
+
+        /* ============ Regra de largo ou estreito (real; limites são hipótese) ============ */
+        function classificar(n) {
+          if (n < LIMITE_ESTREITO) return "estreito";
+          if (n > LIMITE_LARGO) return "largo";
+          return "ponto";
+        }
+        function noPonto(n) {
+          return n >= LIMITE_ESTREITO && n <= LIMITE_LARGO;
+        }
+        /* Estreito: testa soltar uma resposta por vez e conta quantas vagas voltam. */
+        function folgas(r, n) {
+          var c = [];
+          function tenta(rotulo, mudanca) {
+            var r2 = com(r, mudanca);
+            var para = casar(r2).length;
+            if (para > n) c.push({ rotulo: rotulo, r: r2, de: n, para: para });
+          }
+          if (r.setor !== "outro") tenta("Soltar o setor", { setor: "outro" });
+          if (r.tamanho !== "tanto") tenta("Aceitar qualquer tamanho de empresa", { tamanho: "tanto" });
+          if (r.contrato !== "tanto") tenta("Aceitar PJ ou intermediária", { contrato: "tanto" });
+          (r.nao || []).forEach(function (id) {
+            tenta("Aceitar vaga que " + porId(NAO, id).vaga, {
+              nao: r.nao.filter(function (x) {
+                return x !== id;
+              }),
+            });
+          });
+          if (r.fim - r.ini <= 840) {
+            tenta("Terminar 2 horas mais tarde", { fim: r.fim + 120 });
+            if (r.ini >= 120) tenta("Começar 2 horas mais cedo", { ini: r.ini - 120 });
+          }
+          /* Primeiro as que não passam do limite de largo; entre elas, a que mais devolve vaga. */
+          c.sort(function (a, b) {
+            return (a.para > LIMITE_LARGO) - (b.para > LIMITE_LARGO) || b.para - a.para;
+          });
+          return c.slice(0, 3);
+        }
+        /* Largo: testa apertar uma resposta por vez. De cada resposta, fica a opção que cai mais perto do ponto. */
+        function apertos(r, n) {
+          var grupos = [];
+          function grupo(opcoes) {
+            var av = opcoes
+              .map(function (o) {
+                return { rotulo: o.rotulo, r: o.r, de: n, para: casar(o.r).length };
+              })
+              .filter(function (o) {
+                return o.para < n && o.para > 0;
+              });
+            if (!av.length) return;
+            var dentro = av.filter(function (o) {
+              return noPonto(o.para);
+            });
+            var acima = av.filter(function (o) {
+              return o.para > LIMITE_LARGO;
+            });
+            var melhor;
+            if (dentro.length)
+              melhor = dentro.sort(function (a, b) {
+                return b.para - a.para;
+              })[0];
+            else if (acima.length)
+              melhor = acima.sort(function (a, b) {
+                return a.para - b.para;
+              })[0];
+            else
+              melhor = av.sort(function (a, b) {
+                return b.para - a.para;
+              })[0];
+            grupos.push(melhor);
+          }
+          if (r.setor === "outro")
+            grupo(
+              SETORES.filter(function (s) {
+                return s.id !== "outro";
+              }).map(function (s) {
+                return { rotulo: "Fechar em " + s.frase, r: com(r, { setor: s.id }) };
+              })
+            );
+          if (r.tamanho === "tanto")
+            grupo(
+              TAMANHOS.filter(function (t) {
+                return t.id !== "tanto";
+              }).map(function (t) {
+                return { rotulo: "Fechar em empresa " + t.frase, r: com(r, { tamanho: t.id }) };
+              })
+            );
+          if (r.contrato === "tanto")
+            grupo([
+              { rotulo: "Ficar só com PJ", r: com(r, { contrato: "pj" }) },
+              { rotulo: "Ficar só com intermediária", r: com(r, { contrato: "eor" }) },
+            ]);
+          grupo(
+            NAO.filter(function (x) {
+              return (r.nao || []).indexOf(x.id) < 0;
+            }).map(function (x) {
+              return { rotulo: "Tirar vaga que " + x.vaga, r: com(r, { nao: ordenarNao((r.nao || []).concat(x.id)) }) };
+            })
+          );
+          if (r.stack.length === 2)
+            grupo(
+              r.stack.map(function (t) {
+                return { rotulo: "Ficar só com " + t, r: com(r, { stack: [t] }) };
+              })
+            );
+          var dentro = grupos.filter(function (g) {
+            return noPonto(g.para);
+          });
+          var fora = grupos.filter(function (g) {
+            return !noPonto(g.para);
+          });
+          return dentro.concat(fora).slice(0, 3);
+        }
+        function sugestoes(r) {
+          var n = casar(r).length;
+          var tipo = classificar(n);
+          return { n: n, tipo: tipo, lista: tipo === "estreito" ? folgas(r, n) : tipo === "largo" ? apertos(r, n) : [] };
+        }
+        function ordenarNao(lista) {
+          return NAO.map(function (x) {
+            return x.id;
+          }).filter(function (id) {
+            return lista.indexOf(id) >= 0;
+          });
+        }
+
+        /* ============ Frase de alvo (real) ============ */
+        function fusosFrase(r) {
+          function ok(utc) {
+            return minutosEmComum(r.ini, r.fim, 540, 1020, utc) >= MIN_COMUM;
+          }
+          var l = ok(-5),
+            o = ok(-8),
+            u = ok(0),
+            c = ok(1),
+            p = [];
+          if (l && o) p.push("as duas costas dos EUA");
+          else if (l) p.push("a costa leste dos EUA");
+          else if (o) p.push("a costa oeste dos EUA");
+          if (u && c) p.push("a Europa");
+          else if (u) p.push("o Reino Unido");
+          else if (c) p.push("a Europa central");
+          if (!p.length) return "no horário " + intervalo(r.ini, r.fim) + " de Brasília";
+          return "com pelo menos 4 horas em comum com " + p.join(" e ");
+        }
+        function ondeFrase(r) {
+          var t = porId(TAMANHOS, r.tamanho);
+          var s = porId(SETORES, r.setor);
+          if (r.setor === "outro") return r.tamanho === "tanto" ? "em empresa de qualquer setor e tamanho" : "em empresa " + t.frase;
+          return "em " + s.frase + (r.tamanho === "tanto" ? " de qualquer tamanho" : " " + t.frase);
+        }
+        function naoFrase(r) {
+          var n = ordenarNao(r.nao || []).map(function (id) {
+            return porId(NAO, id).frase;
+          });
+          if (!n.length) return "";
+          if (n.length === 1) return ", sem " + n[0];
+          return ", sem " + n.slice(0, -1).join(", ") + " nem " + n[n.length - 1];
+        }
+        function frase(r) {
+          return porId(AREAS, r.area).nome + " " + porId(NIVEIS, r.nivel).frase + " (" + r.stack.join(" ou ") + ") " + ondeFrase(r) + ", " + porId(CONTRATOS, r.contrato).frase + ", " + fusosFrase(r) + naoFrase(r) + ".";
+        }
+
+        /* ============ O que fica de fora (real) ============ */
+        var MOTIVO_TXT = {
+          area: "de outra área ou stack",
+          nivel: "de outro nível",
+          horario: "com menos de 4 horas em comum",
+          contrato: "com outro contrato",
+          tamanho: "de outro tamanho de empresa",
+          setor: "de outro setor",
+          nao: "que pedem o que você não quer",
+        };
+        function foraResumo(r) {
+          var cont = {};
+          var total = 0;
+          VAGAS.forEach(function (v) {
+            var m = motivos(v, r);
+            if (m.length) {
+              total++;
+              cont[m[0]] = (cont[m[0]] || 0) + 1;
+            }
+          });
+          var ordem = Object.keys(cont).sort(function (a, b) {
+            return cont[b] - cont[a];
+          });
+          return { total: total, cont: cont, ordem: ordem };
+        }
+
+        /* ============ Estado ============ */
+        function respostasVazias() {
+          return { area: null, stack: [], nivel: null, ini: 540, fim: 1080, contrato: null, tamanho: null, setor: null, nao: null };
+        }
+        function estadoInicial() {
+          return { tela: "entrada", passo: 0, aba: "alvo", r: respostasVazias(), pronto: false, painel: [], historico: [], todas: false, bloqueio: null, jobs: false, alerta: false, salvo: false, confirma: false };
+        }
+        var S = estadoInicial();
+        var sugAtual = [];
+
+        function lerSalvo() {
+          try {
+            var bruto = window.localStorage.getItem(CHAVE);
+            if (!bruto) return null;
+            var d = JSON.parse(bruto);
+            if (!d || !d.r || !d.r.area || !d.r.nivel) return null;
+            return d;
+          } catch (e) {
+            return null;
+          }
+        }
+        function gravar() {
+          try {
+            window.localStorage.setItem(CHAVE, JSON.stringify({ r: S.r, painel: S.painel, alerta: S.alerta }));
+            return true;
+          } catch (e) {
+            return false;
+          }
+        }
+        /* Depois do primeiro Salvar, cada mudança regrava sozinha. */
+        function persistir() {
+          if (S.salvo) gravar();
+        }
+        function apagarSalvo() {
+          try {
+            window.localStorage.removeItem(CHAVE);
+          } catch (e) {}
+        }
+        function avisar(t) {
+          if (window.aviso) window.aviso(t);
+        }
+
+        function valido(passo) {
+          var r = S.r;
+          switch (PERGUNTAS[passo].id) {
+            case "area":
+              return !!r.area && r.stack.length >= 1;
+            case "nivel":
+              return !!r.nivel;
+            case "horario":
+              return true;
+            case "contrato":
+              return !!r.contrato;
+            case "tamanho":
+              return !!r.tamanho;
+            case "setor":
+              return !!r.setor;
+            case "nao":
+              return r.nao !== null;
+          }
+          return false;
+        }
+
+        /* ============ Telas ============ */
+        var RODAPE = '<footer class="rodape"><p>Protótipo da Rebase. Dados de exemplo.</p></footer>';
+
+        function vEntrada() {
+          var salvo = lerSalvo();
+          var h = '<section class="secao pilha">';
+          h += '<p class="eyebrow">Etapa 1 do método · Alvo</p>';
+          h += "<h1>Para onde você está mirando nesta rodada?</h1>";
+          h += '<p class="lead">Sete perguntas. Você sai com um alvo só: a frase, as vagas que casam e um painel com 2 ou 3 processos.</p>';
+          if (salvo) {
+            h += '<div class="cartao verde pilha-s" id="salvo">';
+            h += '<p class="eyebrow">Alvo salvo neste aparelho</p>';
+            h += "<p><strong>" + esc(frase(salvo.r)) + "</strong></p>";
+            h += '<div class="dupla-igual"><button class="btn p" type="button" data-a="continuar">Continuar</button><button class="btn p claro" type="button" data-a="recomecar-ja">Recomeçar</button></div>';
+            h += "</div>";
+          }
+          h += '<div class="pilha-s">';
+          h += '<button class="btn bloco" type="button" data-a="comecar">Começar</button>';
+          h += '<button class="btn fantasma bloco" type="button" data-a="exemplo">Usar um exemplo</button>';
+          h += "</div>";
+          h += '<p class="pequeno mudo">Grátis. Roda no seu aparelho e nada é enviado.</p>';
+          h += "</section>";
+          h += '<section class="secao pilha">';
+          h += '<div class="cartao escuro pilha-s"><div class="entre"><p class="eyebrow">Uma frase de alvo</p><span class="selo exemplo">exemplo</span></div><h2 class="frase">' + esc(frase(EXEMPLO)) + "</h2></div>";
+          h += '<ul class="lista marcada">';
+          h += "<li>Quantas vagas casam com ela, numa base de 60 vagas de exemplo.</li>";
+          h += "<li>Aviso se o alvo está largo ou estreito demais, com a resposta a mexer.</li>";
+          h += "<li>Painel da rodada, com três espaços de processo ativo.</li>";
+          h += "</ul></section>";
+          return h + RODAPE;
+        }
+
+        function chipG(campo, valor, nome, dica, ligado) {
+          return '<button class="chip g" type="button" data-a="op" data-c="' + campo + '" data-v="' + esc(valor) + '" aria-pressed="' + (ligado ? "true" : "false") + '"><span>' + esc(nome) + "</span>" + (dica ? "<small>" + esc(dica) + "</small>" : "") + "</button>";
+        }
+
+        function vHorario() {
+          var r = S.r;
+          var dur = r.fim - r.ini;
+          var h = '<div class="relogio">';
+          [
+            ["ini", "Começo", r.ini, false],
+            ["fim", "Fim", r.fim, r.fim > 1440],
+          ].forEach(function (c) {
+            h += '<div class="relogio-linha"><span class="rotulo">' + c[1] + "</span>";
+            h += '<div class="relogio-controle">';
+            h += '<button class="passo-btn" type="button" data-a="hora" data-c="' + c[0] + '" data-d="-30" aria-label="' + c[1] + ": 30 minutos antes" + '">&minus;</button>';
+            h += '<div class="relogio-valor" id="hora-' + c[0] + '" aria-live="polite">' + fmtHora(c[2]) + (c[3] ? "<small>dia seguinte</small>" : "") + "</div>";
+            h += '<button class="passo-btn" type="button" data-a="hora" data-c="' + c[0] + '" data-d="30" aria-label="' + c[1] + ": 30 minutos depois" + '">+</button>';
+            h += "</div></div>";
+          });
+          h += "</div>";
+          h += '<div class="chips">';
+          [
+            [480, 1020],
+            [540, 1080],
+            [660, 1200],
+            [780, 1320],
+          ].forEach(function (p) {
+            var on = r.ini === p[0] && r.fim === p[1];
+            h += '<button class="chip m" type="button" data-a="preset" data-i="' + p[0] + '" data-f="' + p[1] + '" aria-pressed="' + (on ? "true" : "false") + '">' + fmtHora(p[0]) + " às " + fmtHora(p[1]) + "</button>";
+          });
+          h += "</div>";
+
+          var meus = pedacos(r.ini, r.fim);
+          function blocos(lista, classe) {
+            return lista
+              .map(function (p) {
+                return '<span class="bloco ' + classe + '" style="left:' + (p[0] / 14.4).toFixed(2) + "%;width:" + ((p[1] - p[0]) / 14.4).toFixed(2) + '%"></span>';
+              })
+              .join("");
+          }
+          h += '<div class="cartao plano pilha-s" id="fusos">';
+          h += '<p class="rotulo">Horas em comum com um time das 9h às 17h de lá</p>';
+          h += '<div class="fuso-linha"><div class="entre"><span>Você, em Brasília</span><span class="fuso-valor">' + fmtDur(dur) + '</span></div><div class="trilho">' + blocos(meus, "voce") + "</div></div>";
+          REFERENCIAS.forEach(function (z) {
+            var min = minutosEmComum(r.ini, r.fim, 540, 1020, z.utc);
+            var janela = emBrasilia(540, 1020, z.utc);
+            var okz = min >= MIN_COMUM;
+            h += '<div class="fuso-linha" data-ref="' + z.id + '"><div class="entre"><span>' + z.nome + "</span>";
+            h += '<span class="fuso-valor ' + (okz ? "txt-verde" : "txt-terra") + '">' + fmtDur(min) + (okz ? "" : ", abaixo de 4h") + "</span></div>";
+            h += '<div class="trilho">' + blocos(janela, "zona") + blocos(cruzar(meus, janela), "comum") + "</div></div>";
+          });
+          h += '<div class="eixo" aria-hidden="true"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div>';
+          h += '<p class="pequeno">Vaga com menos de 4 horas em comum fica de fora. <span class="selo hipotese">hipótese</span></p>';
+          h += "</div>";
+          return h;
+        }
+
+        function vPergunta() {
+          var q = PERGUNTAS[S.passo];
+          var r = S.r;
+          var h = '<section class="tela-pergunta" data-pergunta="' + q.id + '">';
+          h += '<div class="secao pilha">';
+          h += '<div class="pilha-s"><div class="entre"><p class="eyebrow">Pergunta ' + (S.passo + 1) + " de " + PERGUNTAS.length + '</p><p class="eyebrow">' + q.curto + "</p></div>";
+          h += '<div class="progresso" role="progressbar" aria-label="Progresso das perguntas" aria-valuemin="0" aria-valuemax="' + PERGUNTAS.length + '" aria-valuenow="' + (S.passo + 1) + '"><span style="width:' + Math.round(((S.passo + 1) / PERGUNTAS.length) * 100) + '%"></span></div></div>';
+          h += '<h2 tabindex="-1" id="titulo-pergunta">' + q.titulo + "</h2>";
+          h += "<p>" + q.dica + "</p>";
+
+          if (q.id === "area") {
+            h += '<div class="opcoes">';
+            AREAS.forEach(function (a) {
+              h += chipG("area", a.id, a.nome, "", r.area === a.id);
+            });
+            h += "</div>";
+            if (r.area) {
+              h += '<div class="pilha-s" id="stack"><p class="rotulo">Uma ou duas tecnologias</p><div class="chips">';
+              porId(AREAS, r.area).techs.forEach(function (t) {
+                h += '<button class="chip m" type="button" data-a="op" data-c="stack" data-v="' + esc(t) + '" aria-pressed="' + (r.stack.indexOf(t) >= 0 ? "true" : "false") + '">' + esc(t) + "</button>";
+              });
+              h += "</div></div>";
+            }
+          } else if (q.id === "nivel") {
+            h += '<div class="opcoes uma">';
+            NIVEIS.forEach(function (n) {
+              h += chipG("nivel", n.id, n.nome, "", r.nivel === n.id);
+            });
+            h += "</div>";
+          } else if (q.id === "horario") {
+            h += vHorario();
+          } else if (q.id === "contrato") {
+            h += '<div class="opcoes uma">';
+            CONTRATOS.forEach(function (c) {
+              h += chipG("contrato", c.id, c.nome, c.dica, r.contrato === c.id);
+            });
+            h += "</div>";
+          } else if (q.id === "tamanho") {
+            h += '<div class="opcoes">';
+            TAMANHOS.forEach(function (t) {
+              h += chipG("tamanho", t.id, t.nome, "", r.tamanho === t.id);
+            });
+            h += "</div>";
+          } else if (q.id === "setor") {
+            h += '<div class="opcoes">';
+            SETORES.forEach(function (s) {
+              h += chipG("setor", s.id, s.nome, "", r.setor === s.id);
+            });
+            h += "</div>";
+          } else if (q.id === "nao") {
+            h += '<div class="opcoes uma">';
+            NAO.forEach(function (x) {
+              h += chipG("nao", x.id, x.nome, "", (r.nao || []).indexOf(x.id) >= 0);
+            });
+            h += chipG("nao", "nada", "Nada disso", "", r.nao !== null && r.nao.length === 0);
+            h += "</div>";
+          }
+          h += "</div>";
+          var ultimo = S.passo === PERGUNTAS.length - 1;
+          h += '<div class="acao-fixa"><div class="dupla">';
+          h += '<button class="btn fantasma" type="button" data-a="voltar">Voltar</button>';
+          h += '<button class="btn" type="button" data-a="avancar" aria-disabled="' + (valido(S.passo) ? "false" : "true") + '">' + (ultimo ? "Ver meu alvo" : "Continuar") + "</button>";
+          h += "</div></div></section>";
+          return h;
+        }
+
+        function contratoTxt(c) {
+          return c === "pj" ? "PJ" : c === "eor" ? "Por intermediária" : "PJ ou por intermediária";
+        }
+        function setorTxt(s) {
+          var x = porId(SETORES, s);
+          return x ? x.nome.toLowerCase() : s.toLowerCase();
+        }
+        function naRodada(id) {
+          return S.painel.some(function (p) {
+            return p.id === id;
+          });
+        }
+
+        function vVaga(item) {
+          var v = item.v;
+          var z = ZONAS[v.zona];
+          var trecho = trechoDaVaga(S.r, v);
+          var h = '<li class="cartao vaga" data-vaga="' + v.id + '">';
+          h += '<div class="entre"><span class="vaga-empresa">' + esc(v.empresa) + '</span><span class="selo exemplo">exemplo</span></div>';
+          h += '<p class="vaga-titulo">' + esc(v.titulo) + "</p>";
+          h += '<dl class="vaga-dados">';
+          h += "<div><dt>Fuso</dt><dd>" + z.nome + ", " + utcTexto(z.utc) + "</dd></div>";
+          h += '<div><dt>Em comum</dt><dd><b data-comum="' + item.comum + '">' + fmtDur(item.comum) + "</b>" + (trecho ? ", " + trecho : "") + "</dd></div>";
+          h += "<div><dt>Contrato</dt><dd>" + contratoTxt(v.contrato) + "</dd></div>";
+          h += "<div><dt>Empresa</dt><dd>" + v.tamanho.toLocaleString("pt-BR") + " pessoas, " + esc(setorTxt(v.setor)) + "</dd></div>";
+          if (v.pede.length)
+            h +=
+              "<div><dt>Pede</dt><dd>" +
+              v.pede
+                .map(function (id) {
+                  return porId(NAO, id).frase;
+                })
+                .join(", ") +
+              "</dd></div>";
+          h += "</dl>";
+          h += '<blockquote class="citacao" lang="en">"' + esc(v.frase) + '"</blockquote>';
+          if (naRodada(v.id)) h += '<div class="na-rodada"><span>Na rodada</span><button class="btn p claro" type="button" data-a="aba" data-aba="painel">Ver painel</button></div>';
+          else h += '<button class="btn p claro bloco" type="button" data-a="add" data-id="' + v.id + '">Pôr na rodada</button>';
+          h += "</li>";
+          return h;
+        }
+
+        function vVeredito(s) {
+          var n = s.n;
+          var h = "";
+          if (s.tipo === "ponto") {
+            h += '<div class="cartao verde pilha-s" id="veredito" data-tipo="ponto"><h3>No ponto</h3>';
+            h += "<p>" + plural(n, "vaga casa", "vagas casam") + ". Dá para escolher 2 ou 3 e adaptar cada candidatura.</p></div>";
+            return h;
+          }
+          var estreito = s.tipo === "estreito";
+          h += '<div class="cartao terra pilha-s" id="veredito" data-tipo="' + s.tipo + '">';
+          h += "<h3>" + (estreito ? "Estreito demais" : "Largo demais") + "</h3>";
+          if (estreito) h += "<p>" + (n === 0 ? "Nenhuma vaga casa" : "Só " + plural(n, "vaga casa", "vagas casam")) + ". Com menos de " + LIMITE_ESTREITO + ", uma recusa esvazia a rodada." + (s.lista.length ? " Solte uma resposta:" : "") + "</p>";
+          else h += "<p>" + n + " vagas casam. Com mais de " + LIMITE_LARGO + ", você volta a atirar para todo lado." + (s.lista.length ? " Aperte uma resposta:" : "") + "</p>";
+          if (s.lista.length) {
+            h += '<div class="pilha-s">';
+            s.lista.forEach(function (g, i) {
+              var efeito = "de " + g.de + " para " + plural(g.para, "vaga", "vagas");
+              if (estreito) efeito += g.para - g.de === 1 ? " · volta 1" : " · voltam " + (g.para - g.de);
+              h += '<button class="sugestao" type="button" data-a="sug" data-i="' + i + '"><b>' + esc(g.rotulo) + "</b><span>" + efeito + "</span></button>";
+            });
+            h += "</div>";
+          } else if (estreito) {
+            var a = porId(AREAS, S.r.area).nome.toLowerCase();
+            h += "<p>Nenhuma resposta, solta sozinha, devolve vaga: esta base de exemplo tem pouca vaga de " + a + " " + porId(NIVEIS, S.r.nivel).frase + " em " + esc(S.r.stack.join(" ou ")) + ". Troque a stack ou o nível.</p>";
+            h += '<button class="btn p claro bloco" type="button" data-a="editar">Rever respostas</button>';
+          } else {
+            h += '<button class="btn p claro bloco" type="button" data-a="editar">Rever respostas</button>';
+          }
+          h += "</div>";
+          return h;
+        }
+
+        function vAlvo() {
+          var r = S.r;
+          var lista = casar(r);
+          var s = sugestoes(r);
+          sugAtual = s.lista;
+          var n = lista.length;
+          var h = '<section class="secao pilha" id="sec-alvo">';
+          h += '<p class="eyebrow">Seu alvo nesta rodada</p>';
+          h += '<div class="cartao escuro"><h2 class="frase" id="frase">' + esc(frase(r)) + "</h2></div>";
+          h += '<div class="dupla-igual"><button class="btn p claro" type="button" data-a="copiar">Copiar frase</button><button class="btn p claro" type="button" data-a="editar">Editar respostas</button></div>';
+          h += "</section>";
+
+          h += '<section class="secao pilha" id="sec-quanto">';
+          h += '<div class="entre"><p class="eyebrow">Quanto casa</p><span class="selo exemplo">exemplo</span></div>';
+          h += '<div class="contagem"><p class="numero" id="contagem" aria-live="polite">' + n + "</p><p>" + (n === 1 ? "vaga casa" : "vagas casam") + ", de " + VAGAS.length + " na base embutida.</p></div>";
+          var pos = Math.max(4, Math.min(96, (Math.min(n, 16) / 16) * 100));
+          h += '<div class="medidor" aria-hidden="true"><div class="medidor-trilho"><span class="faixa e"></span><span class="faixa p"></span><span class="faixa l"></span><i class="agulha" style="left:' + pos.toFixed(1) + '%"></i></div>';
+          h += '<div class="medidor-legenda"><span>estreito</span><span>no ponto</span><span>largo</span></div></div>';
+          h += '<p class="pequeno">Regra: menos de ' + LIMITE_ESTREITO + " vagas é estreito, mais de " + LIMITE_LARGO + ' é largo. <span class="selo hipotese">hipótese</span></p>';
+          if (S.historico.length) {
+            var u = S.historico[S.historico.length - 1];
+            h += '<div class="ajuste" id="ajuste"><span>Ajuste: ' + esc(u.rotulo.charAt(0).toLowerCase() + u.rotulo.slice(1)) + ". De " + u.de + " para " + u.para + '.</span><button class="link-btn" type="button" data-a="desfazer">Desfazer</button></div>';
+          }
+          h += vVeredito(s);
+          h += "</section>";
+
+          h += '<section class="secao pilha" id="sec-lista">';
+          var mostra = S.todas ? lista : lista.slice(0, 5);
+          h += '<div class="entre"><h3>' + (n === 0 ? "Nenhuma vaga na lista" : n <= 5 ? (n === 1 ? "A vaga que casa" : "As " + n + " vagas que casam") : S.todas ? "As " + n + " vagas que casam" : "As 5 primeiras de " + n) + "</h3></div>";
+          if (n) {
+            h += '<p class="pequeno">Em ordem de horas em comum com o seu horário, ' + intervalo(r.ini, r.fim) + " de Brasília.</p>";
+            h += '<ul class="lista" id="vagas">' + mostra.map(vVaga).join("") + "</ul>";
+            if (n > 5) h += '<button class="btn p claro bloco" type="button" data-a="todas">' + (S.todas ? "Mostrar só as 5 primeiras" : "Ver as outras " + (n - 5)) + "</button>";
+          } else {
+            h += "<p>Solte uma resposta acima para a lista aparecer.</p>";
+          }
+          h += "</section>";
+
+          var f = foraResumo(r);
+          h += '<section class="secao pilha" id="sec-fora">';
+          h += '<p class="eyebrow">O que fica de fora nesta rodada</p>';
+          var partes = f.ordem.slice(0, 2).map(function (k) {
+            return f.cont[k] + " " + MOTIVO_TXT[k];
+          });
+          var resto = f.total - f.ordem.slice(0, 2).reduce(function (t, k) {
+            return t + f.cont[k];
+          }, 0);
+          if (resto > 0) partes.push(resto + " por outra resposta");
+          var juntas = partes.length > 1 ? partes.slice(0, -1).join(", ") + " e " + partes[partes.length - 1] : partes[0] || "";
+          h += '<p id="fora-1"><strong>' + f.total + " das " + VAGAS.length + " vagas.</strong> " + (juntas ? "São " + juntas + "." : "") + "</p>";
+          h += '<p id="fora-2">Por quê: com um alvo só, cada candidatura sai adaptada e a rodada cabe em 2 ou 3 processos. O resto espera a próxima.</p>';
+          h += '<button class="btn bloco" type="button" data-a="aba" data-aba="painel">Montar o painel da rodada</button>';
+          h += "</section>";
+          return h;
+        }
+
+        function vPainel() {
+          var r = S.r;
+          var lista = casar(r);
+          var n = S.painel.length;
+          var status = ["A rodada está vazia. Adicione uma vaga da lista abaixo.", "Com 1 processo, uma recusa zera a rodada. Mire 2 ou 3.", "Dois processos ativos. Ainda cabe um.", "Rodada cheia. Agora é acompanhar, não procurar."][n];
+          var h = '<section class="secao pilha" id="sec-painel">';
+          h += '<p class="eyebrow">Painel da rodada</p>';
+          h += "<h2>Dois ou três processos ativos.</h2>";
+          h += '<p id="status-painel">' + status + "</p>";
+          if (S.bloqueio) {
+            var vb = VAGAS[S.bloqueio - 1];
+            h += '<div class="cartao terra pilha-s" id="regra" role="alert">';
+            h += "<h3>A quarta não entra</h3>";
+            h += "<p>A regra é 2 ou 3 processos ativos por vez. Com mais que isso, nenhuma candidatura sai adaptada e você chega mal preparado a todas as conversas.</p>";
+            h += "<p>Para pôr <strong>" + esc(vb.empresa) + "</strong> na rodada, encerre um processo antes.</p>";
+            h += '<button class="btn p claro bloco" type="button" data-a="entendi">Entendi</button>';
+            h += "</div>";
+          }
+          h += '<ol class="espacos" id="espacos">';
+          for (var i = 0; i < MAX_PROCESSOS; i++) {
+            var p = S.painel[i];
+            if (!p) {
+              h += '<li class="espaco vazio" data-espaco="' + (i + 1) + '"><span class="eyebrow">Espaço ' + (i + 1) + "</span><p>Livre.</p></li>";
+              continue;
+            }
+            var v = VAGAS[p.id - 1];
+            h += '<li class="cartao pilha-s espaco" data-espaco="' + (i + 1) + '" data-vaga="' + v.id + '">';
+            h += '<div class="entre"><span class="eyebrow">Processo ' + (i + 1) + '</span><span class="selo exemplo">exemplo</span></div>';
+            h += "<div><h3>" + esc(v.empresa) + '</h3><p class="pequeno">' + esc(v.titulo) + " · " + fmtDur(comumDaVaga(r, v)) + " em comum</p></div>";
+            h += '<div class="estados" role="group" aria-label="Estado do processo">';
+            ESTADOS.forEach(function (e) {
+              h += '<button type="button" data-a="estado" data-id="' + v.id + '" data-e="' + e.id + '" aria-pressed="' + (p.estado === e.id ? "true" : "false") + '">' + e.nome + "</button>";
+            });
+            h += "</div>";
+            h += '<button class="link-btn" type="button" data-a="encerrar" data-id="' + v.id + '">Encerrar processo</button>';
+            h += "</li>";
+          }
+          h += "</ol></section>";
+
+          h += '<section class="secao pilha" id="sec-candidatas">';
+          h += '<div class="entre"><h3>Vagas do seu alvo</h3><span class="selo exemplo">exemplo</span></div>';
+          if (!lista.length) h += "<p>Nenhuma vaga casa com o alvo de agora.</p>";
+          else {
+            h += '<div id="candidatas">';
+            lista.forEach(function (item) {
+              var v = item.v;
+              h += '<div class="candidata" data-vaga="' + v.id + '"><div><p><strong>' + esc(v.empresa) + "</strong></p><p>" + esc(v.titulo) + '</p><p class="mono mudo">' + ZONAS[v.zona].nome + " · " + fmtDur(item.comum) + " em comum</p></div>";
+              if (naRodada(v.id)) h += '<span class="pequeno txt-verde"><strong class="txt-verde">Na rodada</strong></span>';
+              else h += '<button class="btn p claro" type="button" data-a="add" data-id="' + v.id + '">Adicionar</button>';
+              h += "</div>";
+            });
+            h += "</div>";
+          }
+          h += '<button class="btn bloco" type="button" data-a="aba" data-aba="acoes">Fechar a rodada</button>';
+          h += "</section>";
+          return h;
+        }
+
+        function vAcoes() {
+          var r = S.r;
+          var n = casar(r).length;
+          var h = '<section class="secao pilha" id="sec-acoes">';
+          h += '<p class="eyebrow">Ações</p>';
+          h += "<h2>Leve o alvo com você.</h2>";
+          h += '<div class="cartao escuro"><h2 class="frase" id="frase-acoes">' + esc(frase(r)) + "</h2></div>";
+          h += '<button class="btn bloco" type="button" data-a="copiar">Copiar a frase de alvo</button>';
+          h += '<div class="pilha-s">';
+          h += '<button class="btn claro bloco" type="button" data-a="salvar" id="btn-salvar">' + (S.salvo ? "Salvo neste aparelho" : "Salvar o alvo neste aparelho") + "</button>";
+          h += '<p class="pequeno" id="nota-salvar">' + (S.salvo ? "Frase, respostas e painel ficam só neste navegador. Cada mudança regrava." : "Fica só neste navegador. Nada é enviado.") + "</p>";
+          if (S.confirma) {
+            h += '<div class="cartao terra pilha-s" id="confirma"><p>Apagar o alvo e o painel deste aparelho?</p><div class="dupla-igual"><button class="btn p" type="button" data-a="recomecar-ja">Apagar e recomeçar</button><button class="btn p claro" type="button" data-a="cancelar">Cancelar</button></div></div>';
+          } else {
+            h += '<button class="link-btn" type="button" data-a="recomecar">Recomeçar</button>';
+          }
+          h += "</div></section>";
+
+          h += '<section class="secao pilha" id="sec-jobs">';
+          h += '<div class="entre"><p class="eyebrow">Rebase Jobs</p><span class="selo simulado">simulado</span></div>';
+          h += "<p>O Rebase Jobs é o quadro grátis de vagas remotas que aceitam Brasil. O alvo vira filtro lá.</p>";
+          h += '<button class="btn claro bloco" type="button" data-a="jobs">Ver essas vagas no Rebase Jobs</button>';
+          if (S.jobs) {
+            h += '<div class="cartao terra pilha-s" id="jobs-sim"><p>Nesta prévia o quadro não abre. Na versão real, você cairia no Rebase Jobs com este filtro:</p><div class="chips">';
+            [porId(AREAS, r.area).nome, porId(NIVEIS, r.nivel).nome].concat(r.stack, [porId(CONTRATOS, r.contrato).nome, r.setor === "outro" ? "Qualquer setor" : porId(SETORES, r.setor).nome, intervalo(r.ini, r.fim).replace(/^das? /, "")]).forEach(function (t) {
+              h += '<span class="chip">' + esc(t) + "</span>";
+            });
+            h += "</div><p>Aqui, na base de exemplo, ele dá " + plural(n, "vaga", "vagas") + ".</p></div>";
+          }
+          h += '<button class="btn claro bloco" type="button" data-a="alerta" aria-pressed="' + (S.alerta ? "true" : "false") + '">' + (S.alerta ? "Aviso ligado. Tocar para desligar" : "Receber vaga nova desse alvo") + "</button>";
+          if (S.alerta) h += '<p class="pequeno" id="alerta-sim">Aviso ligado só nesta prévia. Nenhum contato foi pedido e nada foi enviado.</p>';
+          h += "</section>";
+
+          h += '<section class="secao pilha" id="sec-mentoria">';
+          h += '<div class="cartao escuro pilha">';
+          h += '<p class="eyebrow">Depois do alvo</p>';
+          h += "<h3>Com o alvo definido, a etapa seguinte é o posicionamento.</h3>";
+          h += "<p>Na mentoria da Rebase, o topo do seu CV e o seu LinkedIn passam a responder a esta frase. O Kit do Alvo é grátis e termina aqui.</p>";
+          h += '<ol class="etapas"><li><span>01</span><strong>Alvo: feito</strong></li><li><span>02</span><strong>Posicionamento: a seguir</strong></li><li><span>03</span><span>Funil</span></li><li><span>04</span><span>Networking</span></li><li><span>05</span><span>Candidatura</span></li><li><span>06</span><span>Processo</span></li></ol>';
+          h += "</div></section>";
+          return h + RODAPE;
+        }
+
+        /* ============ Render ============ */
+        function render(aoTopo) {
+          var tela = document.getElementById("tela");
+          var html;
+          if (S.tela === "entrada") html = vEntrada();
+          else if (S.tela === "pergunta") html = vPergunta();
+          else html = S.aba === "alvo" ? vAlvo() : S.aba === "painel" ? vPainel() : vAcoes();
+          tela.innerHTML = html;
+          tela.setAttribute("data-tela", S.tela === "app" ? S.aba : S.tela);
+          var nav = document.getElementById("nav");
+          nav.hidden = S.tela !== "app";
+          Array.prototype.forEach.call(nav.querySelectorAll("button"), function (b) {
+            if (b.getAttribute("data-aba") === S.aba) b.setAttribute("aria-current", "page");
+            else b.removeAttribute("aria-current");
+          });
+          document.getElementById("nav-painel").textContent = "Painel " + S.painel.length + "/" + MAX_PROCESSOS;
+          if (aoTopo) {
+            window.scrollTo({ top: 0, behavior: "instant" });
+            var t = document.getElementById("titulo-pergunta");
+            if (t) t.focus({ preventScroll: true });
+          }
+        }
+
+        function irParaApp(aba) {
+          S.tela = "app";
+          S.aba = aba || "alvo";
+          S.pronto = true;
+          render(true);
+        }
+
+        function adicionar(id) {
+          if (naRodada(id)) return;
+          if (S.painel.length >= MAX_PROCESSOS) {
+            S.bloqueio = id;
+            S.aba = "painel";
+            render(true);
+            return;
+          }
+          S.painel.push({ id: id, estado: "candidatura" });
+          S.bloqueio = null;
+          persistir();
+          render(false);
+          avisar(VAGAS[id - 1].empresa + " entrou na rodada: espaço " + S.painel.length + " de " + MAX_PROCESSOS + ".");
+        }
+
+        function copiar(texto) {
+          function deu() {
+            avisar("Frase copiada.");
+          }
+          function reserva() {
+            var t = document.createElement("textarea");
+            t.value = texto;
+            t.setAttribute("readonly", "");
+            t.style.position = "fixed";
+            t.style.top = "0";
+            t.style.opacity = "0";
+            t.style.fontSize = "16px";
+            document.body.appendChild(t);
+            t.select();
+            var ok = false;
+            try {
+              ok = document.execCommand("copy");
+            } catch (e) {}
+            t.remove();
+            if (ok) deu();
+            else avisar("Não deu para copiar. Selecione a frase e copie.");
+          }
+          if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(deu, reserva);
+          else reserva();
+        }
+
+        function mudarHora(campo, d) {
+          var r = S.r;
+          if (campo === "ini") {
+            r.ini = Math.max(0, Math.min(1410, r.ini + d));
+            if (r.fim < r.ini + 60) r.fim = r.ini + 60;
+            if (r.fim > r.ini + 960) r.fim = r.ini + 960;
+          } else {
+            r.fim = Math.max(r.ini + 60, Math.min(r.ini + 960, r.fim + d));
+          }
+        }
+
+        document.addEventListener("click", function (ev) {
+          var b = ev.target.closest ? ev.target.closest("[data-a]") : null;
+          if (!b) return;
+          var a = b.getAttribute("data-a");
+          var r = S.r;
+          switch (a) {
+            case "comecar":
+              S = estadoInicial();
+              S.tela = "pergunta";
+              render(true);
+              break;
+            case "exemplo":
+              S = estadoInicial();
+              S.r = clone(EXEMPLO);
+              irParaApp("alvo");
+              avisar("Exemplo carregado. As respostas são fictícias.");
+              break;
+            case "continuar": {
+              var d = lerSalvo();
+              if (!d) break;
+              S = estadoInicial();
+              S.r = d.r;
+              S.painel = (d.painel || []).filter(function (p) {
+                return VAGAS[p.id - 1];
+              });
+              S.alerta = !!d.alerta;
+              S.salvo = true;
+              irParaApp("alvo");
+              break;
+            }
+            case "op": {
+              var c = b.getAttribute("data-c");
+              var v = b.getAttribute("data-v");
+              if (c === "area") {
+                if (r.area !== v) {
+                  r.area = v;
+                  r.stack = [];
+                }
+              } else if (c === "stack") {
+                var i = r.stack.indexOf(v);
+                if (i >= 0) r.stack.splice(i, 1);
+                else if (r.stack.length >= 2) {
+                  avisar("Duas no máximo. Tire uma para trocar.");
+                  break;
+                } else r.stack.push(v);
+              } else if (c === "nao") {
+                if (v === "nada") r.nao = [];
+                else {
+                  var atual = r.nao || [];
+                  atual = atual.indexOf(v) >= 0 ? atual.filter(function (x) { return x !== v; }) : atual.concat(v);
+                  r.nao = atual.length ? ordenarNao(atual) : null;
+                }
+              } else r[c] = v;
+              S.historico = [];
+              persistir();
+              render(false);
+              break;
+            }
+            case "hora":
+              mudarHora(b.getAttribute("data-c"), Number(b.getAttribute("data-d")));
+              S.historico = [];
+              persistir();
+              render(false);
+              break;
+            case "preset":
+              r.ini = Number(b.getAttribute("data-i"));
+              r.fim = Number(b.getAttribute("data-f"));
+              S.historico = [];
+              persistir();
+              render(false);
+              break;
+            case "voltar":
+              if (S.passo === 0) {
+                if (S.pronto) irParaApp("alvo");
+                else {
+                  S.tela = "entrada";
+                  render(true);
+                }
+              } else {
+                S.passo--;
+                render(true);
+              }
+              break;
+            case "avancar":
+              if (!valido(S.passo)) {
+                avisar(PERGUNTAS[S.passo].falta);
+                break;
+              }
+              if (S.passo === PERGUNTAS.length - 1) irParaApp("alvo");
+              else {
+                S.passo++;
+                render(true);
+              }
+              break;
+            case "editar":
+              S.tela = "pergunta";
+              S.passo = 0;
+              render(true);
+              break;
+            case "aba":
+              S.aba = b.getAttribute("data-aba");
+              S.confirma = false;
+              render(true);
+              break;
+            case "copiar":
+              copiar(frase(r));
+              break;
+            case "sug": {
+              var g = sugAtual[Number(b.getAttribute("data-i"))];
+              if (!g) break;
+              S.historico.push({ r: clone(r), rotulo: g.rotulo, de: g.de, para: g.para });
+              S.r = clone(g.r);
+              persistir();
+              render(false);
+              break;
+            }
+            case "desfazer": {
+              var u = S.historico.pop();
+              if (u) S.r = u.r;
+              persistir();
+              render(false);
+              break;
+            }
+            case "todas":
+              S.todas = !S.todas;
+              render(false);
+              break;
+            case "add":
+              adicionar(Number(b.getAttribute("data-id")));
+              break;
+            case "entendi":
+              S.bloqueio = null;
+              render(false);
+              break;
+            case "estado": {
+              var id = Number(b.getAttribute("data-id"));
+              S.painel.forEach(function (p) {
+                if (p.id === id) p.estado = b.getAttribute("data-e");
+              });
+              persistir();
+              render(false);
+              break;
+            }
+            case "encerrar": {
+              var idE = Number(b.getAttribute("data-id"));
+              S.painel = S.painel.filter(function (p) {
+                return p.id !== idE;
+              });
+              persistir();
+              render(false);
+              avisar("Processo encerrado. O espaço ficou livre.");
+              break;
+            }
+            case "salvar":
+              S.salvo = true;
+              if (gravar()) avisar("Alvo salvo neste aparelho.");
+              else {
+                S.salvo = false;
+                avisar("Este navegador não deixou salvar.");
+              }
+              render(false);
+              break;
+            case "recomecar":
+              S.confirma = true;
+              render(false);
+              break;
+            case "cancelar":
+              S.confirma = false;
+              render(false);
+              break;
+            case "recomecar-ja":
+              apagarSalvo();
+              S = estadoInicial();
+              render(true);
+              avisar("Tudo apagado deste aparelho.");
+              break;
+            case "jobs":
+              S.jobs = !S.jobs;
+              render(false);
+              break;
+            case "alerta":
+              S.alerta = !S.alerta;
+              persistir();
+              render(false);
+              break;
+          }
+        });
+
+        /* Porta para o roteiro de conferência chamar as mesmas funções que a tela usa. */
+        window.KIT = {
+          VAGAS: VAGAS,
+          ZONAS: ZONAS,
+          EXEMPLO: EXEMPLO,
+          LIMITES: { estreito: LIMITE_ESTREITO, largo: LIMITE_LARGO, minComum: MIN_COMUM, processos: MAX_PROCESSOS },
+          minutosEmComum: minutosEmComum,
+          classificar: classificar,
+          frase: frase,
+          casar: function (r) {
+            return casar(r).map(function (x) {
+              return { id: x.v.id, comum: x.comum };
+            });
+          },
+          sugestoes: function (r) {
+            var s = sugestoes(r);
+            return {
+              n: s.n,
+              tipo: s.tipo,
+              lista: s.lista.map(function (g) {
+                return { rotulo: g.rotulo, de: g.de, para: g.para };
+              }),
+            };
+          },
+        };
+
+        render(true);
+      })();
+    </script>
+  </body>
+</html>

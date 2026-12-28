@@ -1,0 +1,1857 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light" />
+    <title>Decisão com defesa · protótipo Rebase</title>
+    <meta name="description" content="Escreva uma decisão técnica, veja os buracos da sua defesa e as perguntas que um entrevistador faria. Protótipo com dados de exemplo." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Decisão com defesa · protótipo Rebase" />
+    <meta property="og:description" content="Escreva uma decisão técnica, veja os buracos da sua defesa e as perguntas que um entrevistador faria. Protótipo com dados de exemplo." />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="../_base/base.css" />
+    <style>
+      .app {
+        display: flex;
+        flex-direction: column;
+      }
+      main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      .tela {
+        flex: 1;
+      }
+      .min0 {
+        min-width: 0;
+      }
+      .topo {
+        padding-block: 2px;
+      }
+      .topo .marca {
+        min-height: 44px;
+      }
+      .topo .eyebrow {
+        text-align: right;
+        letter-spacing: 0.12em;
+      }
+      .chip {
+        min-height: 44px;
+        padding: 8px 14px;
+        text-align: left;
+        line-height: 1.25;
+      }
+      .link-btn {
+        color: var(--green-text);
+        min-height: 44px;
+        min-width: 44px;
+        display: inline-flex;
+        align-items: center;
+        text-align: left;
+      }
+      .btn.p {
+        min-height: 44px;
+      }
+      .btn .selo {
+        flex: none;
+      }
+      .aviso {
+        width: max-content;
+      }
+      .centro {
+        text-align: center;
+      }
+
+      /* Entrada */
+      .campo .pergunta-campo {
+        font-family: var(--font);
+        font-size: 1.08rem;
+        font-weight: 600;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+        text-transform: none;
+        color: var(--ink);
+      }
+      .passos li > div {
+        display: grid;
+        gap: 2px;
+      }
+
+      /* Escrever */
+      .decisao-linha {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 14px;
+        background: var(--card);
+        border: 1px solid var(--hairline);
+        border-radius: 10px;
+      }
+      .decisao-titulo {
+        color: var(--ink);
+        font-weight: 600;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+      }
+      .passos-nav {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .passos-nav button {
+        min-height: 44px;
+        border-radius: 8px;
+        border: 1px solid var(--hairline-strong);
+        background: var(--card);
+        color: var(--stone);
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 600;
+        display: grid;
+        place-items: center;
+        gap: 3px;
+        align-content: center;
+        padding: 4px 0;
+      }
+      .passos-nav button::after {
+        content: "";
+        width: 14px;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--cold);
+      }
+      .passos-nav button.cheio::after {
+        background: var(--green);
+      }
+      .passos-nav button[aria-current="step"] {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: #edeae2;
+      }
+      .passos-nav button[aria-current="step"]::after {
+        background: #8a9096;
+      }
+      .passos-nav button[aria-current="step"].cheio::after {
+        background: #7cc4a3;
+      }
+      #esc-texto {
+        min-height: 168px;
+      }
+      .ao-vivo {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 10px;
+        align-items: start;
+        min-height: 26px;
+      }
+      .ao-vivo p {
+        font-size: 0.875rem;
+        line-height: 1.45;
+      }
+      .dupla {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+        gap: 10px;
+      }
+
+      /* Estados: firme, fraco, faltando */
+      .estado {
+        display: inline-flex;
+        align-items: center;
+        font-family: var(--mono);
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        line-height: 1;
+        padding: 5px 8px;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        white-space: nowrap;
+        flex: none;
+      }
+      .estado.firme {
+        background: var(--green-soft);
+        border-color: var(--green-line);
+        color: var(--green-text);
+      }
+      .estado.fraco {
+        background: var(--terra-soft);
+        border-color: var(--terra-line);
+        color: var(--terra-text);
+      }
+      .estado.faltando {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: #edeae2;
+      }
+
+      /* Leitura */
+      .conta {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .conta > div {
+        background: var(--card);
+        border: 1px solid var(--hairline);
+        border-radius: 10px;
+        padding: 12px 10px;
+        display: grid;
+        gap: 8px;
+        justify-items: start;
+      }
+      .conta .numero {
+        font-size: 1.7rem;
+      }
+      .campo-lido {
+        border-left-width: 4px;
+      }
+      .campo-lido[data-estado="firme"] {
+        border-left-color: var(--green);
+      }
+      .campo-lido[data-estado="fraco"] {
+        border-left-color: var(--terra);
+      }
+      .campo-lido[data-estado="faltando"] {
+        border-left-color: var(--ink);
+      }
+      .citacao {
+        color: var(--ink);
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      .citacao.vazia {
+        color: var(--stone);
+      }
+      mark {
+        color: var(--ink);
+        padding: 1px 2px;
+        border-radius: 3px;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+      }
+      mark.furo {
+        background: rgba(171, 85, 34, 0.16);
+        box-shadow: inset 0 -2px 0 var(--terra);
+      }
+      mark.ok {
+        background: rgba(46, 125, 91, 0.14);
+        box-shadow: inset 0 -2px 0 var(--green);
+      }
+      .achados {
+        list-style: none;
+        margin: 0;
+        padding: 10px 0 0;
+        border-top: 1px solid var(--hairline);
+        display: grid;
+        gap: 10px;
+      }
+      .achados li {
+        display: grid;
+        grid-template-columns: 74px minmax(0, 1fr);
+        gap: 10px;
+        align-items: start;
+        font-size: 0.875rem;
+        line-height: 1.45;
+      }
+      .achados li .estado {
+        justify-self: start;
+        margin-top: 1px;
+      }
+
+      /* Perguntas */
+      .pergunta-en {
+        color: var(--ink);
+        font-size: 1.28rem;
+        font-weight: 600;
+        line-height: 1.25;
+        letter-spacing: -0.015em;
+        overflow-wrap: anywhere;
+      }
+      [data-pergunta] .rotulo {
+        white-space: nowrap;
+      }
+      .origem {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--stone);
+        letter-spacing: 0.04em;
+        text-align: right;
+      }
+
+      /* Resposta montada */
+      .medidor {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 12px;
+      }
+      .regua-bloco {
+        display: grid;
+        gap: 6px;
+      }
+      .regua {
+        position: relative;
+        height: 12px;
+        background: var(--cold);
+        border-radius: 999px;
+      }
+      .regua .alvo {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        background: var(--green-line);
+      }
+      .regua .cheio {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 0;
+        background: var(--ink);
+        border-radius: 999px;
+        opacity: 0.85;
+      }
+      .regua .ponteiro {
+        position: absolute;
+        top: -5px;
+        width: 4px;
+        height: 22px;
+        margin-left: -2px;
+        background: var(--ink);
+        border-radius: 2px;
+      }
+      .regua-legenda {
+        position: relative;
+        height: 16px;
+        font-family: var(--mono);
+        font-size: 10.5px;
+        color: var(--stone);
+      }
+      .regua-legenda span {
+        position: absolute;
+        top: 0;
+        transform: translateX(-50%);
+        white-space: nowrap;
+      }
+      .regua-legenda span:first-child {
+        transform: none;
+      }
+      .regua-legenda span:last-child {
+        transform: translateX(-100%);
+      }
+      .parte {
+        display: grid;
+        gap: 6px;
+        padding-top: 14px;
+        border-top: 1px solid var(--hairline);
+      }
+      .parte:first-child {
+        padding-top: 0;
+        border-top: 0;
+      }
+      .parte .fala {
+        color: var(--ink);
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      .parte .falta {
+        border: 1px dashed var(--terra-line);
+        background: var(--terra-soft);
+        border-radius: 8px;
+        padding: 4px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        color: var(--terra-text);
+        font-size: 0.875rem;
+      }
+      .cartao.escuro .eyebrow {
+        color: #b7bdc5;
+      }
+      .cartao.escuro .lead {
+        color: #edeae2;
+      }
+
+      /* Treino em voz alta */
+      .balao-bloco {
+        display: grid;
+        gap: 6px;
+        justify-items: start;
+      }
+      .balao {
+        background: var(--ink);
+        color: #edeae2;
+        border-radius: 18px 18px 18px 4px;
+        padding: 14px 18px;
+        font-size: 1.2rem;
+        line-height: 1.35;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        overflow-wrap: anywhere;
+      }
+      .relogio {
+        font-family: var(--mono);
+        font-size: 4.75rem;
+        font-weight: 600;
+        letter-spacing: -0.04em;
+        line-height: 1;
+        color: var(--ink);
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+      }
+      #t-escolha .chip {
+        min-width: 44px;
+        justify-content: center;
+      }
+
+      .barra-baixo {
+        background: var(--card);
+      }
+      .barra-baixo button {
+        grid-auto-flow: row;
+        align-content: center;
+        padding: 0 2px;
+      }
+      .barra-baixo button .n {
+        font-size: 10px;
+        font-weight: 600;
+      }
+      .barra-baixo [aria-current="page"] {
+        color: var(--green-text);
+        box-shadow: inset 0 2px 0 var(--green);
+      }
+      .rodape .entre {
+        align-items: center;
+      }
+      @media (max-width: 359px) {
+        .conta > div {
+          padding: 10px 8px;
+        }
+        .conta .estado {
+          letter-spacing: 0.04em;
+          padding: 5px 6px;
+        }
+        .achados li {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 4px;
+        }
+      }
+    </style>
+    <script>
+      window.PROTOTIPO = {
+        nome: "Decisão com defesa",
+        real: [
+          "Leitura dos cinco campos por regras fixas em JavaScript, em português ou inglês, com a frase literal destacada.",
+          "Perguntas de follow-up em inglês, escolhidas a partir dos buracos encontrados.",
+          "Resposta montada na ordem em que se fala, com contagem de palavras e tempo de fala estimado.",
+          "Cronômetro de 90 segundos para treinar em voz alta.",
+          "Copiar a resposta e baixar o arquivo Markdown para o seu Núcleo.",
+          "Rascunho guardado só neste aparelho (localStorage), com Recomeçar.",
+        ],
+        simulado: [
+          "Botões para o Sob pressão e para a mentoria: não abrem nada.",
+          "Leitura por IA: não existe aqui. São regras fixas, que podem errar. Na versão real, a leitura poderia usar IA.",
+        ],
+        hipoteses: [
+          "Nenhuma de preço: a ferramenta é grátis.",
+          "Ritmo de 140 palavras por minuto e alvo de 60 a 90 segundos são estimativas de fala.",
+        ],
+      };
+    </script>
+    <script src="../_base/base.js" defer></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topo">
+        <a class="marca" href="#" id="marca" aria-label="Rebase, voltar ao início">
+          <svg viewBox="209 224 255 359" aria-hidden="true"><path fill="#2E7D5B" d="M209 224H299L464 389V419L299 583H209L389 404Z" /></svg>
+          rebase<span class="cursor"></span>
+        </a>
+        <span class="eyebrow">Decisão com defesa</span>
+      </header>
+
+      <main>
+        <!-- 1. Entrada -->
+        <div class="tela" id="tela-entrada">
+          <section class="secao pilha">
+            <p class="eyebrow">Erro 2 · decisão sem defesa</p>
+            <h1>Você escolheu certo. Sabe explicar por quê?</h1>
+            <p class="lead">Escreva uma decisão técnica. A ferramenta aponta os buracos e devolve as perguntas que um entrevistador faria.</p>
+            <div class="campo">
+              <label class="pergunta-campo" for="titulo">Qual decisão técnica você tomou e teria de defender numa entrevista?</label>
+              <input class="entrada" id="titulo" type="text" maxlength="120" autocomplete="off" placeholder="Em uma linha" />
+            </div>
+            <div class="pilha-s">
+              <div class="linha">
+                <span class="rotulo">Ou comece por uma destas</span>
+                <span class="selo exemplo">exemplo</span>
+              </div>
+              <div class="chips" id="chips-titulo"></div>
+            </div>
+            <button class="btn bloco" type="button" data-acao="comecar" id="btn-comecar">Começar pelos 5 campos</button>
+            <button class="btn fantasma bloco" type="button" data-acao="exemplo" id="btn-exemplo">Usar um exemplo completo</button>
+            <p class="pequeno mudo">Grátis. Cinco campos curtos, em português ou inglês. Nada sai do seu aparelho.</p>
+          </section>
+          <section class="secao pilha">
+            <p class="eyebrow">O que volta para você</p>
+            <ol class="passos">
+              <li>
+                <div>
+                  <h3>Leitura dos buracos</h3>
+                  <p class="pequeno">Campo por campo: firme, fraco ou faltando. Sem nota.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>As perguntas que viriam</h3>
+                  <p class="pequeno">De 3 a 5, em inglês, com o que cada uma testa.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>Sua resposta montada</h3>
+                  <p class="pequeno">Na ordem em que se fala, com tempo estimado e cronômetro de 90 s.</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+        </div>
+
+        <!-- 2. Escrever: cinco campos em passos -->
+        <div class="tela" id="tela-escrever" hidden>
+          <section class="secao pilha">
+            <div class="decisao-linha">
+              <div class="min0 pilha-s">
+                <div class="linha">
+                  <span class="rotulo">Sua decisão</span>
+                  <span class="selo exemplo" data-selo-exemplo hidden>exemplo</span>
+                </div>
+                <p class="decisao-titulo" id="esc-titulo"></p>
+              </div>
+              <button class="link-btn" type="button" data-acao="ir" data-tela="entrada">Trocar</button>
+            </div>
+            <div class="passos-nav" id="esc-passos" role="group" aria-label="Os cinco campos"></div>
+            <div class="pilha-s">
+              <p class="eyebrow" id="esc-passo"></p>
+              <h2><label for="esc-texto" id="esc-pergunta"></label></h2>
+              <p class="pequeno" id="esc-ajuda"></p>
+            </div>
+            <textarea class="entrada" id="esc-texto" maxlength="1800" placeholder="Português ou inglês"></textarea>
+            <div class="ao-vivo" id="esc-vivo" aria-live="polite"></div>
+            <div class="dupla">
+              <button class="btn claro" type="button" data-acao="voltar-passo" id="esc-voltar">Voltar</button>
+              <button class="btn" type="button" data-acao="avancar-passo" id="esc-avancar">Continuar</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- 3. Leitura por regras -->
+        <div class="tela" id="tela-leitura" hidden></div>
+
+        <!-- 4. As perguntas que viriam -->
+        <div class="tela" id="tela-perguntas" hidden></div>
+
+        <!-- 5. Resposta montada e 6. ligação -->
+        <div class="tela" id="tela-resposta" hidden></div>
+
+        <!-- Treino em voz alta -->
+        <div class="tela" id="tela-treino" hidden>
+          <section class="secao pilha">
+            <div class="entre">
+              <p class="eyebrow">Treino em voz alta · 90 s</p>
+              <button class="link-btn" type="button" data-acao="ir" data-tela="resposta">Voltar</button>
+            </div>
+            <div class="chips" id="t-escolha" role="group" aria-label="Pergunta do treino"></div>
+            <div class="balao-bloco">
+              <p class="rotulo">Entrevistador</p>
+              <p class="balao" lang="en" id="t-pergunta"></p>
+              <p class="pequeno mudo" id="t-testa"></p>
+            </div>
+            <p class="relogio" id="t-relogio" role="timer" aria-label="Tempo restante">1:30</p>
+            <div class="regua-bloco" aria-hidden="true">
+              <div class="regua"><span class="alvo" style="left: 66.667%; width: 33.333%; border-radius: 0 999px 999px 0"></span><span class="cheio" id="t-cheio"></span></div>
+              <div class="regua-legenda"><span style="left: 0">0</span><span style="left: 66.667%">1:00</span><span style="left: 100%">1:30</span></div>
+            </div>
+            <p class="pequeno centro" id="t-status" aria-live="polite"></p>
+            <div class="pilha-s" id="t-botoes"></div>
+            <div class="cartao pilha-s" id="t-resultado" hidden></div>
+            <button class="btn claro bloco" type="button" data-acao="t-cola" id="t-cola-btn" aria-expanded="false">Ver minha resposta (cola)</button>
+            <div class="cartao plano pilha" id="t-cola" hidden></div>
+            <p class="pequeno mudo" id="t-tentativas"></p>
+          </section>
+        </div>
+
+        <footer class="rodape">
+          <div class="entre" id="rodape-rascunho" hidden>
+            <span>Rascunho guardado só neste aparelho.</span>
+            <button class="link-btn" type="button" data-acao="recomecar" id="btn-recomecar">Recomeçar</button>
+          </div>
+          <p>Protótipo da Rebase. Dados de exemplo.</p>
+        </footer>
+      </main>
+
+      <nav class="barra-baixo" id="abas" aria-label="Etapas" hidden>
+        <button type="button" data-acao="ir" data-tela="escrever"><span class="n">01</span>Escrever</button>
+        <button type="button" data-acao="ir" data-tela="leitura"><span class="n">02</span>Leitura</button>
+        <button type="button" data-acao="ir" data-tela="perguntas"><span class="n">03</span>Perguntas</button>
+        <button type="button" data-acao="ir" data-tela="resposta"><span class="n">04</span>Resposta</button>
+      </nav>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var CHAVE = "rebase.decisao-com-defesa.v1";
+        var PPM = 140; /* palavras por minuto, estimativa de fala */
+        var ALVO_MIN = 60;
+        var ALVO_MAX = 90;
+        var TREINO_S = 90;
+        var TELAS = ["entrada", "escrever", "leitura", "perguntas", "resposta", "treino"];
+        var COM_ABAS = { escrever: 1, leitura: 1, perguntas: 1, resposta: 1 };
+
+        var CAMPOS = [
+          {
+            id: "contexto",
+            rotulo: "Contexto",
+            fala: "Contexto, em uma frase",
+            pergunta: "O que estava acontecendo?",
+            ajuda: "Uma frase. O problema que pedia uma decisão, não a história da empresa.",
+          },
+          {
+            id: "alternativas",
+            rotulo: "Alternativas",
+            fala: "Opções",
+            pergunta: "Que alternativas você considerou?",
+            ajuda: "Duas ou três opções reais e por que cada uma saiu.",
+          },
+          {
+            id: "criterio",
+            rotulo: "Critério",
+            fala: "Critério",
+            pergunta: "Por que essa e não as outras?",
+            ajuda: "Diga em que ela ganhava e o que você aceitou perder.",
+          },
+          {
+            id: "resultado",
+            rotulo: "Resultado",
+            fala: "Resultado",
+            pergunta: "O que aconteceu, e como você sabe?",
+            ajuda: "Número relativo (percentual, de quanto para quanto) e de onde ele veio.",
+          },
+          {
+            id: "retro",
+            rotulo: "Retrospecto",
+            fala: "Retrospecto",
+            pergunta: "O que você faria diferente hoje?",
+            ajuda: "Uma coisa concreta. Quem responde \u201cnada\u201d parece não ter olhado para trás.",
+          },
+        ];
+
+        var TITULOS = ["Troquei chamadas síncronas por fila", "Não migrei para microsserviços", "Reescrevi o módulo de cobrança"];
+
+        /* Exemplos fictícios. O primeiro tem buracos de propósito; o segundo é a mesma decisão, firme e em inglês. */
+        var EXEMPLOS = {
+          furado: {
+            titulo: "Troquei chamadas síncronas por fila",
+            campos: {
+              contexto: "O checkout chamava o serviço de nota fiscal de forma síncrona: quando ele ficava lento, o pedido inteiro travava.",
+              alternativas: "Nenhuma, a fila era o caminho óbvio.",
+              criterio: "Escolhemos fila porque é mais escalável e é best practice para esse tipo de integração.",
+              resultado: "Melhorou significativamente. O checkout parou de travar e reduzimos o custo em R$ 40 mil por mês.",
+              retro: "Nada, faria igual.",
+            },
+          },
+          firme: {
+            titulo: "I replaced synchronous calls with a queue",
+            campos: {
+              contexto: "Our checkout called the invoicing service synchronously, so when invoicing slowed down the whole order failed.",
+              alternativas:
+                "I considered three options. Keep the synchronous call and add retries with a circuit breaker: cheaper, but the order still failed while invoicing was down. Add a timeout with a manual fallback: it meant issuing invoices by hand later. Or move invoicing to a queue.",
+              criterio:
+                "I chose the queue because the order no longer depended on invoicing being up. The price was eventual consistency: an invoice could arrive a few minutes late. The business accepted that for invoices, not for payments, which stayed synchronous.",
+              resultado:
+                "Checkout errors caused by invoicing dropped from about 4% of orders to under 0.5%. I compared the four weeks before and after on our error dashboard. Support tickets about failed orders fell by roughly half in the same period.",
+              retro: "I would add a dead letter queue and an alert from day one. We found stuck messages in the second week, by accident.",
+            },
+          },
+        };
+
+        var PERGUNTA_PRINCIPAL = {
+          en: "Tell me about a technical decision you made. Why that choice?",
+          testa: "A pergunta de abertura. Alvo: fechar entre 60 e 90 segundos.",
+        };
+
+        var PERGUNTAS = {
+          "sem-alternativa": { en: "What else did you consider, and why did you rule it out?", testa: "Se foi uma decisão ou a única coisa que você conhecia." },
+          "sem-criterio": { en: "Why this option and not the others?", testa: "Se existe um critério ou só uma preferência." },
+          "criterio-vago": { en: "Better by what measure?", testa: "Se atrás de \u201cmelhor\u201d existe uma medida: latência, custo, prazo, risco." },
+          "criterio-moda": { en: "Why was that the right call for your case, not just in general?", testa: "Se você decidiu pelo seu problema ou pelo que todo mundo faz." },
+          "sem-resultado": { en: "What happened after you shipped it?", testa: "Se você acompanhou o que a decisão causou." },
+          "sem-evidencia": { en: "How do you know it worked?", testa: "Se você mediu ou só acha que deu certo." },
+          "so-nos": { en: "What part of that was yours?", testa: "O que você fez, separado do que o time fez." },
+          "retro-vazio": { en: "Looking back, what would you do differently?", testa: "Se você enxerga o custo da própria escolha." },
+          adverbio: { en: "By how much, exactly?", testa: "Se o advérbio esconde um número." },
+          "valor-absoluto": { en: "How big is that relative to the total?", testa: "Se o número impressiona em proporção, não em valor solto." },
+          "alternativa-sem-descarte": { en: "Why did you rule those options out?", testa: "Se você sabe o preço de cada opção que descartou." },
+          "contexto-faltando": { en: "What problem were you actually solving?", testa: "Se a decisão respondia a um problema real." },
+          "contexto-longo": { en: "Can you give me the short version?", testa: "Se você chega na decisão antes de perder quem ouve." },
+        };
+        var ORDEM_PERGUNTAS = ["sem-alternativa", "sem-criterio", "criterio-vago", "criterio-moda", "sem-resultado", "sem-evidencia", "so-nos", "retro-vazio", "adverbio", "valor-absoluto", "alternativa-sem-descarte", "contexto-faltando", "contexto-longo"];
+        var RESERVA = [
+          { en: "What would have made you pick the other option?", testa: "Se você conhece o limite da própria decisão." },
+          { en: "What did this decision cost you?", testa: "Se você enxerga o preço do que escolheu." },
+          { en: "Who disagreed with you, and how did you handle it?", testa: "Como você sustenta a escolha quando alguém discorda." },
+        ];
+
+        /* ---------------------------------------------------------------- */
+        /* Regras de leitura                                                 */
+        /* ---------------------------------------------------------------- */
+
+        /* Minúsculas e sem acento, mantendo o mesmo tamanho do original para os índices baterem. */
+        function norm(s) {
+          var o = "";
+          for (var i = 0; i < s.length; i++) {
+            var c = s[i].toLowerCase();
+            if (c === "\u2019" || c === "\u2018") c = "'";
+            var d = c.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            o += d.length === 1 ? d : c.length === 1 ? c : " ";
+          }
+          return o;
+        }
+        function achar(re, n) {
+          var r = [];
+          var m;
+          re.lastIndex = 0;
+          while ((m = re.exec(n))) {
+            if (m[0].length === 0) {
+              re.lastIndex++;
+              continue;
+            }
+            r.push({ i: m.index, f: m.index + m[0].length });
+          }
+          return r;
+        }
+        function aparar(n, i, f) {
+          while (i < f && /\s/.test(n[i])) i++;
+          while (f > i && /\s/.test(n[f - 1])) f--;
+          return { i: i, f: f };
+        }
+        function frases(n) {
+          var r = [];
+          var ini = 0;
+          var re = /[.!?;](?=\s|$)|\n/g;
+          var m;
+          while ((m = re.exec(n))) {
+            var fim = m.index + 1;
+            if (n.slice(ini, fim).replace(/[\s.!?;]/g, "")) r.push(aparar(n, ini, fim));
+            ini = fim;
+          }
+          if (n.slice(ini).replace(/[\s.!?;]/g, "")) r.push(aparar(n, ini, n.length));
+          return r;
+        }
+        function fraseDe(n, pos) {
+          var fs = frases(n);
+          for (var i = 0; i < fs.length; i++) if (pos >= fs[i].i && pos < fs[i].f) return fs[i];
+          return { i: 0, f: n.length };
+        }
+        function palavras(s) {
+          var t = (s || "").trim();
+          return t ? t.split(/\s+/).length : 0;
+        }
+        function literal(orig, t) {
+          return "\u201c" + orig.slice(t.i, t.f).replace(/\s+/g, " ").trim().replace(/[.,;:!?]+$/, "") + "\u201d";
+        }
+        function listaLiteral(orig, ts) {
+          var vistos = {};
+          var r = [];
+          ts.forEach(function (t) {
+            var l = literal(orig, t);
+            var k = l.toLowerCase();
+            if (!vistos[k]) {
+              vistos[k] = 1;
+              r.push(l);
+            }
+          });
+          return r.join(", ");
+        }
+        function semSobreposicao(ts) {
+          var r = [];
+          ts.slice()
+            .sort(function (a, b) {
+              return a.i - b.i || b.f - a.f;
+            })
+            .forEach(function (t) {
+              if (!r.length || t.i >= r[r.length - 1].f) r.push(t);
+            });
+          return r;
+        }
+
+        var RE_SEM_ALT = [
+          /^\s*(?:nenhuma?|none|nada|nothing|n\/a|nope)(?=\s*(?:[.,;!:]|$))/g,
+          /^\s*(?:nao|no)\s*[.,;!]?\s*$/g,
+          /\bnenhuma? (?:outra |alternativa|opcao)/g,
+          /\bnao (?:considerei|consideramos|avaliei|avaliamos|olhei|olhamos|pensei|pensamos|cogitei|cogitamos)(?: em)? (?:nenhuma?|outr[ao]s?|alternativas?|nada|opcoes|opcao)/g,
+          /\bnao (?:tinha|havia|existia|tive|tivemos|teve) (?:outra|alternativa|opcao|escolha|nenhuma)/g,
+          /\bsem alternativas?\b/g,
+          /\bunica (?:opcao|saida|alternativa|escolha)\b/g,
+          /\b(?:caminho|escolha|opcao|saida) (?:mais )?obvi[ao]\b/g,
+          /\bno (?:other |real )?(?:alternatives?|options?|choice)\b/g,
+          /\b(?:didn't|did not|didnt) (?:really )?(?:consider|evaluate|look at)\b/g,
+          /\bonly (?:option|choice|way)\b/g,
+          /\bobvious (?:choice|path|option|way)\b/g,
+          /\bno[- ]brainer\b/g,
+        ];
+        var RE_DESCARTE =
+          /\b(?:porque|pois|mas|porem|so que|ja que|descart\w+|rejeit\w+|exigi\w+|custa\w+|custo|cara?|lent[oa]|demora\w+|arriscad\w+|risco|nao (?:resolv|dava|cab|escal|atend|valia|cobr)\w*|because|but|however|ruled out|rejected|too \w+|would|wouldn't|didn't|couldn't|cost|costly|risky?|slower|expensive|though|although|since|instead|meant|still)\b/g;
+        var RE_VAGO_MODA =
+          /\b(?:best practices?|boas? praticas?|(?:mais |more )?modern[oa]?s?|padrao (?:de|do) mercado|industry[- ]standard|estado da arte|state of the art|todo mundo usa|everyone (?:uses|is using)|future[- ]proof|a prova de futuro|na moda|hype)\b/g;
+        var RE_VAGO_COMP =
+          /\b(?:melhor(?:es)?|better|best|mais escalave(?:l|is)|more scalable|mais robust[oa]s?|more robust|mais performatic[oa]s?|mais eficientes?|more efficient|superior(?:es)?|mais adequad[oa]s?|mais flexive(?:l|is)|more flexible|mais limp[oa]s?|cleaner|mais elegantes?|more elegant|fazia mais sentido|faz mais sentido|made more sense|makes more sense)\b/g;
+        var RE_QUALIFICA_PERTO = /^\W*(?:\w+\W+)?(?:em|in|at|on|no|na|nos|nas)\b/;
+        var RE_QUALIFICA_DEPOIS = /\b(?:porque|pois|ja que|because|since)\b/;
+        var RE_RELATIVO = [
+          /\bde (?:\w+ ){0,2}?\d+(?:[.,]\d+)*\s?%?(?: \w+){0,4}? (?:para|pra) (?:\w+ ){0,2}?\d+(?:[.,]\d+)*(?:\s?%| ?(?:ms|s|min|h)\b)?/g,
+          /\bfrom (?:\w+ ){0,2}?\d+(?:[.,]\d+)*\s?%?(?: \w+){0,4}? to (?:\w+ ){0,2}?\d+(?:[.,]\d+)*(?:\s?%| ?(?:ms|s|min|h)\b)?/g,
+          /\d+(?:[.,]\d+)*\s?%/g,
+          /\b\d+(?:[.,]\d+)*\s?(?:x|vezes|times)\b/g,
+          /\b(?:pela metade|metade|dobro|dobrou|dobramos|dobrei|triplic\w+|um terco|dois tercos|um quarto|halved|half|doubled|tripled|a third|two thirds|a quarter|zerou|zeramos|zerei)\b/g,
+        ];
+        var RE_MEDIU =
+          /\b(?:medi|medimos|mediu|medido|medicao|medicoes|medindo|comparei|comparamos|comparando|comparacao|painel|paineis|dashboards?|metricas?|monitoramento|graficos?|logs?|p9[059]|antes e depois|testes? de carga|testes? a\/b|benchmarks?|measured|measuring|compared|comparing|tracked|tracking|metrics?|before and after|load tests?|a\/b tests?)\b/g;
+        var RE_VALOR =
+          /(?:r\$|us\$|u\$s?|\$|\u20ac|\u00a3|\b(?:usd|brl|eur)\b)\s?\d+(?:[.,]\d+)*(?:\s?(?:mil|k|kk|mi|mm|m|milhao|milhoes|bilhao|bilhoes|bi|million|billion|thousand)\b)?|\b\d+(?:[.,]\d+)*\s?(?:mil|k|milhao|milhoes|bilhao|bilhoes|million|billion|thousand)?\s(?:de\s)?(?:reais|dolares|euros|dollars|bucks)\b/g;
+        var RE_ADVERBIO =
+          /\b(?:significativamente|drasticamente|consideravelmente|extremamente|enormemente|absurdamente|incrivelmente|radicalmente|massivamente|substancialmente|imensamente|brutalmente|expressivamente|dramaticamente|significantly|drastically|dramatically|massively|hugely|tremendously|incredibly|substantially|greatly|vastly|considerably|enormously|radically)\b/g;
+        var RE_RETRO_NADA = [
+          /^\s*(?:nada|nothing|n\/a|none|nope|nao|no)\b[^a-z0-9]*$/g,
+          /^\s*(?:nada|nothing)\b[^.!?\n]{0,50}/g,
+          /\b(?:faria|fariamos) (?:tudo |exatamente )?(?:igual|o mesmo|a mesma coisa|de novo)\b/g,
+          /\bnao (?:mudaria|mudariamos|faria|fariamos|trocaria|alteraria) nada\b/g,
+          /\b(?:wouldn't|would not|wouldnt) change (?:a thing|anything)\b/g,
+          /\b(?:i'd|i would|we'd|we would) do (?:it )?(?:all )?(?:the same|again)\b/g,
+          /\bnothing (?:really|at all|different)\b/g,
+        ];
+        var RE_SINGULAR =
+          /\b(?:eu|meus?|minhas?|mim|comigo|i|my|mine|myself|me)\b|\b[a-z]{2,}ei\b|\b(?:decidi|medi|escolhi|defini|sugeri|propus|fiz|conduzi|reduzi|pedi|assumi|abri|segui|escrevi|percebi|entendi|aprendi|li|discuti|convenci|construi|dividi|resolvi|mantive|tive|fui|pus|quis|trouxe|descobri|corrigi|movi|insisti|investi|garanti|cumpri|consegui|preferi|inseri|transferi|converti|defendi|respondi|atendi|sou|dei|sei|vim|parti|subi)\b/g;
+        var NAO_SINGULAR = /^(?:sensei|nisei|ponei|joquei|hoquei|volei)$/;
+        var RE_PLURAL = /\b(?:a gente|noss[oa]s?|we(?:'(?:re|ve|d|ll))?|ours?)\b|\bus\b(?!\$)|\b[a-z]{2,}(?:amos|emos|imos)\b|\b(?:vamos|fomos|somos|temos|vimos)\b/g;
+        var NAO_PLURAL = /^(?:ultimos|proximos|minimos|maximos|otimos|pessimos|extremos|supremos|legitimos|intimos|decimos|centesimos|milesimos|anonimos|sinonimos|emprestimos|acrescimos|gramos|reclamos|tramos|algoritimos)$/;
+        var RE_NOS = /(^|[^a-z\u00e0-\u00ff])(nós)(?![a-z\u00e0-\u00ff])/g;
+
+        function acharVarios(lista, n) {
+          var r = [];
+          lista.forEach(function (re) {
+            r = r.concat(achar(re, n));
+          });
+          return semSobreposicao(r);
+        }
+        function acharSingular(n) {
+          return achar(RE_SINGULAR, n).filter(function (t) {
+            return !NAO_SINGULAR.test(n.slice(t.i, t.f));
+          });
+        }
+        function acharPlural(orig, n) {
+          var r = achar(RE_PLURAL, n).filter(function (t) {
+            return !NAO_PLURAL.test(n.slice(t.i, t.f));
+          });
+          var baixo = orig.toLowerCase();
+          if (baixo.length === orig.length) {
+            var m;
+            RE_NOS.lastIndex = 0;
+            while ((m = RE_NOS.exec(baixo))) r.push({ i: m.index + m[1].length, f: m.index + m[0].length });
+          }
+          return semSobreposicao(r);
+        }
+
+        function analisar(dados) {
+          var O = {};
+          var N = {};
+          var res = { campos: {}, buracos: [] };
+          CAMPOS.forEach(function (c) {
+            O[c.id] = String((dados && dados[c.id]) || "");
+            N[c.id] = norm(O[c.id]);
+            res.campos[c.id] = { estado: "firme", itens: [], marcas: [] };
+          });
+          function vazio(id) {
+            return !N[id].trim();
+          }
+          function buraco(campo, id, estado, titulo, texto, trechos) {
+            var b = { id: id, campo: campo, estado: estado, titulo: titulo, texto: texto, trechos: trechos || [] };
+            res.campos[campo].itens.push(b);
+            res.buracos.push(b);
+            b.trechos.forEach(function (t) {
+              res.campos[campo].marcas.push({ i: t.i, f: t.f, tipo: "furo" });
+            });
+            return b;
+          }
+          function firme(campo, titulo, texto, trechos) {
+            res.campos[campo].itens.push({ id: "ok", campo: campo, estado: "firme", titulo: titulo, texto: texto, trechos: trechos || [] });
+            (trechos || []).forEach(function (t) {
+              res.campos[campo].marcas.push({ i: t.i, f: t.f, tipo: "ok" });
+            });
+          }
+          var t;
+          var fs;
+
+          /* Contexto */
+          if (vazio("contexto")) {
+            buraco("contexto", "contexto-faltando", "faltando", "Sem contexto", "Sem o problema na frente, a decisão parece gosto pessoal.");
+          } else {
+            fs = frases(N.contexto);
+            var pc = palavras(O.contexto);
+            if (pc > 45 || fs.length > 2) {
+              t = fs.length > 1 ? [{ i: fs[1].i, f: fs[fs.length - 1].f }] : [];
+              buraco("contexto", "contexto-longo", "fraco", "Contexto longo", pc + " palavras em " + fs.length + (fs.length === 1 ? " frase" : " frases") + ". Na fala, o contexto cabe em uma frase. O resto come o tempo da evidência.", t);
+            } else {
+              firme("contexto", "Contexto curto", pc + (pc === 1 ? " palavra" : " palavras") + ". Cabe em uma frase falada.");
+            }
+          }
+
+          /* Alternativas */
+          if (vazio("alternativas")) {
+            buraco("alternativas", "sem-alternativa", "faltando", "Nenhuma alternativa citada", "Sem opção descartada, a escolha parece a única coisa que você conhecia.");
+          } else {
+            t = acharVarios(RE_SEM_ALT, N.alternativas);
+            if (t.length) {
+              buraco("alternativas", "sem-alternativa", "faltando", "Nenhuma alternativa citada", "Você escreveu " + listaLiteral(O.alternativas, t) + ". Quem entrevista ouve que não houve decisão, só execução.", t);
+            } else {
+              t = achar(RE_DESCARTE, N.alternativas);
+              if (!t.length) {
+                fs = frases(N.alternativas);
+                buraco("alternativas", "alternativa-sem-descarte", "fraco", "Opção sem motivo de descarte", "Você cita a opção, mas não diz por que ela saiu.", fs.length ? [fs[0]] : []);
+              } else {
+                firme("alternativas", "Opções com descarte", "Você cita opções e dá sinal de por que saíram (" + listaLiteral(O.alternativas, t.slice(0, 2)) + ").", t.slice(0, 2));
+              }
+            }
+          }
+
+          /* Critério */
+          if (vazio("criterio")) {
+            buraco("criterio", "sem-criterio", "faltando", "Sem critério", "Falta o porquê: em que essa opção ganhava das outras.");
+          } else {
+            var moda = achar(RE_VAGO_MODA, N.criterio);
+            var comp = achar(RE_VAGO_COMP, N.criterio).filter(function (x) {
+              for (var k = 0; k < moda.length; k++) if (x.i < moda[k].f && x.f > moda[k].i) return false;
+              var fr = fraseDe(N.criterio, x.i);
+              var resto = N.criterio.slice(x.f, fr.f);
+              if (RE_QUALIFICA_PERTO.test(resto)) return false;
+              if (RE_QUALIFICA_DEPOIS.test(resto)) return false;
+              if (/\d/.test(N.criterio.slice(fr.i, fr.f))) return false;
+              return true;
+            });
+            if (comp.length) {
+              buraco("criterio", "criterio-vago", "fraco", "Critério vago", listaLiteral(O.criterio, comp) + " não diz em quê. Dê a medida: latência, custo, prazo, risco.", comp);
+            }
+            if (moda.length) {
+              buraco("criterio", "criterio-moda", "fraco", "Critério emprestado", listaLiteral(O.criterio, moda) + " vale para qualquer projeto. Diga o que isso resolvia no seu caso.", moda);
+            }
+            if (!comp.length && !moda.length) {
+              firme("criterio", "Critério sem termo vago", "Nenhum \u201cmelhor\u201d, \u201cmais moderno\u201d ou \u201cbest practice\u201d solto.");
+            }
+          }
+
+          /* Resultado */
+          if (vazio("resultado")) {
+            buraco("resultado", "sem-resultado", "faltando", "Sem resultado", "Sem resultado, quem ouve não tem como julgar a decisão.");
+          } else {
+            var rel = acharVarios(RE_RELATIVO, N.resultado);
+            var med = achar(RE_MEDIU, N.resultado);
+            var ev = semSobreposicao(rel.concat(med));
+            if (!ev.length) {
+              fs = frases(N.resultado);
+              buraco("resultado", "sem-evidencia", "fraco", "Resultado sem evidência", "Nenhum número relativo e nenhum sinal de como você soube (medi, comparei, o painel mostrava).", fs.length ? [fs[0]] : []);
+            } else {
+              firme("resultado", "Evidência encontrada", listaLiteral(O.resultado, ev.slice(0, 3)) + ".", ev);
+            }
+          }
+
+          /* Retrospecto */
+          if (vazio("retro")) {
+            buraco("retro", "retro-vazio", "faltando", "Retrospecto vazio", "Quem não mudaria nada parece não ter olhado para trás.");
+          } else {
+            t = acharVarios(RE_RETRO_NADA, N.retro);
+            if (t.length && palavras(O.retro) <= 12) {
+              buraco("retro", "retro-vazio", "faltando", "Retrospecto que diz \u201cnada\u201d", "Você escreveu " + literal(O.retro, { i: 0, f: O.retro.length }) + ". Quem não mudaria nada parece não ter olhado para trás.", t);
+            } else {
+              firme("retro", "Retrospecto concreto", "Você aponta o que mudaria.");
+            }
+          }
+
+          /* Em qualquer campo: advérbio de enfeite e valor absoluto */
+          CAMPOS.forEach(function (c) {
+            if (vazio(c.id)) return;
+            var adv = achar(RE_ADVERBIO, N[c.id]);
+            if (adv.length) buraco(c.id, "adverbio", "fraco", "Advérbio de enfeite", listaLiteral(O[c.id], adv) + " ocupa o lugar de um número. Diga quanto.", adv);
+            var val = achar(RE_VALOR, N[c.id]);
+            if (val.length) buraco(c.id, "valor-absoluto", "fraco", "Valor absoluto", listaLiteral(O[c.id], val) + ": o método evita valor absoluto de receita ou custo. Troque por relativo (percentual, de quanto para quanto).", val);
+          });
+
+          /* No conjunto: só "nós", nunca "eu" */
+          var temEu = false;
+          var plurais = {};
+          CAMPOS.forEach(function (c) {
+            if (acharSingular(N[c.id]).length) temEu = true;
+            plurais[c.id] = acharPlural(O[c.id], N[c.id]);
+          });
+          if (!temEu) {
+            var ordem = ["alternativas", "criterio", "resultado", "retro", "contexto"];
+            for (var k = 0; k < ordem.length; k++) {
+              if (plurais[ordem[k]].length) {
+                buraco(ordem[k], "so-nos", "fraco", "Só \u201cnós\u201d, nunca \u201ceu\u201d", "Aparece " + listaLiteral(O[ordem[k]], plurais[ordem[k]].slice(0, 3)) + " e em nenhum campo aparece \u201ceu\u201d. Não dá para saber o que foi seu.", plurais[ordem[k]]);
+                break;
+              }
+            }
+          }
+
+          /* Estado de cada campo: o pior dos itens */
+          var conta = { firme: 0, fraco: 0, faltando: 0 };
+          CAMPOS.forEach(function (c) {
+            var r = res.campos[c.id];
+            var e = "firme";
+            r.itens.forEach(function (it) {
+              if (it.estado === "faltando") e = "faltando";
+              else if (it.estado === "fraco" && e !== "faltando") e = "fraco";
+            });
+            r.estado = e;
+            conta[e]++;
+          });
+          res.conta = conta;
+          return res;
+        }
+
+        /* De 3 a 5 perguntas, na ordem em que apertam mais. */
+        function gerarPerguntas(leitura) {
+          var r = [];
+          var usados = {};
+          var rotulos = {};
+          CAMPOS.forEach(function (c) {
+            rotulos[c.id] = c.rotulo;
+          });
+          ORDEM_PERGUNTAS.forEach(function (id) {
+            if (r.length >= 5 || usados[id]) return;
+            if (id === "criterio-moda" && usados["criterio-vago"]) return;
+            for (var i = 0; i < leitura.buracos.length; i++) {
+              var b = leitura.buracos[i];
+              if (b.id === id) {
+                usados[id] = 1;
+                r.push({ id: id, en: PERGUNTAS[id].en, testa: PERGUNTAS[id].testa, origem: rotulos[b.campo] + " · " + b.estado, estado: b.estado, campo: b.campo });
+                break;
+              }
+            }
+          });
+          for (var k = 0; r.length < 3 && k < RESERVA.length; k++) {
+            r.push({ id: "reserva-" + k, en: RESERVA[k].en, testa: RESERVA[k].testa, origem: "costuma vir de qualquer jeito", estado: "", campo: "" });
+          }
+          return r;
+        }
+
+        function montar(dados, leitura) {
+          var partes = [];
+          var total = 0;
+          var maior = null;
+          CAMPOS.forEach(function (c) {
+            var txt = String((dados && dados[c.id]) || "").trim();
+            var n = palavras(txt);
+            total += n;
+            var p = { id: c.id, rotulo: c.rotulo, fala: c.fala, texto: txt, palavras: n, estado: leitura.campos[c.id].estado };
+            if (!maior || n > maior.palavras) maior = p;
+            partes.push(p);
+          });
+          var segundos = Math.round((total / PPM) * 60);
+          var faixa = total === 0 ? "vazio" : segundos < ALVO_MIN ? "curto" : segundos <= ALVO_MAX ? "alvo" : "longo";
+          return { partes: partes, palavras: total, segundos: segundos, faixa: faixa, maior: maior };
+        }
+
+        function textoFalado(m) {
+          return m.partes
+            .map(function (p) {
+              return p.texto ? p.texto : "[falta: " + p.rotulo.toLowerCase() + "]";
+            })
+            .join("\n\n");
+        }
+
+        function mmss(s) {
+          s = Math.max(0, Math.round(s));
+          return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+        }
+
+        function emLinha(s) {
+          return String(s).replace(/\s+/g, " ").trim();
+        }
+
+        function markdown(titulo, dados) {
+          var l = analisar(dados);
+          var m = montar(dados, l);
+          var ps = gerarPerguntas(l);
+          var hoje = new Date();
+          var data = hoje.getFullYear() + "-" + String(hoje.getMonth() + 1).padStart(2, "0") + "-" + String(hoje.getDate()).padStart(2, "0");
+          var o = [];
+          o.push("# Decisão: " + (emLinha(titulo) || "sem título"));
+          o.push("");
+          o.push("Gerado em " + data + " no protótipo Decisão com defesa, da Rebase. Leitura por regras fixas, sem IA: confira antes de levar para o Núcleo.");
+          o.push("");
+          o.push("## Confirmado");
+          o.push("");
+          var algum = false;
+          m.partes.forEach(function (p) {
+            if (p.estado === "firme" && p.texto) {
+              o.push("- " + p.rotulo + ": " + emLinha(p.texto));
+              algum = true;
+            }
+          });
+          if (!algum) o.push("- (nenhum campo firme ainda)");
+          o.push("");
+          o.push("## Pendentes");
+          o.push("");
+          algum = false;
+          m.partes.forEach(function (p) {
+            if (p.estado === "firme") return;
+            algum = true;
+            o.push("- " + p.rotulo + " [" + p.estado + "]: " + (p.texto ? emLinha(p.texto) : "(vazio)"));
+            l.campos[p.id].itens.forEach(function (it) {
+              if (it.estado !== "firme") o.push("  - " + it.titulo + ". " + it.texto);
+            });
+          });
+          if (!algum) o.push("- (nenhum buraco encontrado pelas regras)");
+          o.push("");
+          o.push("## Referências");
+          o.push("");
+          o.push("Perguntas para treinar em voz alta:");
+          o.push("");
+          ps.forEach(function (p, i) {
+            o.push(i + 1 + ". " + p.en + " (testa: " + p.testa.replace(/\.$/, "") + ")");
+          });
+          o.push("");
+          o.push("## Resposta montada");
+          o.push("");
+          o.push(m.palavras + " palavras, cerca de " + mmss(m.segundos) + " de fala a " + PPM + " palavras por minuto. Alvo: de " + ALVO_MIN + " a " + ALVO_MAX + " segundos.");
+          o.push("");
+          o.push(textoFalado(m));
+          o.push("");
+          return o.join("\n");
+        }
+
+        /* ---------------------------------------------------------------- */
+        /* Estado e rascunho                                                 */
+        /* ---------------------------------------------------------------- */
+
+        function novoEstado() {
+          return { titulo: "", campos: { contexto: "", alternativas: "", criterio: "", resultado: "", retro: "" }, tela: "entrada", passo: 0, exemplo: "", tentativas: [] };
+        }
+        var E = novoEstado();
+
+        function carregar() {
+          try {
+            var s = localStorage.getItem(CHAVE);
+            if (!s) return;
+            var o = JSON.parse(s);
+            if (!o || typeof o !== "object") return;
+            var n = novoEstado();
+            n.titulo = String(o.titulo || "");
+            CAMPOS.forEach(function (c) {
+              n.campos[c.id] = String((o.campos && o.campos[c.id]) || "");
+            });
+            n.tela = TELAS.indexOf(o.tela) >= 0 ? o.tela : "entrada";
+            if (n.tela === "treino") n.tela = "resposta";
+            n.passo = Math.min(4, Math.max(0, Number(o.passo) || 0));
+            n.exemplo = o.exemplo === "furado" || o.exemplo === "firme" ? o.exemplo : "";
+            n.tentativas = Array.isArray(o.tentativas) ? o.tentativas.slice(-5) : [];
+            E = n;
+          } catch (e) {
+            /* sem rascunho: segue vazio */
+          }
+        }
+        function salvar() {
+          try {
+            localStorage.setItem(CHAVE, JSON.stringify(E));
+          } catch (e) {
+            /* sem armazenamento: o rascunho vale só enquanto a página estiver aberta */
+          }
+        }
+        function temRascunho() {
+          if (E.titulo.trim()) return true;
+          return CAMPOS.some(function (c) {
+            return E.campos[c.id].trim();
+          });
+        }
+
+        /* ---------------------------------------------------------------- */
+        /* Tela                                                              */
+        /* ---------------------------------------------------------------- */
+
+        function $(id) {
+          return document.getElementById(id);
+        }
+        function esc(s) {
+          return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+        function chipEstado(e) {
+          return '<span class="estado ' + e + '">' + e + "</span>";
+        }
+        function seloExemplo() {
+          return E.exemplo ? ' <span class="selo exemplo">exemplo</span>' : "";
+        }
+        function destacar(texto, marcas) {
+          /* O trecho mais curto ganha; o mais longo fica com o que sobra em volta. */
+          var ms = marcas
+            .filter(function (m) {
+              return m.f > m.i;
+            })
+            .sort(function (a, b) {
+              return a.f - a.i - (b.f - b.i) || (a.tipo === "furo" ? 0 : 1) - (b.tipo === "furo" ? 0 : 1);
+            });
+          var aceitas = [];
+          ms.forEach(function (m) {
+            var pedacos = [{ i: m.i, f: m.f }];
+            aceitas.forEach(function (a) {
+              var novo = [];
+              pedacos.forEach(function (p) {
+                if (a.f <= p.i || a.i >= p.f) novo.push(p);
+                else {
+                  if (a.i > p.i) novo.push({ i: p.i, f: a.i });
+                  if (a.f < p.f) novo.push({ i: a.f, f: p.f });
+                }
+              });
+              pedacos = novo;
+            });
+            pedacos.forEach(function (p) {
+              while (p.i < p.f && /[\s.,;:!?]/.test(texto[p.i])) p.i++;
+              while (p.f > p.i && /\s/.test(texto[p.f - 1])) p.f--;
+              if (p.f > p.i && /[^\s.,;:!?]/.test(texto.slice(p.i, p.f))) aceitas.push({ i: p.i, f: p.f, tipo: m.tipo });
+            });
+          });
+          aceitas.sort(function (a, b) {
+            return a.i - b.i;
+          });
+          var o = "";
+          var pos = 0;
+          aceitas.forEach(function (m) {
+            o += esc(texto.slice(pos, m.i)) + '<mark class="' + m.tipo + '">' + esc(texto.slice(m.i, m.f)) + "</mark>";
+            pos = m.f;
+          });
+          return o + esc(texto.slice(pos));
+        }
+
+        function ir(tela, semRolar) {
+          if (TELAS.indexOf(tela) < 0) tela = "entrada";
+          if (E.tela === "treino" && tela !== "treino") pararRelogio();
+          desfazerPedido();
+          E.tela = tela;
+          TELAS.forEach(function (t) {
+            $("tela-" + t).hidden = t !== tela;
+          });
+          $("abas").hidden = !COM_ABAS[tela];
+          Array.prototype.forEach.call(document.querySelectorAll("#abas button"), function (b) {
+            if (b.getAttribute("data-tela") === tela) b.setAttribute("aria-current", "page");
+            else b.removeAttribute("aria-current");
+          });
+          desenhar();
+          salvar();
+          if (!semRolar) window.scrollTo({ top: 0, behavior: "instant" });
+        }
+
+        function desenhar() {
+          $("rodape-rascunho").hidden = !temRascunho();
+          Array.prototype.forEach.call(document.querySelectorAll("[data-selo-exemplo]"), function (n) {
+            n.hidden = !E.exemplo;
+          });
+          if (E.tela === "entrada") desenharEntrada();
+          else if (E.tela === "escrever") desenharEscrever();
+          else if (E.tela === "leitura") desenharLeitura();
+          else if (E.tela === "perguntas") desenharPerguntas();
+          else if (E.tela === "resposta") desenharResposta();
+          else if (E.tela === "treino") desenharTreino();
+        }
+
+        /* 1. Entrada */
+        function desenharEntrada() {
+          var campo = $("titulo");
+          if (campo.value !== E.titulo) campo.value = E.titulo;
+          $("chips-titulo").innerHTML = TITULOS.map(function (t, i) {
+            return '<button class="chip" type="button" data-acao="titulo-exemplo" data-n="' + i + '" aria-pressed="' + (E.titulo === t ? "true" : "false") + '">' + esc(t) + "</button>";
+          }).join("");
+          $("btn-comecar").textContent = temCampos() ? "Continuar nos 5 campos" : "Começar pelos 5 campos";
+        }
+        function temCampos() {
+          return CAMPOS.some(function (c) {
+            return E.campos[c.id].trim();
+          });
+        }
+
+        /* 2. Escrever */
+        function desenharEscrever() {
+          var c = CAMPOS[E.passo];
+          $("esc-titulo").textContent = E.titulo || "Sem título";
+          $("esc-passos").innerHTML = CAMPOS.map(function (x, i) {
+            return (
+              '<button type="button" data-acao="passo" data-n="' +
+              i +
+              '" class="' +
+              (E.campos[x.id].trim() ? "cheio" : "") +
+              '"' +
+              (i === E.passo ? ' aria-current="step"' : "") +
+              ' aria-label="Campo ' +
+              (i + 1) +
+              ": " +
+              x.rotulo +
+              (E.campos[x.id].trim() ? ", preenchido" : ", vazio") +
+              '">' +
+              (i + 1) +
+              "</button>"
+            );
+          }).join("");
+          $("esc-passo").textContent = "Campo " + (E.passo + 1) + " de 5 · " + c.rotulo;
+          $("esc-pergunta").textContent = c.pergunta;
+          $("esc-ajuda").textContent = c.ajuda;
+          var ta = $("esc-texto");
+          if (ta.value !== E.campos[c.id]) ta.value = E.campos[c.id];
+          ajustarAltura(ta);
+          $("esc-voltar").textContent = E.passo === 0 ? "Início" : "Voltar";
+          $("esc-avancar").textContent = E.passo === 4 ? "Ler minha decisão" : "Continuar";
+          desenharAoVivo();
+        }
+        function ajustarAltura(ta) {
+          ta.style.height = "auto";
+          ta.style.height = Math.min(Math.max(ta.scrollHeight + 2, 168), 420) + "px";
+        }
+        function desenharAoVivo() {
+          var c = CAMPOS[E.passo];
+          var alvo = $("esc-vivo");
+          var txt = E.campos[c.id];
+          if (!txt.trim()) {
+            alvo.innerHTML = '<span></span><p class="mudo">Pode pular. Campo vazio entra na leitura como faltando.</p>';
+            return;
+          }
+          var r = analisar(E.campos).campos[c.id];
+          var primeiro =
+            r.itens.filter(function (it) {
+              return it.estado !== "firme";
+            })[0] || r.itens[0];
+          var n = palavras(txt);
+          alvo.innerHTML = chipEstado(r.estado) + "<p><strong>" + esc(primeiro.titulo) + ".</strong> " + esc(primeiro.texto) + ' <span class="mudo">' + n + (n === 1 ? " palavra." : " palavras.") + "</span></p>";
+          Array.prototype.forEach.call(document.querySelectorAll("#esc-passos button"), function (b, i) {
+            b.classList.toggle("cheio", !!E.campos[CAMPOS[i].id].trim());
+          });
+        }
+
+        /* 3. Leitura */
+        function desenharLeitura() {
+          var l = analisar(E.campos);
+          var h = "";
+          h += '<section class="secao pilha">';
+          h += '<div class="entre"><p class="eyebrow">Leitura por regras · sem nota</p>' + (E.exemplo ? '<span class="selo exemplo">exemplo</span>' : "") + "</div>";
+          h += "<h2>Onde a sua defesa tem buraco</h2>";
+          h += '<p class="decisao-titulo">' + esc(E.titulo || "Sem título") + "</p>";
+          h += '<div class="conta" id="conta">';
+          ["firme", "fraco", "faltando"].forEach(function (e) {
+            h += '<div><p class="numero" data-conta="' + e + '">' + l.conta[e] + "</p>" + chipEstado(e) + "</div>";
+          });
+          h += "</div>";
+          h += '<p class="pequeno mudo">Contagem de campos, de 5. São regras fixas, sem IA: podem errar. Se a regra marcou o que está firme, confie em você.</p>';
+          h += "</section>";
+
+          h += '<section class="secao pilha">';
+          if (!l.buracos.length) {
+            h += '<div class="cartao verde pilha-s"><h3>As regras não acharam buraco.</h3><p class="pequeno">Isso não é resposta perfeita. O teste de verdade é dizer em voz alta, em 90 segundos.</p></div>';
+          }
+          CAMPOS.forEach(function (c, i) {
+            var r = l.campos[c.id];
+            var txt = E.campos[c.id];
+            h += '<article class="cartao pilha-s campo-lido" data-campo="' + c.id + '" data-estado="' + r.estado + '">';
+            h += '<div class="entre"><h3>' + (i + 1) + ". " + esc(c.rotulo) + "</h3>" + chipEstado(r.estado) + "</div>";
+            if (txt.trim()) h += '<p class="citacao">' + destacar(txt, r.marcas) + "</p>";
+            else h += '<p class="citacao vazia">Campo vazio.</p>';
+            h += '<ul class="achados">';
+            r.itens.forEach(function (it) {
+              h += '<li data-buraco="' + it.id + '">' + chipEstado(it.estado) + "<div><strong>" + esc(it.titulo) + ".</strong> " + esc(it.texto) + "</div></li>";
+            });
+            h += "</ul>";
+            if (r.estado !== "firme") h += '<div><button class="btn claro p" type="button" data-acao="corrigir" data-n="' + i + '">' + (txt.trim() ? "Corrigir este campo" : "Escrever este campo") + "</button></div>";
+            h += "</article>";
+          });
+          if (E.exemplo === "furado") {
+            h += '<div class="cartao terra pilha-s"><p class="pequeno">Este exemplo tem buracos de propósito. A mesma decisão, com os buracos fechados e já em inglês:</p><button class="btn claro bloco" type="button" data-acao="trocar-exemplo" data-para="firme">Ver a versão firme</button></div>';
+          } else if (E.exemplo === "firme") {
+            h += '<div class="cartao verde pilha-s"><p class="pequeno">Esta é a versão firme do exemplo, em inglês.</p><button class="btn claro bloco" type="button" data-acao="trocar-exemplo" data-para="furado">Voltar à versão com buracos</button></div>';
+          }
+          h += '<button class="btn bloco" type="button" data-acao="ir" data-tela="perguntas">Ver as perguntas que viriam</button>';
+          h += "</section>";
+          $("tela-leitura").innerHTML = h;
+        }
+
+        /* 4. Perguntas */
+        function desenharPerguntas() {
+          var l = analisar(E.campos);
+          var ps = gerarPerguntas(l);
+          var h = '<section class="secao pilha">';
+          h += '<div class="entre"><p class="eyebrow">Follow-up · em inglês</p>' + (E.exemplo ? '<span class="selo exemplo">exemplo</span>' : "") + "</div>";
+          h += "<h2>As perguntas que viriam</h2>";
+          h += '<p class="pequeno">' + (l.buracos.length ? "Cada buraco da leitura vira a pergunta que um entrevistador faria. As que mais apertam vêm primeiro." : "As regras não acharam buraco. Estas costumam vir de qualquer jeito.") + "</p>";
+          h += "</section>";
+          h += '<section class="secao pilha">';
+          ps.forEach(function (p, i) {
+            h += '<article class="cartao pilha-s" data-pergunta="' + p.id + '">';
+            h += '<div class="entre"><span class="rotulo">Pergunta ' + (i + 1) + '</span><span class="origem">' + esc(p.origem) + "</span></div>";
+            h += '<p class="pergunta-en" lang="en">' + esc(p.en) + "</p>";
+            h += '<p class="pequeno"><strong>O que ela testa:</strong> ' + esc(p.testa) + "</p>";
+            h += '<div class="linha quebra"><button class="btn claro p" type="button" data-acao="treinar" data-q="' + i + '">Treinar esta em voz alta</button>';
+            if (p.campo) h += '<button class="link-btn" type="button" data-acao="corrigir" data-n="' + indiceCampo(p.campo) + '">Corrigir</button>';
+            h += "</div></article>";
+          });
+          h += '<button class="btn bloco" type="button" data-acao="ir" data-tela="resposta">Ver minha resposta montada</button>';
+          h += "</section>";
+          $("tela-perguntas").innerHTML = h;
+        }
+        function indiceCampo(id) {
+          for (var i = 0; i < CAMPOS.length; i++) if (CAMPOS[i].id === id) return i;
+          return 0;
+        }
+
+        /* 5. Resposta montada e 6. ligação */
+        function fraseDoTempo(m) {
+          if (m.faixa === "vazio") return "Nada para falar ainda. Escreva os campos.";
+          if (m.faixa === "curto") return "Abaixo do alvo de 60 a 90 s. Sobra tempo: use para alternativas e evidência, não para mais contexto.";
+          if (m.faixa === "alvo") return "Dentro do alvo de 60 a 90 s.";
+          return "Passou do alvo em " + (m.segundos - ALVO_MAX) + " s. Corte primeiro em " + m.maior.rotulo + ", a parte mais longa (" + m.maior.palavras + " palavras).";
+        }
+        function desenharResposta() {
+          var l = analisar(E.campos);
+          var m = montar(E.campos, l);
+          var pos = Math.min(100, (m.segundos / 120) * 100);
+          var h = '<section class="secao pilha">';
+          h += '<div class="entre"><p class="eyebrow">Na ordem em que se fala</p>' + (E.exemplo ? '<span class="selo exemplo">exemplo</span>' : "") + "</div>";
+          h += "<h2>Sua resposta montada</h2>";
+          h += '<div class="cartao pilha" id="medidor" data-faixa="' + m.faixa + '">';
+          h += '<div class="medidor"><div class="pilha-s"><p class="numero" id="res-palavras">' + m.palavras + '</p><p class="rotulo">palavras</p></div>';
+          h += '<div class="pilha-s"><p class="numero" id="res-tempo">' + mmss(m.segundos) + '</p><p class="rotulo">de fala, estimado</p></div></div>';
+          h += '<div class="regua-bloco" aria-hidden="true"><div class="regua"><span class="alvo" style="left:50%;width:25%"></span><span class="ponteiro" style="left:' + pos.toFixed(1) + '%"></span></div>';
+          h += '<div class="regua-legenda"><span style="left:0">0</span><span style="left:50%">1:00</span><span style="left:75%">1:30</span><span style="left:100%">2:00</span></div></div>';
+          h += '<p class="pequeno ' + (m.faixa === "longo" ? "txt-terra" : m.faixa === "alvo" ? "txt-verde" : "") + '" id="res-aviso"><strong>' + esc(fraseDoTempo(m)) + "</strong></p>";
+          h += '<p class="pequeno mudo">Estimativa a cerca de ' + PPM + " palavras por minuto.</p>";
+          h += "</div>";
+          h += '<button class="btn bloco" type="button" data-acao="treinar" data-q="principal">Treinar em voz alta</button>';
+          h += "</section>";
+
+          h += '<section class="secao pilha">';
+          h += '<div class="cartao pilha" id="res-texto">';
+          m.partes.forEach(function (p, i) {
+            h += '<div class="parte" data-parte="' + p.id + '">';
+            h += '<div class="entre"><span class="rotulo">' + (i + 1) + " · " + esc(p.fala) + "</span>" + chipEstado(p.estado) + "</div>";
+            if (p.texto) h += '<p class="fala">' + esc(p.texto) + "</p>";
+            else h += '<div class="falta"><span>Falta escrever.</span><button class="link-btn" type="button" data-acao="corrigir" data-n="' + i + '">Escrever</button></div>';
+            h += "</div>";
+          });
+          h += "</div>";
+          h += '<p class="pequeno mudo">Escreveu em português? A ordem já vale. Na entrevista, você diz isto em inglês.</p>';
+          h += '<button class="btn claro bloco" type="button" data-acao="copiar">Copiar a resposta</button>';
+          h += '<button class="btn claro bloco" type="button" data-acao="baixar">Baixar em Markdown para o meu Núcleo</button>';
+          h += "</section>";
+
+          h += '<section class="secao pilha" id="ligacao">';
+          h += '<div class="cartao escuro pilha">';
+          h += '<p class="eyebrow">Depois disto</p>';
+          h += '<p class="lead">O Sob pressão treina isto com interrupção. A mentoria faz isto com cada linha do seu CV.</p>';
+          h += '<div class="pilha-s">';
+          h += '<button class="btn claro bloco" type="button" data-acao="simulado" data-msg="Simulado: aqui abriria o treino Sob pressão.">Treinar no Sob pressão <span class="selo simulado">simulado</span></button>';
+          h += '<button class="btn claro bloco" type="button" data-acao="simulado" data-msg="Simulado: aqui abriria a página da mentoria.">Conhecer a mentoria <span class="selo simulado">simulado</span></button>';
+          h += "</div></div>";
+          h += "</section>";
+          $("tela-resposta").innerHTML = h;
+        }
+
+        /* Treino em voz alta */
+        var T = { q: "principal", acumulado: 0, inicio: 0, rodando: false, fim: "", id: null, cola: false };
+
+        function perguntasDoTreino() {
+          return gerarPerguntas(analisar(E.campos));
+        }
+        function perguntaAtual() {
+          if (T.q === "principal") return PERGUNTA_PRINCIPAL;
+          var ps = perguntasDoTreino();
+          return ps[Number(T.q)] || PERGUNTA_PRINCIPAL;
+        }
+        function decorrido() {
+          return T.acumulado + (T.rodando ? (Date.now() - T.inicio) / 1000 : 0);
+        }
+        function pararRelogio() {
+          if (T.id) clearInterval(T.id);
+          T.id = null;
+          if (T.rodando) T.acumulado = decorrido();
+          T.rodando = false;
+        }
+        function zerarTreino() {
+          pararRelogio();
+          T.acumulado = 0;
+          T.fim = "";
+        }
+        function abrirTreino(q) {
+          zerarTreino();
+          T.q = q;
+          T.cola = false;
+          ir("treino");
+        }
+        function iniciarRelogio() {
+          if (T.rodando || T.fim) return;
+          T.inicio = Date.now();
+          T.rodando = true;
+          T.id = setInterval(tique, 200);
+          desenharTreino();
+        }
+        function tique() {
+          if (decorrido() >= TREINO_S) {
+            pararRelogio();
+            T.acumulado = TREINO_S;
+            fecharTreino("tempo");
+            return;
+          }
+          desenharRelogio();
+        }
+        function fecharTreino(como) {
+          pararRelogio();
+          T.fim = como;
+          E.tentativas.push({ s: Math.round(T.acumulado), fim: como, q: T.q === "principal" ? "principal" : "follow-up" });
+          E.tentativas = E.tentativas.slice(-5);
+          salvar();
+          desenharTreino();
+        }
+        function desenharRelogio() {
+          var d = Math.min(TREINO_S, decorrido());
+          $("t-relogio").textContent = mmss(Math.ceil(TREINO_S - d));
+          $("t-cheio").style.width = ((d / TREINO_S) * 100).toFixed(1) + "%";
+          var s;
+          if (T.fim) s = "";
+          else if (!T.rodando && d === 0) s = "Leia a pergunta, tire os olhos do texto e fale em voz alta.";
+          else if (!T.rodando) s = "Pausado em " + mmss(d) + ".";
+          else if (T.q !== "principal") s = "Follow-up pede resposta curta. Feche assim que respondeu.";
+          else if (d < ALVO_MIN) s = "Contexto em uma frase, opções, critério.";
+          else s = "Zona de fechar: resultado e retrospecto.";
+          $("t-status").textContent = s;
+        }
+        function desenharTreino() {
+          var ps = perguntasDoTreino();
+          var p = perguntaAtual();
+          var chips = '<button class="chip" type="button" data-acao="t-pergunta" data-q="principal" aria-pressed="' + (T.q === "principal" ? "true" : "false") + '">Abertura</button>';
+          ps.forEach(function (x, i) {
+            chips += '<button class="chip" type="button" data-acao="t-pergunta" data-q="' + i + '" aria-pressed="' + (String(T.q) === String(i) ? "true" : "false") + '" aria-label="Pergunta ' + (i + 1) + '">' + (i + 1) + "</button>";
+          });
+          $("t-escolha").innerHTML = chips;
+          $("t-pergunta").textContent = p.en;
+          $("t-testa").textContent = p.testa;
+          desenharRelogio();
+
+          var b = "";
+          if (T.fim) {
+            b = '<button class="btn bloco" type="button" data-acao="t-denovo">Treinar de novo</button><button class="btn fantasma bloco" type="button" data-acao="ir" data-tela="resposta">Voltar para a resposta</button>';
+          } else if (T.rodando) {
+            b = '<button class="btn bloco" type="button" data-acao="t-terminei">Terminei</button><button class="btn claro bloco" type="button" data-acao="t-pausar">Pausar</button>';
+          } else if (T.acumulado > 0) {
+            b = '<button class="btn bloco" type="button" data-acao="t-iniciar">Continuar</button><button class="btn claro bloco" type="button" data-acao="t-denovo">Zerar</button>';
+          } else {
+            b = '<button class="btn bloco" type="button" data-acao="t-iniciar">Começar a falar</button>';
+          }
+          $("t-botoes").innerHTML = b;
+
+          var r = $("t-resultado");
+          if (T.fim) {
+            var s = Math.round(T.acumulado);
+            var titulo;
+            var texto;
+            var classe = "cartao pilha-s";
+            if (T.fim === "tempo") {
+              titulo = "Tempo. 90 s e a resposta não fechou.";
+              texto = "Corte contexto, deixe uma evidência só e treine de novo.";
+              classe += " terra";
+            } else if (T.q !== "principal") {
+              titulo = "Fechou em " + mmss(s) + ".";
+              texto = s <= 45 ? "Curta, como pede um follow-up." : "Longa para um follow-up. Responda a pergunta e pare.";
+              classe += s <= 45 ? " verde" : " terra";
+            } else if (s < 30) {
+              titulo = "Fechou em " + mmss(s) + ".";
+              texto = "Curto demais para caber opções, critério e resultado.";
+              classe += " terra";
+            } else if (s < ALVO_MIN) {
+              titulo = "Fechou em " + mmss(s) + ".";
+              texto = "Abaixo do alvo. Sobrou tempo para a evidência.";
+            } else {
+              titulo = "Fechou em " + mmss(s) + ".";
+              texto = "Dentro do alvo de 60 a 90 s.";
+              classe += " verde";
+            }
+            r.className = classe;
+            r.innerHTML = "<h3>" + esc(titulo) + '</h3><p class="pequeno">' + esc(texto) + "</p>";
+            r.hidden = false;
+          } else {
+            r.hidden = true;
+          }
+
+          $("t-cola-btn").setAttribute("aria-expanded", T.cola ? "true" : "false");
+          $("t-cola-btn").textContent = T.cola ? "Esconder minha resposta" : "Ver minha resposta (cola)";
+          var cola = $("t-cola");
+          cola.hidden = !T.cola;
+          if (T.cola) {
+            var m = montar(E.campos, analisar(E.campos));
+            cola.innerHTML = m.partes
+              .map(function (x, i) {
+                return '<div class="parte"><span class="rotulo">' + (i + 1) + " · " + esc(x.fala) + "</span>" + (x.texto ? '<p class="fala">' + esc(x.texto) + "</p>" : '<p class="pequeno txt-terra">Falta escrever.</p>') + "</div>";
+              })
+              .join("");
+          }
+          var tt = E.tentativas;
+          $("t-tentativas").textContent = tt.length
+            ? "Tentativas neste aparelho: " +
+              tt
+                .map(function (x) {
+                  return x.fim === "tempo" ? "tempo esgotado" : mmss(x.s);
+                })
+                .join(" · ")
+            : "";
+        }
+
+        /* ---------------------------------------------------------------- */
+        /* Ações                                                             */
+        /* ---------------------------------------------------------------- */
+
+        function carregarExemplo(qual) {
+          var ex = EXEMPLOS[qual];
+          E.titulo = ex.titulo;
+          CAMPOS.forEach(function (c) {
+            E.campos[c.id] = ex.campos[c.id];
+          });
+          E.exemplo = qual;
+          E.passo = 0;
+        }
+
+        /* Confirmação em dois toques, escrita no próprio botão. */
+        var pedido = { chave: "", ate: 0, id: null };
+        function confirmado(chave, botao, textoDeConfirmar) {
+          var agora = Date.now();
+          if (pedido.chave === chave && agora < pedido.ate) {
+            desfazerPedido();
+            return true;
+          }
+          desfazerPedido();
+          var original = botao.textContent;
+          botao.textContent = textoDeConfirmar;
+          pedido = {
+            chave: chave,
+            ate: agora + 5000,
+            id: setTimeout(desfazerPedido, 5000),
+            desfaz: function () {
+              botao.textContent = original;
+            },
+          };
+          return false;
+        }
+        function desfazerPedido() {
+          if (pedido.id) clearTimeout(pedido.id);
+          if (pedido.desfaz) pedido.desfaz();
+          pedido = { chave: "", ate: 0, id: null };
+        }
+
+        function copiarTexto(texto) {
+          function reserva() {
+            var ta = document.createElement("textarea");
+            ta.value = texto;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.top = "0";
+            ta.style.left = "0";
+            ta.style.opacity = "0";
+            ta.style.fontSize = "16px";
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = false;
+            try {
+              ok = document.execCommand("copy");
+            } catch (e) {
+              ok = false;
+            }
+            ta.remove();
+            return ok;
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(texto).then(
+              function () {
+                return true;
+              },
+              function () {
+                return reserva();
+              }
+            );
+          }
+          return Promise.resolve(reserva());
+        }
+
+        function baixar(nome, texto) {
+          var blob = new Blob([texto], { type: "text/markdown;charset=utf-8" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = nome;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () {
+            URL.revokeObjectURL(url);
+          }, 2000);
+        }
+        function nomeDoArquivo() {
+          var s = norm(E.titulo)
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "")
+            .slice(0, 48);
+          return "decisao-" + (s || "sem-titulo") + ".md";
+        }
+
+        document.addEventListener("click", function (ev) {
+          var alvo = ev.target.closest ? ev.target.closest("[data-acao]") : null;
+          if (!alvo) return;
+          var acao = alvo.getAttribute("data-acao");
+          var n = Number(alvo.getAttribute("data-n"));
+
+          if (acao === "titulo-exemplo") {
+            E.titulo = TITULOS[n];
+            salvar();
+            desenhar();
+          } else if (acao === "comecar") {
+            if (!E.titulo.trim()) {
+              window.aviso("Escreva a decisão em uma linha ou toque num exemplo.");
+              $("titulo").focus();
+              return;
+            }
+            ir("escrever");
+          } else if (acao === "exemplo") {
+            if (temCampos() && !E.exemplo && !confirmado("exemplo", alvo, "Trocar meu rascunho pelo exemplo? Toque de novo")) return;
+            carregarExemplo("furado");
+            ir("leitura");
+            window.aviso("Exemplo carregado. Para editar, abra Escrever.");
+          } else if (acao === "trocar-exemplo") {
+            carregarExemplo(alvo.getAttribute("data-para"));
+            ir("leitura");
+          } else if (acao === "passo") {
+            E.passo = n;
+            salvar();
+            desenhar();
+          } else if (acao === "voltar-passo") {
+            if (E.passo === 0) ir("entrada");
+            else {
+              E.passo--;
+              ir("escrever");
+            }
+          } else if (acao === "avancar-passo") {
+            if (E.passo === 4) ir("leitura");
+            else {
+              E.passo++;
+              ir("escrever");
+            }
+          } else if (acao === "corrigir") {
+            E.passo = Math.min(4, Math.max(0, n));
+            ir("escrever");
+            $("esc-texto").focus({ preventScroll: true });
+          } else if (acao === "ir") {
+            ir(alvo.getAttribute("data-tela"));
+          } else if (acao === "treinar") {
+            abrirTreino(alvo.getAttribute("data-q"));
+          } else if (acao === "t-pergunta") {
+            zerarTreino();
+            T.q = alvo.getAttribute("data-q");
+            desenharTreino();
+          } else if (acao === "t-iniciar") {
+            iniciarRelogio();
+          } else if (acao === "t-pausar") {
+            pararRelogio();
+            desenharTreino();
+          } else if (acao === "t-terminei") {
+            fecharTreino("terminei");
+          } else if (acao === "t-denovo") {
+            zerarTreino();
+            desenharTreino();
+          } else if (acao === "t-cola") {
+            T.cola = !T.cola;
+            desenharTreino();
+          } else if (acao === "copiar") {
+            var m = montar(E.campos, analisar(E.campos));
+            if (!m.palavras) {
+              window.aviso("Ainda não há texto para copiar.");
+              return;
+            }
+            copiarTexto(textoFalado(m)).then(function (ok) {
+              window.aviso(ok ? "Resposta copiada." : "Este navegador não deixou copiar. Selecione o texto e copie à mão.");
+            });
+          } else if (acao === "baixar") {
+            baixar(nomeDoArquivo(), markdown(E.titulo, E.campos));
+            window.aviso("Arquivo " + nomeDoArquivo() + " baixado.");
+          } else if (acao === "simulado") {
+            window.aviso(alvo.getAttribute("data-msg"));
+          } else if (acao === "recomecar") {
+            if (!confirmado("recomecar", alvo, "Apagar o rascunho? Toque de novo")) return;
+            zerarTreino();
+            E = novoEstado();
+            try {
+              localStorage.removeItem(CHAVE);
+            } catch (e) {
+              /* nada para apagar */
+            }
+            $("titulo").value = "";
+            ir("entrada");
+            window.aviso("Rascunho apagado.");
+          }
+        });
+
+        $("marca").addEventListener("click", function (ev) {
+          ev.preventDefault();
+          ir("entrada");
+        });
+        $("titulo").addEventListener("input", function () {
+          E.titulo = this.value;
+          salvar();
+          $("rodape-rascunho").hidden = !temRascunho();
+          Array.prototype.forEach.call(document.querySelectorAll("#chips-titulo .chip"), function (b, i) {
+            b.setAttribute("aria-pressed", E.titulo === TITULOS[i] ? "true" : "false");
+          });
+        });
+        $("titulo").addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter") {
+            ev.preventDefault();
+            $("btn-comecar").click();
+          }
+        });
+        $("esc-texto").addEventListener("input", function () {
+          E.campos[CAMPOS[E.passo].id] = this.value;
+          /* Deixa de ser exemplo quando nenhum campo é mais o texto do exemplo. */
+          if (E.exemplo) {
+            var ex = EXEMPLOS[E.exemplo];
+            var resta = CAMPOS.some(function (c) {
+              return E.campos[c.id] === ex.campos[c.id];
+            });
+            if (!resta) {
+              E.exemplo = "";
+              Array.prototype.forEach.call(document.querySelectorAll("[data-selo-exemplo]"), function (n) {
+                n.hidden = true;
+              });
+            }
+          }
+          salvar();
+          ajustarAltura(this);
+          desenharAoVivo();
+          $("rodape-rascunho").hidden = false;
+        });
+
+        /* Para o roteiro de captura testar as regras sem passar pela tela. */
+        window.DCD = { analisar: analisar, perguntas: gerarPerguntas, montar: montar, markdown: markdown };
+
+        carregar();
+        ir(E.tela);
+      })();
+    </script>
+  </body>
+</html>

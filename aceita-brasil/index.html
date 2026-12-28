@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light" />
+    <title>Aceita Brasil? · protótipo Rebase</title>
+    <meta name="description" content="Cole o texto de uma vaga e veja se ela aceita candidato no Brasil, com a frase que prova. Protótipo com dados de exemplo." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Aceita Brasil? · protótipo Rebase" />
+    <meta property="og:description" content="Cole o texto de uma vaga e veja se ela aceita candidato no Brasil, com a frase que prova. Protótipo com dados de exemplo." />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="../_base/base.css" />
+    <style>
+      .secao {
+        padding: 22px var(--pad);
+      }
+      .topo {
+        padding-block: 2px;
+      }
+      .topo .marca {
+        min-height: 44px;
+      }
+      .abas button {
+        min-height: 44px;
+      }
+      .link-btn {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        justify-self: start;
+        text-align: left;
+      }
+      .exemplos {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .exemplos .btn {
+        padding: 8px 6px;
+        font-size: 14px;
+        line-height: 1.2;
+      }
+      #vaga-texto {
+        min-height: 148px;
+      }
+      .linha-selo {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 8px;
+      }
+
+      /* ---------- Veredito ---------- */
+      .veredito {
+        display: grid;
+        gap: 12px;
+      }
+      .veredito.incerto {
+        border: 1.5px solid var(--ink);
+        box-shadow: none;
+      }
+      .v-cab {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .v-icone {
+        width: 48px;
+        height: 48px;
+        flex: none;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: var(--on-green);
+        background: var(--ink);
+      }
+      .v-icone svg {
+        width: 26px;
+        height: 26px;
+      }
+      .aceita .v-icone {
+        background: var(--green);
+      }
+      .nao .v-icone {
+        background: var(--terra);
+      }
+      .v-palavra {
+        font-size: 1.65rem;
+        line-height: 1.1;
+      }
+      .aceita .v-palavra {
+        color: var(--green-text);
+      }
+      .nao .v-palavra {
+        color: var(--terra-text);
+      }
+      .conf {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 5px;
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink);
+      }
+      .conf .barras {
+        display: inline-flex;
+        gap: 2px;
+      }
+      .conf .barras i {
+        width: 9px;
+        height: 9px;
+        border-radius: 2px;
+        border: 1.5px solid var(--ink);
+      }
+      .conf .barras i.on {
+        background: var(--ink);
+      }
+
+      .citacao {
+        margin: 0;
+        padding: 10px 12px;
+        background: var(--card);
+        border: 1px solid var(--hairline);
+        border-left: 4px solid var(--stone);
+        border-radius: 0 8px 8px 0;
+        font-family: var(--mono);
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+      .citacao.favor {
+        border-left-color: var(--green);
+      }
+      .citacao.contra {
+        border-left: 4px dashed var(--terra);
+      }
+      .citacao.ambiguo {
+        border-left: 4px dotted var(--stone);
+      }
+      .bloco-prova {
+        display: grid;
+        gap: 6px;
+      }
+
+      /* ---------- Texto da vaga com destaques ---------- */
+      .vaga-caixa {
+        position: relative;
+        background: var(--card);
+        border: 1px solid var(--hairline);
+        border-radius: var(--radius);
+        padding: 14px;
+      }
+      .vaga-caixa.fechada {
+        max-height: 340px;
+        overflow: hidden;
+      }
+      .vaga-caixa.fechada::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 64px;
+        background: linear-gradient(to top, var(--card), rgba(255, 255, 255, 0));
+        border-radius: 0 0 var(--radius) var(--radius);
+      }
+      .vaga-texto {
+        margin: 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-family: var(--mono);
+        font-size: 12.5px;
+        line-height: 1.75;
+        color: var(--body);
+      }
+      mark.tr {
+        color: var(--ink);
+        padding: 2px 3px;
+        border-radius: 3px;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+      }
+      mark.tr.favor {
+        background: rgba(46, 125, 91, 0.14);
+        border-bottom: 2px solid var(--green);
+      }
+      mark.tr.contra {
+        background: rgba(171, 85, 34, 0.14);
+        border-bottom: 2px dashed var(--terra);
+      }
+      mark.tr.ambiguo {
+        background: var(--cold);
+        border-bottom: 2px dotted var(--stone);
+      }
+      mark.tr.prova {
+        font-weight: 600;
+      }
+      .tr-rot {
+        display: inline-block;
+        margin-right: 5px;
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: var(--card);
+        border: 1px solid var(--hairline-strong);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        line-height: 1.5;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      mark.favor .tr-rot {
+        color: var(--green-text);
+        border-color: var(--green-line);
+      }
+      mark.contra .tr-rot {
+        color: var(--terra-text);
+        border-color: var(--terra-line);
+      }
+      .legenda {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        font-size: 13px;
+      }
+      .legenda mark.tr {
+        font-family: var(--mono);
+        font-size: 11px;
+      }
+
+      .pergunta {
+        margin: 0;
+        padding: 12px 14px;
+        background: var(--card);
+        border: 1px solid var(--hairline-strong);
+        border-radius: 8px;
+        font-family: var(--mono);
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--ink);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .email-linha {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+      }
+      .cartao h3 + p,
+      .cartao .entre + p {
+        margin-top: 2px;
+      }
+      .folha .lista li {
+        font-size: 0.94rem;
+      }
+    </style>
+    <script>
+      window.PROTOTIPO = {
+        nome: "Aceita Brasil?",
+        real: [
+          "Leitura do texto colado, feita no seu navegador com regras fixas (sem IA, sem rede).",
+          "Veredito em três estados, com confiança em palavras: claro, provável ou fraco.",
+          "Frase literal da vaga citada e destacada no texto, a favor e contra.",
+          "Contrato provável, com o trecho que sugeriu.",
+          "Cálculo da diferença de fuso para Brasília.",
+          "Botão de copiar a pergunta para o recrutador.",
+        ],
+        simulado: [
+          "Leitura por link: o protótipo não acessa a rede e mostra uma vaga de exemplo.",
+          "Histórico da empresa no Rebase Jobs (dado fictício).",
+          "Salvar a vaga no acompanhamento do Rebase Jobs.",
+          "Aviso por e-mail quando a empresa abrir vaga que aceita Brasil.",
+          "Botão que leva à mentoria.",
+        ],
+        hipoteses: [
+          "Veredito sem cadastro.",
+          "E-mail pedido só para o aviso.",
+          "Páginas públicas por empresa (\"a Empresa A contrata no Brasil?\") como próximo passo.",
+          "O mesmo veredito disponível para agentes de IA pelo MCP do Rebase Jobs.",
+        ],
+      };
+    </script>
+    <script src="../_base/base.js" defer></script>
+    <script src="./analise.js" defer></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topo">
+        <a class="marca" href="#inicio" id="marca">
+          <svg viewBox="209 224 255 359" aria-hidden="true"><path fill="#2E7D5B" d="M209 224H299L464 389V419L299 583H209L389 404Z" /></svg>
+          rebase<span class="cursor"></span>
+        </a>
+        <span class="eyebrow">Aceita Brasil?</span>
+      </header>
+
+      <main id="inicio">
+        <!-- Tela 1: entrada -->
+        <div id="tela-entrada">
+          <section class="secao pilha">
+            <p class="eyebrow">Do Rebase Jobs · grátis, sem cadastro</p>
+            <h1>Essa vaga aceita quem mora no Brasil?</h1>
+            <p class="lead">Cole a vaga. Você recebe o veredito e a frase da vaga que prova.</p>
+
+            <div class="abas" role="tablist" aria-label="Como enviar a vaga">
+              <button type="button" role="tab" id="aba-texto" aria-selected="true" aria-controls="painel-texto">Colar o texto</button>
+              <button type="button" role="tab" id="aba-link" aria-selected="false" aria-controls="painel-link">Colar o link</button>
+            </div>
+
+            <div class="campo" id="painel-texto" role="tabpanel" aria-labelledby="aba-texto">
+              <label for="vaga-texto">Texto da vaga, em inglês ou português</label>
+              <textarea class="entrada" id="vaga-texto" placeholder="Cole aqui a descrição da vaga, do título aos requisitos."></textarea>
+            </div>
+
+            <div class="pilha-s" id="painel-link" role="tabpanel" aria-labelledby="aba-link" hidden>
+              <div class="campo">
+                <label for="vaga-link">Link da vaga</label>
+                <input class="entrada" id="vaga-link" type="url" inputmode="url" autocomplete="off" placeholder="https://..." />
+              </div>
+              <p class="pequeno linha-selo"><span class="selo simulado">simulado</span> <span>Este protótipo não acessa a rede. Ao verificar um link, ele mostra uma vaga de exemplo.</span></p>
+            </div>
+
+            <p class="pequeno txt-terra" id="erro" role="alert" hidden></p>
+            <button type="button" class="btn bloco" id="verificar">Verificar</button>
+            <p class="pequeno mudo" id="linha-privacidade">O texto colado é lido aqui, no seu navegador. Nada é enviado.</p>
+          </section>
+
+          <section class="secao pilha">
+            <div class="entre">
+              <p class="rotulo">Sem vaga em mãos? Use um exemplo</p>
+              <span class="selo exemplo">exemplo</span>
+            </div>
+            <div class="exemplos">
+              <button type="button" class="btn claro" data-exemplo="aceita" aria-label="Usar um exemplo: vaga que aceita Brasil">Aceita</button>
+              <button type="button" class="btn claro" data-exemplo="nao" aria-label="Usar um exemplo: vaga que não aceita Brasil">Não aceita</button>
+              <button type="button" class="btn claro" data-exemplo="incerto" aria-label="Usar um exemplo: vaga que não diz">Não diz</button>
+            </div>
+            <button type="button" class="link-btn" data-acao="regras">Como decidimos</button>
+          </section>
+        </div>
+
+        <!-- Telas 2 e 3: veredito e ações (montadas pelo script) -->
+        <div id="tela-resultado" hidden aria-live="polite"></div>
+
+        <footer class="rodape">
+          <p>Protótipo da Rebase em link não listado. Isto é leitura do texto, não confirmação da empresa.</p>
+        </footer>
+      </main>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- Vagas de exemplo (fictícias, empresas inventadas) ---------- */
+        var EXEMPLOS = {
+          aceita: {
+            titulo: "Senior Backend Engineer",
+            empresa: "Acme Ledger",
+            historico: { n: 6, frase: "já abriu 6 vagas que aceitavam Brasil no Rebase Jobs.", nota: "Combina com o veredito." },
+            texto: [
+              "Senior Backend Engineer (Remote)",
+              "Acme Ledger",
+              "",
+              "Where you can work",
+              "We hire across Latin America, including Brazil, Argentina and Colombia.",
+              "",
+              "About the role",
+              "You will own the services that reconcile payments for our merchants. Stack: Go, PostgreSQL, Kafka.",
+              "",
+              "How we work",
+              "We are a distributed team. You should overlap at least 4 hours with US Eastern time (EST).",
+              "",
+              "Engagement",
+              "You will work as an independent contractor and send a monthly invoice in USD.",
+            ].join("\n"),
+          },
+          nao: {
+            titulo: "Staff Data Engineer",
+            empresa: "Foobar Health",
+            historico: { n: 0, frase: "ainda não abriu nenhuma vaga que aceitasse Brasil no Rebase Jobs.", nota: "Reforça o veredito." },
+            texto: [
+              "Staff Data Engineer",
+              "Foobar Health",
+              "",
+              "Work from anywhere! We are a remote-first company with teammates in 12 states.",
+              "",
+              "What you will do",
+              "Design the pipelines behind our clinical reporting product. Stack: Python, dbt, Snowflake.",
+              "",
+              "Requirements",
+              "You must be authorized to work in the United States without sponsorship.",
+              "Working hours: 9am to 5pm PST.",
+              "",
+              "Compensation",
+              "This is a full-time employee position (W-2) with benefits: 401k match and health insurance.",
+            ].join("\n"),
+          },
+          incerto: {
+            titulo: "Frontend Engineer (React)",
+            empresa: "Widget Harbor",
+            historico: { n: 2, frase: "já abriu 2 vagas que aceitavam Brasil no Rebase Jobs.", nota: "Bom motivo para perguntar." },
+            texto: [
+              "Frontend Engineer (React)",
+              "Widget Harbor",
+              "",
+              "We are a remote-first, distributed team building scheduling tools for clinics.",
+              "",
+              "What you will do",
+              "Ship features in React and TypeScript, review code and talk to customers worldwide.",
+              "",
+              "Nice to have",
+              "Experience with design systems. Flexible location, flexible hours.",
+              "",
+              "Benefits",
+              "Home office stipend and a yearly team retreat.",
+            ].join("\n"),
+          },
+        };
+        var ORDEM_LINK = ["incerto", "aceita", "nao"];
+
+        var estado = { aba: "texto", origem: null, exemplo: null, link: "", resultado: null, salvo: false, avisado: false };
+        var $ = function (id) {
+          return document.getElementById(id);
+        };
+        function esc(s) {
+          return String(s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+
+        var ICONES = {
+          aceita: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+          nao: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
+          incerto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.6 9a3.5 3.5 0 1 1 5.4 2.9c-1.2.8-2 1.5-2 2.9"/><path d="M12 18.6v.1"/></svg>',
+        };
+        var PALAVRA = { aceita: "Aceita Brasil", nao: "Não aceita", incerto: "Não dá para saber" };
+        var CONF = { claro: ["Sinal claro", 3], provavel: ["Sinal provável", 2], fraco: ["Sinal fraco", 1] };
+        var ROT = { favor: "a favor", contra: "contra", ambiguo: "ambíguo" };
+
+        /* ---------- Entrada ---------- */
+        function trocarAba(qual) {
+          estado.aba = qual;
+          $("aba-texto").setAttribute("aria-selected", String(qual === "texto"));
+          $("aba-link").setAttribute("aria-selected", String(qual === "link"));
+          $("painel-texto").hidden = qual !== "texto";
+          $("painel-link").hidden = qual !== "link";
+          $("linha-privacidade").hidden = qual !== "texto";
+          mostrarErro("");
+        }
+        function mostrarErro(t) {
+          $("erro").textContent = t;
+          $("erro").hidden = !t;
+        }
+        function pareceLink(s) {
+          return /^(?:https?:\/\/|www\.)\S+$/i.test(s.trim());
+        }
+
+        function verificar() {
+          mostrarErro("");
+          if (estado.aba === "link") {
+            var link = $("vaga-link").value.trim();
+            if (!link) return mostrarErro("Cole o link da vaga.");
+            if (!pareceLink(link)) return mostrarErro("Isso não parece um link. Ele deve começar com https://");
+            return verificarLink(link);
+          }
+          var texto = $("vaga-texto").value;
+          if (!texto.trim()) return mostrarErro("Cole o texto da vaga para verificar.");
+          if (pareceLink(texto)) return verificarLink(texto.trim());
+          if (texto.trim().length < 12) return mostrarErro("Texto curto demais. Cole a descrição da vaga.");
+          abrirResultado({ origem: "colado", exemplo: null, texto: texto });
+        }
+        function verificarLink(link) {
+          var soma = 0;
+          for (var i = 0; i < link.length; i++) soma += link.charCodeAt(i);
+          var ex = EXEMPLOS[ORDEM_LINK[soma % ORDEM_LINK.length]];
+          estado.link = link;
+          abrirResultado({ origem: "link", exemplo: ex, texto: ex.texto });
+        }
+        function abrirResultado(o) {
+          estado.origem = o.origem;
+          estado.exemplo = o.exemplo;
+          estado.salvo = false;
+          estado.avisado = false;
+          estado.resultado = window.AceitaBrasil.analisar(o.texto);
+          render();
+          $("tela-entrada").hidden = true;
+          $("tela-resultado").hidden = false;
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }
+        function voltar() {
+          $("tela-resultado").hidden = true;
+          $("tela-resultado").innerHTML = "";
+          $("tela-entrada").hidden = false;
+          $("vaga-texto").value = "";
+          $("vaga-link").value = "";
+          trocarAba("texto");
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }
+
+        /* ---------- Resultado ---------- */
+        function citacao(frase, tipo) {
+          return '<blockquote class="citacao ' + tipo + '">' + esc(frase) + "</blockquote>";
+        }
+
+        function cartaoVeredito(r) {
+          var classe = r.veredito === "aceita" ? "cartao verde veredito aceita" : r.veredito === "nao" ? "cartao terra veredito nao" : "cartao veredito incerto";
+          var h = '<div class="' + classe + '" id="veredito" data-veredito="' + r.veredito + '" data-confianca="' + (r.confianca || "") + '" data-conflito="' + r.conflito + '">';
+          h += '<p class="eyebrow">Veredito</p>';
+          h += '<div class="v-cab"><span class="v-icone">' + ICONES[r.veredito] + "</span><div>";
+          h += '<h2 class="v-palavra">' + PALAVRA[r.veredito] + "</h2>";
+          if (r.confianca) {
+            var c = CONF[r.confianca];
+            h += '<span class="conf"><span class="barras" aria-hidden="true">';
+            for (var i = 0; i < 3; i++) h += '<i class="' + (i < c[1] ? "on" : "") + '"></i>';
+            h += "</span>" + c[0] + "</span>";
+          } else {
+            h += '<span class="conf">Nenhum sinal claro</span>';
+          }
+          h += "</div></div>";
+          h += "<p>" + esc(r.motivo) + "</p>";
+
+          if (r.prova) {
+            var lado = r.veredito === "aceita" ? "favor" : "contra";
+            // Não repete embaixo da frase o que o motivo já disse em cima.
+            var repetida = !r.conflito && r.motivo.toLowerCase().indexOf(String(r.prova.leitura).toLowerCase().replace(/\.$/, "")) >= 0;
+            h += '<div class="bloco-prova"><p class="rotulo">A frase da vaga que prova</p>' + citacao(r.prova.frase.t, lado) + (repetida ? "" : '<p class="pequeno">' + esc(r.prova.leitura) + "</p>") + "</div>";
+            if (r.conflito && r.contraprova) {
+              var outro = lado === "favor" ? "contra" : "favor";
+              h += '<div class="bloco-prova"><p class="rotulo">A frase que puxa para o outro lado</p>' + citacao(r.contraprova.frase.t, outro) + '<p class="pequeno">' + esc(r.contraprova.leitura) + "</p></div>";
+              h += '<p class="pequeno"><strong>Por que decidimos assim.</strong> ' + esc(r.explicacaoConflito) + "</p>";
+            }
+          } else if (r.ambiguos.length) {
+            h += '<div class="bloco-prova"><p class="rotulo">O mais perto que a vaga chega</p>' + citacao(r.ambiguos[0].frase.t, "ambiguo") + '<p class="pequeno">' + esc(r.ambiguos[0].leitura) + "</p></div>";
+          }
+          h += "</div>";
+          return h;
+        }
+
+        function blocoPergunta(r) {
+          var titulo = r.veredito === "incerto" ? "A pergunta para mandar ao recrutador" : "Vale confirmar com o recrutador";
+          var leitura;
+          if (r.conflito) {
+            leitura = ["Frase genérica como “work from anywhere” costuma vir do texto padrão da empresa.", "A exigência específica costuma vir de quem abriu a vaga. Quando as duas brigam, pergunte antes de gastar uma candidatura."];
+          } else if (r.veredito === "aceita") {
+            leitura = ["Horário compatível é exigência de agenda, não de contrato.", "A empresa ainda pode contratar só em alguns países. Uma pergunta curta resolve."];
+          } else {
+            leitura = ["Vaga que não cita país quase nunca é recusa. Na maior parte das vezes, ninguém pensou nisso ao escrever o anúncio.", "Empresa pequena costuma decidir caso a caso. Empresa grande tem lista de países, e o recrutador responde em uma linha."];
+          }
+          var h = '<div class="cartao pilha-s" id="bloco-pergunta">';
+          h += "<h3>" + titulo + "</h3>";
+          h += '<p class="pergunta" id="pergunta" lang="en">' + esc(r.pergunta) + "</p>";
+          h += '<button type="button" class="btn bloco" data-acao="copiar">Copiar a pergunta</button>';
+          h += '<p class="rotulo" style="margin-top:8px">O que costuma significar</p>';
+          h += '<p class="pequeno">' + leitura[0] + "</p>";
+          h += '<p class="pequeno">' + leitura[1] + "</p>";
+          h += '<p class="pequeno mudo">Leitura de quem já contratou para empresa de fora.</p>';
+          h += "</div>";
+          return h;
+        }
+
+        function blocoTexto(r) {
+          var t = r.texto;
+          var h = "";
+          var pos = 0;
+          var temDestaque = false;
+          r.frases.forEach(function (fr) {
+            if (!fr.tipo) return;
+            temDestaque = true;
+            h += esc(t.slice(pos, fr.i));
+            h += '<mark class="tr ' + fr.tipo + (fr.prova ? " prova" : "") + '"><span class="tr-rot">' + ROT[fr.tipo] + (fr.prova ? " · prova" : "") + "</span>" + esc(t.slice(fr.i, fr.f)) + "</mark>";
+            pos = fr.f;
+          });
+          h += esc(t.slice(pos));
+          var longo = t.length > 1100;
+          var out = '<div class="entre"><h2>O texto da vaga</h2>' + (estado.exemplo ? '<span class="selo exemplo">exemplo</span>' : "") + "</div>";
+          if (temDestaque) {
+            out += '<p class="legenda" aria-label="Legenda dos destaques"><mark class="tr favor">a favor</mark><mark class="tr contra">contra</mark><mark class="tr ambiguo">ambíguo: não decide sozinho</mark></p>';
+          } else {
+            out += '<p class="pequeno mudo">Nenhum trecho fala de país, região ou fuso.</p>';
+          }
+          out += '<div class="vaga-caixa' + (longo ? " fechada" : "") + '" id="vaga-caixa"><p class="vaga-texto" lang="en">' + h + "</p></div>";
+          if (longo) out += '<button type="button" class="btn claro bloco" data-acao="abrir-texto">Ver o texto inteiro</button>';
+          return out;
+        }
+
+        function blocoContrato(r) {
+          var c = r.contrato;
+          var h = '<div class="cartao pilha-s" id="bloco-contrato" data-contrato="' + c.tipo + '">';
+          h += '<div class="entre"><p class="rotulo">Contrato provável</p><span class="selo hipotese">hipótese</span></div>';
+          h += "<h3>" + esc(c.rotulo) + "</h3>";
+          h += '<p class="pequeno">' + esc(c.leitura) + "</p>";
+          c.achados.forEach(function (a, i) {
+            if (i > 0) h += '<p class="pequeno" style="margin-top:6px">Também aparece: <strong>' + esc(a.rotulo) + "</strong>.</p>";
+            h += citacao(a.frase.t, "");
+          });
+          h += "</div>";
+          return h;
+        }
+
+        function blocoFuso(r) {
+          if (!r.fuso.length) return "";
+          var h = '<div class="cartao pilha-s" id="bloco-fuso">';
+          h += '<p class="rotulo">Fuso</p>';
+          var algumMovel = false;
+          r.fuso.slice(0, 2).forEach(function (f) {
+            h += citacao(f.frase.t, "");
+            h += '<p class="pequeno"><strong>' + esc(f.linha) + "</strong></p>";
+            if (!f.fixo) algumMovel = true;
+          });
+          h += '<p class="pequeno mudo">' + (algumMovel ? "Conta no horário padrão. O horário de verão dos outros países muda isso em 1 hora durante parte do ano." : "UTC é fixo. Se a empresa segue o horário local dela, o horário de verão de lá muda isso em 1 hora durante parte do ano.") + "</p>";
+          h += "</div>";
+          return h;
+        }
+
+        function blocoHistorico() {
+          var ex = estado.exemplo;
+          var h = '<div class="cartao plano pilha-s" id="bloco-historico">';
+          h += '<div class="entre"><p class="rotulo">Histórico da empresa no Rebase Jobs</p><span class="selo simulado">simulado</span></div>';
+          if (ex) {
+            h += "<p><strong>" + esc(ex.empresa) + "</strong> " + esc(ex.historico.frase) + ' <span class="selo exemplo">exemplo</span></p>';
+            h += '<p class="pequeno mudo">' + esc(ex.historico.nota) + " No produto, esse número vem do catálogo do Rebase Jobs.</p>";
+          } else {
+            h += "<p>No produto, este cartão diz quantas vagas dessa empresa já aceitaram Brasil no Rebase Jobs.</p>";
+            h += '<p class="pequeno mudo">Como ficaria: “Empresa A já abriu 3 vagas que aceitavam Brasil.” <span class="selo exemplo">exemplo</span></p>';
+          }
+          h += "</div>";
+          return h;
+        }
+
+        function blocoAcoes() {
+          var h = '<section class="secao pilha" id="acoes">';
+          h += "<h2>O que fazer com essa vaga</h2>";
+          h += '<div class="pilha-s">';
+          h += '<button type="button" class="btn bloco" data-acao="salvar" id="btn-salvar">' + (estado.salvo ? "Salva no seu acompanhamento" : "Salvar no meu acompanhamento do Rebase Jobs") + "</button>";
+          h += '<p class="pequeno mudo linha-selo"><span class="selo simulado">simulado</span> <span id="nota-salvar">' + (estado.salvo ? "Nada foi gravado: o protótipo só mostra como ficaria." : "A vaga entraria no seu funil de candidaturas.") + "</span></p>";
+          h += "</div>";
+          h += '<div class="cartao pilha-s">';
+          h += '<div class="campo"><label for="email-aviso">Me avise quando essa empresa abrir vaga que aceita Brasil</label>';
+          h += '<div class="email-linha"><input class="entrada" id="email-aviso" type="email" inputmode="email" autocomplete="off" placeholder="voce@exemplo.com" /><button type="button" class="btn" data-acao="avisar">Avisar</button></div></div>';
+          h += '<p class="pequeno mudo linha-selo"><span class="selo simulado">simulado</span> <span id="nota-aviso">Nenhum e-mail é enviado.</span></p>';
+          h += '<p class="pequeno mudo linha-selo"><span class="selo hipotese">hipótese</span> <span>O e-mail serviria só para esse aviso, sem cadastro.</span></p>';
+          h += "</div>";
+          h += '<button type="button" class="btn fantasma bloco" data-acao="outra">Verificar outra vaga</button>';
+          h += "</section>";
+
+          h += '<section class="secao pilha" id="mentoria">';
+          h += '<div class="cartao escuro pilha">';
+          h += "<h3>Passar no filtro de país é o começo.</h3>";
+          h += "<p>Depois vêm o posicionamento, a candidatura e o processo. É desse resto do caminho que a mentoria da Rebase cuida.</p>";
+          h += '<button type="button" class="btn bloco" data-acao="mentoria">Conhecer a mentoria</button>';
+          h += "</div>";
+          h += '<p class="pequeno mudo linha-selo"><span class="selo simulado">simulado</span> <span>O botão não leva a lugar nenhum neste protótipo.</span></p>';
+          h += '<div class="pilha-s">';
+          h += '<div class="entre"><p class="rotulo">Próximos passos</p><span class="selo hipotese">hipótese</span></div>';
+          h += '<ul class="lista marcada pequeno"><li>Página pública por empresa: “a Empresa A contrata no Brasil?”</li><li>O mesmo veredito para agentes de IA, pelo MCP do Rebase Jobs.</li></ul>';
+          h += "</div>";
+          h += '<button type="button" class="link-btn" data-acao="regras">Como decidimos</button>';
+          h += "</section>";
+          return h;
+        }
+
+        function render() {
+          var r = estado.resultado;
+          var ex = estado.exemplo;
+          var h = '<section class="secao pilha">';
+          h += '<button type="button" class="link-btn" data-acao="outra"><span aria-hidden="true">‹</span> Verificar outra vaga</button>';
+          if (estado.origem === "link") {
+            h += '<div class="cartao terra pilha-s" id="aviso-link">';
+            h += '<div class="entre"><h3>Leitura por link é simulada</h3><span class="selo simulado">simulado</span></div>';
+            h += '<p class="pequeno">Este protótipo não acessa a rede, então não leu <strong style="overflow-wrap:anywhere">' + esc(estado.link.length > 60 ? estado.link.slice(0, 57) + "..." : estado.link) + "</strong>. Abaixo está o resultado de uma vaga de exemplo: " + esc(ex.titulo) + ", " + esc(ex.empresa) + ".</p>";
+            h += '<p class="pequeno">Para um veredito de verdade, cole o texto da vaga.</p>';
+            h += "</div>";
+          } else if (ex) {
+            h += '<p class="pequeno linha-selo"><span class="selo exemplo">exemplo</span> <span>' + esc(ex.titulo) + ", " + esc(ex.empresa) + " (empresa fictícia)</span></p>";
+          } else {
+            h += '<p class="pequeno linha-selo"><span class="selo real">real</span> <span>Lido do texto que você colou, aqui no navegador.</span></p>';
+          }
+          h += cartaoVeredito(r);
+          if (r.mostrarPergunta) h += blocoPergunta(r);
+          h += "</section>";
+          h += '<section class="secao pilha">' + blocoTexto(r) + "</section>";
+          h += '<section class="secao pilha"><h2>O que mais a vaga diz</h2>' + blocoContrato(r) + blocoFuso(r) + blocoHistorico() + "</section>";
+          h += blocoAcoes();
+          $("tela-resultado").innerHTML = h;
+        }
+
+        /* ---------- Ações ---------- */
+        function copiar(texto) {
+          function reserva() {
+            var ta = document.createElement("textarea");
+            ta.value = texto;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = false;
+            try {
+              ok = document.execCommand("copy");
+            } catch (e) {}
+            ta.remove();
+            return ok;
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(texto).then(
+              function () {
+                return true;
+              },
+              function () {
+                return reserva();
+              }
+            );
+          }
+          return Promise.resolve(reserva());
+        }
+
+        function abrirRegras() {
+          var fundo = document.createElement("div");
+          fundo.className = "folha-fundo";
+          fundo.id = "folha-regras";
+          fundo.setAttribute("role", "dialog");
+          fundo.setAttribute("aria-modal", "true");
+          fundo.setAttribute("aria-label", "Como decidimos");
+          fundo.innerHTML =
+            '<div class="folha">' +
+            '<p class="eyebrow">Aceita Brasil?</p>' +
+            "<h2>Como decidimos</h2>" +
+            "<p>Lemos o texto com regras fixas, sem IA. A mesma vaga dá sempre o mesmo veredito.</p>" +
+            '<div class="pilha-s"><p class="eyebrow">Aceita Brasil</p><ul class="lista marcada">' +
+            "<li>A vaga cita o Brasil ou a América Latina ao falar de onde contrata.</li>" +
+            "<li>A vaga diz “worldwide”, “work from anywhere” ou “any country” e não traz restrição.</li>" +
+            "<li>A vaga só dá um horário que inclui Brasília. Vale como sinal fraco.</li></ul></div>" +
+            '<div class="pilha-s"><p class="eyebrow">Não aceita</p><ul class="lista marcada fora">' +
+            "<li>“US only”, “EMEA only”, “Remote (US)”, “must reside in”.</li>" +
+            "<li>“Must be authorized to work in the US”, cidadania, security clearance.</li>" +
+            "<li>Lista de países sem o Brasil, ou “excluding Brazil”.</li></ul></div>" +
+            '<div class="pilha-s"><p class="eyebrow">Não dá para saber</p><ul class="lista marcada">' +
+            "<li>Só “remote”, “remote-first”, “distributed team” ou “flexible location”.</li>" +
+            "<li>Só um fuso solto, sem região.</li></ul></div>" +
+            '<div class="pilha-s"><p class="eyebrow">Quando as frases brigam</p><ul class="lista marcada">' +
+            "<li>Restrição explícita vence frase genérica.</li>" +
+            "<li>Brasil ou América Latina pelo nome vence a restrição, com confiança menor.</li>" +
+            "<li>Sem frase que prove, não há veredito. A prova é sempre copiada do texto, palavra por palavra.</li></ul></div>" +
+            '<div class="cartao terra pilha-s"><h3>Limites</h3><ul class="lista marcada fora pequeno">' +
+            "<li>Isto é leitura do texto, não confirmação da empresa.</li>" +
+            "<li>O texto colado pode estar velho. Vaga muda e fecha.</li>" +
+            "<li>Regra fixa erra em ironia, em lista de países fora do padrão e em outros idiomas.</li>" +
+            "<li>Contrato e fuso são hipóteses, sempre com o trecho ao lado.</li></ul></div>" +
+            '<button type="button" class="btn fantasma bloco" id="fechar-regras">Fechar</button>' +
+            "</div>";
+          fundo.addEventListener("click", function (e) {
+            if (e.target === fundo || e.target.id === "fechar-regras") fundo.remove();
+          });
+          document.body.appendChild(fundo);
+          $("fechar-regras").focus({ preventScroll: true });
+          fundo.querySelector(".folha").scrollTop = 0;
+        }
+
+        document.addEventListener("click", function (e) {
+          var alvo = e.target.closest("[data-acao], [data-exemplo], #verificar, #aba-texto, #aba-link, #marca");
+          if (!alvo) return;
+          if (alvo.id === "marca") {
+            e.preventDefault();
+            return voltar();
+          }
+          if (alvo.id === "verificar") return verificar();
+          if (alvo.id === "aba-texto") return trocarAba("texto");
+          if (alvo.id === "aba-link") return trocarAba("link");
+          if (alvo.dataset.exemplo) {
+            var ex = EXEMPLOS[alvo.dataset.exemplo];
+            return abrirResultado({ origem: "exemplo", exemplo: ex, texto: ex.texto });
+          }
+          var acao = alvo.dataset.acao;
+          if (acao === "outra") return voltar();
+          if (acao === "regras") return abrirRegras();
+          if (acao === "abrir-texto") {
+            $("vaga-caixa").classList.remove("fechada");
+            alvo.remove();
+            return;
+          }
+          if (acao === "copiar") {
+            return copiar(estado.resultado.pergunta).then(function (ok) {
+              alvo.textContent = ok ? "Copiada" : "Não deu para copiar";
+              window.aviso(ok ? "Pergunta copiada. Cole no e-mail ou na mensagem." : "Selecione o texto e copie à mão.");
+              setTimeout(function () {
+                alvo.textContent = "Copiar a pergunta";
+              }, 2600);
+            });
+          }
+          if (acao === "salvar") {
+            estado.salvo = !estado.salvo;
+            $("btn-salvar").textContent = estado.salvo ? "Salva no seu acompanhamento" : "Salvar no meu acompanhamento do Rebase Jobs";
+            $("btn-salvar").classList.toggle("claro", estado.salvo);
+            $("nota-salvar").textContent = estado.salvo ? "Nada foi gravado: o protótipo só mostra como ficaria." : "A vaga entraria no seu funil de candidaturas.";
+            if (estado.salvo) window.aviso("Simulado: nada foi gravado no Rebase Jobs.");
+            return;
+          }
+          if (acao === "avisar") {
+            var email = $("email-aviso").value.trim();
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+              $("nota-aviso").textContent = "Digite um e-mail válido para ver como ficaria.";
+              $("email-aviso").focus();
+              return;
+            }
+            estado.avisado = true;
+            $("nota-aviso").textContent = "Aviso anotado só nesta tela. Nenhum e-mail foi enviado nem guardado.";
+            alvo.textContent = "Anotado";
+            return;
+          }
+          if (acao === "mentoria") return window.aviso("Simulado: aqui abriria a página da mentoria da Rebase.");
+        });
+      })();
+    </script>
+  </body>
+</html>

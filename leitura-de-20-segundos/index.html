@@ -1,0 +1,1648 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light" />
+    <title>Leitura de 20 segundos · protótipo Rebase</title>
+    <meta name="description" content="Quem já contratou lê seu CV contra uma vaga real e devolve três respostas. Protótipo com dados de exemplo." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Leitura de 20 segundos · protótipo Rebase" />
+    <meta property="og:description" content="Quem já contratou lê seu CV contra uma vaga real e devolve três respostas. Protótipo com dados de exemplo." />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="../_base/base.css" />
+    <style>
+      /* Só o que o kit não tem. Cores sempre das variáveis do kit. */
+      button.marca {
+        background: none;
+        border: 0;
+        padding: 0;
+        min-height: 26px;
+      }
+      .toque {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+      }
+      .link-btn.toque {
+        font-size: 14px;
+        justify-self: start;
+      }
+      .cartao.verde .eyebrow,
+      .cartao.terra .eyebrow {
+        color: var(--body);
+      }
+      .cartao.escuro .selo,
+      .video .selo {
+        background: var(--bg);
+      }
+      .num {
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--green-text);
+      }
+
+      /* ---------- Entrada: chamariz ---------- */
+      .chamariz {
+        display: grid;
+        gap: 14px;
+      }
+      .mini {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 14px;
+        align-items: center;
+      }
+      .mini-cv {
+        display: grid;
+        gap: 6px;
+      }
+      .mini-cv i {
+        display: block;
+        height: 8px;
+        border-radius: 4px;
+        background: var(--cold);
+      }
+      .mini-cv i.olho {
+        background: var(--green-soft);
+        outline: 2px solid var(--green);
+        outline-offset: 1px;
+        width: 72%;
+      }
+      .mini-cv i:nth-child(1) {
+        width: 44%;
+        background: var(--hairline-strong);
+      }
+      .mini-cv i:nth-child(3) {
+        width: 92%;
+      }
+      .mini-cv i:nth-child(4) {
+        width: 80%;
+      }
+      .mini-tempo {
+        text-align: right;
+      }
+      .precos {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .precos .cartao {
+        padding: 16px;
+      }
+      .fato {
+        display: grid;
+        gap: 4px;
+        padding: 12px 0;
+        border-top: 1px solid var(--hairline);
+      }
+
+      /* ---------- Demonstração ---------- */
+      .painel {
+        display: grid;
+        gap: 10px;
+        padding: 16px 18px;
+      }
+      .painel[data-estado="lendo"] {
+        position: sticky;
+        top: var(--fixo-topo, 84px);
+        z-index: 35;
+        box-shadow: var(--shadow-lift);
+      }
+      .painel > div {
+        display: none;
+      }
+      .painel[data-estado="pronta"] > .p-pronta,
+      .painel[data-estado="lendo"] > .p-lendo,
+      .painel[data-estado="fim"] > .p-fim {
+        display: grid;
+        gap: 10px;
+      }
+      .painel .numero {
+        color: var(--on-green);
+        font-size: 2.4rem;
+        min-width: 2.75ch;
+        font-variant-numeric: tabular-nums;
+      }
+      .painel .de {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--cold);
+      }
+      .painel .progresso {
+        background: rgba(247, 244, 237, 0.2);
+      }
+      .painel .progresso > span {
+        background: var(--on-green);
+        transition: none;
+      }
+      .painel .olho-em {
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--cold);
+      }
+      .painel .fala {
+        color: var(--on-green);
+        font-size: 15px;
+        line-height: 1.4;
+        min-height: 2.8em;
+      }
+      .painel p {
+        color: var(--cold);
+      }
+
+      .cv {
+        position: relative;
+        background: var(--card);
+        border: 1px solid var(--hairline-strong);
+        border-radius: 10px;
+        padding: 18px 20px;
+        box-shadow: var(--shadow-soft);
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--body);
+        transition: background 0.5s ease, color 0.5s ease, box-shadow 0.5s ease;
+      }
+      .cv h4 {
+        font-family: var(--mono);
+        font-size: 10.5px;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--stone);
+        margin: 14px 0 7px;
+      }
+      .cv-nome {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--ink);
+        line-height: 1.2;
+      }
+      .cv-titulo {
+        color: var(--ink);
+        font-weight: 500;
+        margin-top: 4px;
+      }
+      .cv ul {
+        margin: 4px 0 0;
+        padding-left: 16px;
+      }
+      .cv .pulado,
+      .cv .pulado strong {
+        color: var(--stone);
+        transition: color 0.3s ease;
+      }
+      .cv.lida {
+        background: transparent;
+        box-shadow: none;
+        color: var(--stone);
+      }
+      .cv.lida .cv-nome,
+      .cv.lida .cv-titulo,
+      .cv.lida strong {
+        color: var(--stone);
+      }
+      .cv.lida .visto,
+      .cv.lida .visto strong {
+        color: var(--ink);
+      }
+      .cv-marca {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 0;
+        height: 0;
+        border: 2px solid var(--green);
+        background: var(--green-soft);
+        border-radius: 6px;
+        pointer-events: none;
+        opacity: 0;
+        z-index: 2;
+        transition: top 0.45s ease, left 0.45s ease, width 0.45s ease, height 0.45s ease, opacity 0.2s ease;
+      }
+      .cv-marca.ligada {
+        opacity: 1;
+      }
+      .cv-marca.pula {
+        border-style: dashed;
+        border-color: var(--terra);
+        background: var(--terra-soft);
+      }
+      .cv-rastro {
+        position: absolute;
+        border-radius: 6px;
+        background: var(--green-soft);
+        border: 1px solid var(--green-line);
+        pointer-events: none;
+      }
+      .cv-rastro b {
+        position: absolute;
+        left: -10px;
+        top: -9px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--green-text);
+        color: var(--on-green);
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 18px;
+        text-align: center;
+      }
+      .etiqueta-erro {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        align-self: start;
+        justify-self: start;
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--terra);
+        background: var(--card);
+        color: var(--terra-text);
+        font-family: var(--mono);
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+      }
+      .erros {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 6px;
+      }
+      .erros li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 12px;
+        border: 1px solid var(--hairline-strong);
+        border-radius: 8px;
+        font-size: 14px;
+        color: var(--stone);
+      }
+      .erros li.ativo {
+        border-color: var(--terra);
+        background: var(--card);
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .erros li.ativo span {
+        color: var(--terra-text);
+        font-weight: 500;
+      }
+
+      /* ---------- Amostra da entrega ---------- */
+      .video {
+        position: relative;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        gap: 8px;
+        min-height: 214px;
+        padding: 12px 14px;
+        border-radius: var(--radius);
+        background: var(--ink);
+        color: var(--cold);
+      }
+      .video .cima {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-family: var(--mono);
+        font-size: 11px;
+      }
+      .video .meio {
+        display: grid;
+        place-items: center;
+        gap: 8px;
+        text-align: center;
+      }
+      .tocar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        border: 0;
+        background: var(--on-green);
+        display: grid;
+        place-items: center;
+      }
+      .tocar svg {
+        width: 22px;
+        height: 22px;
+        margin-left: 4px;
+      }
+      .video .nota {
+        font-size: 13px;
+        color: var(--on-green);
+        max-width: 26ch;
+        line-height: 1.35;
+      }
+      .video .trilho {
+        position: relative;
+        height: 4px;
+        border-radius: 2px;
+        background: rgba(247, 244, 237, 0.25);
+      }
+      .video .trilho span {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 0;
+        border-radius: 2px;
+        background: var(--on-green);
+        transition: width 0.3s ease;
+      }
+      .video .trilho i {
+        position: absolute;
+        top: -3px;
+        width: 2px;
+        height: 10px;
+        background: var(--ink);
+        outline: 1px solid rgba(247, 244, 237, 0.6);
+      }
+      .video .baixo {
+        display: grid;
+        gap: 8px;
+        font-family: var(--mono);
+        font-size: 11px;
+      }
+      .capitulos {
+        display: grid;
+        gap: 8px;
+      }
+      .capitulo {
+        display: grid;
+        grid-template-columns: 44px 1fr;
+        gap: 10px;
+        align-items: start;
+        width: 100%;
+        min-height: 52px;
+        padding: 10px 12px;
+        text-align: left;
+        background: var(--card);
+        border: 1px solid var(--hairline-strong);
+        border-radius: 10px;
+      }
+      .capitulo .t {
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--green-text);
+        padding-top: 2px;
+      }
+      .capitulo strong {
+        display: block;
+        font-size: 15px;
+        line-height: 1.3;
+      }
+      .capitulo small {
+        display: block;
+        font-size: 13px;
+        line-height: 1.4;
+        color: var(--body);
+      }
+      .capitulo[aria-current="true"] {
+        border-color: var(--green);
+        box-shadow: inset 0 0 0 1px var(--green);
+      }
+      .pagina {
+        padding: 0;
+        overflow: hidden;
+      }
+      .pagina > div {
+        padding: 16px 18px;
+        display: grid;
+        gap: 8px;
+      }
+      .pagina > div + div {
+        border-top: 1px solid var(--hairline);
+      }
+      .pagina .cabeca {
+        background: var(--bg);
+      }
+      .citacao {
+        border-left: 2px solid var(--green);
+        padding-left: 10px;
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--body);
+      }
+
+      /* ---------- Pedido ---------- */
+      .opcao {
+        display: grid;
+        gap: 6px;
+        width: 100%;
+        min-height: 56px;
+        padding: 14px 16px;
+        text-align: left;
+        background: var(--card);
+        border: 1px solid var(--hairline-strong);
+        border-radius: 12px;
+      }
+      .opcao[aria-checked="true"] {
+        border-color: var(--green);
+        box-shadow: inset 0 0 0 1px var(--green);
+      }
+      .opcao .cab {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .opcao .bola {
+        flex: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 2px solid var(--stone);
+        background: var(--card);
+      }
+      .opcao[aria-checked="true"] .bola {
+        border-color: var(--green);
+        background: var(--green);
+        box-shadow: inset 0 0 0 3px var(--card);
+      }
+      .opcao .titulo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--ink);
+        font-weight: 600;
+        font-size: 16px;
+        line-height: 1.25;
+      }
+      .opcao .sub {
+        font-size: 13.5px;
+        color: var(--body);
+        line-height: 1.4;
+      }
+      .opcao .prova {
+        display: grid;
+        gap: 2px;
+        border-left: 2px solid var(--green);
+        padding-left: 10px;
+        font-size: 13px;
+        line-height: 1.4;
+        color: var(--ink);
+      }
+      .opcao .prova em {
+        font-style: normal;
+        font-family: var(--mono);
+        font-size: 10.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--green-text);
+      }
+      .opcao .valor {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .opcao .valor .numero {
+        font-size: 1.6rem;
+      }
+      .envio {
+        display: grid;
+        gap: 12px;
+        padding: 20px 18px;
+        border: 1.5px dashed var(--hairline-strong);
+        border-radius: 12px;
+        background: var(--card);
+      }
+      .arquivo {
+        display: grid;
+        grid-template-columns: 44px 1fr;
+        gap: 12px;
+        align-items: center;
+      }
+      .arquivo .pdf {
+        width: 44px;
+        height: 54px;
+        border-radius: 6px;
+        border: 1px solid var(--hairline-strong);
+        background: var(--bg);
+        display: grid;
+        place-items: center;
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--terra-text);
+      }
+      .arquivo .nome {
+        color: var(--ink);
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      .marcar {
+        display: grid;
+        grid-template-columns: 28px 1fr;
+        gap: 10px;
+        align-items: start;
+        padding: 14px 16px;
+        background: var(--card);
+        border: 1px solid var(--hairline-strong);
+        border-radius: 12px;
+        cursor: pointer;
+      }
+      .marcar input {
+        width: 24px;
+        height: 24px;
+        margin: 2px 0 0;
+        accent-color: var(--green);
+      }
+      .resumo {
+        margin: 0;
+        display: grid;
+      }
+      .resumo > div {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 4px 12px;
+        align-items: start;
+        padding: 12px 0;
+        border-top: 1px solid var(--hairline);
+      }
+      .resumo > div:first-child {
+        border-top: 0;
+        padding-top: 0;
+      }
+      .resumo dt {
+        grid-column: 1 / -1;
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--stone);
+      }
+      .resumo dd {
+        margin: 0;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+        min-width: 0;
+      }
+      .resumo .link-btn {
+        min-height: 44px;
+        margin-top: -10px;
+        font-size: 14px;
+      }
+      .acao-fixa {
+        background: var(--bg);
+        border-top: 1px solid var(--hairline);
+      }
+      .acao-fixa .linha .btn:last-child {
+        flex: 1;
+      }
+      .erro {
+        color: var(--terra-text);
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--terra-line);
+        background: var(--card);
+      }
+    </style>
+    <script>
+      window.PROTOTIPO = {
+        nome: "Leitura de 20 segundos",
+        real: [
+          "A demonstração: o cronômetro corre 20 segundos de verdade e o marcador percorre o CV de exemplo na ordem do olho de quem contrata.",
+          "Pular e Ver de novo na demonstração.",
+          "A navegação do pedido em 4 passos: escolher ou colar a vaga, marcar o CV, escolher a opção, ver o resumo. A vaga é obrigatória e o total muda com a opção.",
+          "Os capítulos da amostra movem a linha do tempo do vídeo simulado.",
+        ],
+        simulado: [
+          "Envio de arquivo: Escolher PDF só mostra um nome de arquivo fictício. Nada é lido nem enviado.",
+          "Conferência da vaga: ninguém conferiu se o link aceita Brasil.",
+          "Pagamento: o botão Pagar não cobra nada.",
+          "Vídeo: não há gravação. O bloco é um retângulo com capítulos.",
+          "As três respostas da amostra foram escritas à mão para um CV fictício, não por um sócio lendo um CV real.",
+        ],
+        hipoteses: [
+          "Preço: R$ 397 só CV e R$ 547 CV + LinkedIn. São palpites, ainda não confirmados.",
+          "Prazo de 3 dias úteis.",
+          "Capacidade de 10 leituras por semana.",
+          "Abater o valor da leitura para quem entrar na mentoria depois.",
+        ],
+      };
+    </script>
+    <script src="../_base/base.js" defer></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topo">
+        <button class="marca" type="button" data-ir="entrada" aria-label="Rebase, voltar ao início">
+          <svg viewBox="209 224 255 359" aria-hidden="true"><path fill="#2E7D5B" d="M209 224H299L464 389V419L299 583H209L389 404Z" /></svg>
+          rebase<span class="cursor"></span>
+        </button>
+        <span class="eyebrow">Leitura de 20 segundos</span>
+      </header>
+
+      <main>
+        <!-- ===================== 1. ENTRADA ===================== -->
+        <div data-tela="entrada">
+          <section class="secao pilha">
+            <p class="eyebrow">Leitura avulsa de CV</p>
+            <h1>Seu CV tem 20 segundos.</h1>
+            <p class="lead">Um sócio da Rebase, que já contratou e liderou devs brasileiros em times internacionais, lê o seu CV contra uma vaga real que aceita Brasil. E conta o que viu.</p>
+
+            <div class="cartao chamariz">
+              <div class="mini" aria-hidden="true">
+                <div class="mini-cv"><i></i><i class="olho"></i><i></i><i></i></div>
+                <div class="mini-tempo"><span class="numero">20s</span></div>
+              </div>
+              <div class="pilha-s">
+                <h3>Veja uma leitura acontecer</h3>
+                <p class="pequeno">Um CV de exemplo, um cronômetro de verdade e o caminho do olho de quem contrata.</p>
+              </div>
+              <button class="btn bloco" type="button" data-ir="demo">Ver como é uma leitura</button>
+            </div>
+          </section>
+
+          <section class="secao pilha">
+            <p class="eyebrow">O que você recebe</p>
+            <h2>Três respostas. Sempre as mesmas.</h2>
+            <p>Um vídeo de 5 a 7 minutos e uma página. Em português, sobre o seu CV em inglês.</p>
+            <div class="cartao plano pilha-s">
+              <p class="num">01</p>
+              <h3>O que eu entendi em 20 segundos</h3>
+              <p class="pequeno">Quem você é para quem lê rápido.</p>
+            </div>
+            <div class="cartao plano pilha-s">
+              <p class="num">02</p>
+              <h3>A principal objeção que ficou</h3>
+              <p class="pequeno">Uma só. A que faz o CV ficar para depois.</p>
+            </div>
+            <div class="cartao plano pilha-s">
+              <p class="num">03</p>
+              <h3>O que eu perguntaria na primeira conversa</h3>
+              <p class="pequeno">A pergunta que o seu CV deixa aberta.</p>
+            </div>
+            <button class="link-btn toque" type="button" data-ir="amostra">Ver uma amostra da entrega</button>
+          </section>
+
+          <section class="secao pilha">
+            <p class="eyebrow">O que não é</p>
+            <h2>É leitura, não revisão.</h2>
+            <p><strong>Não reescrevemos o seu CV.</strong> Dizemos o que quem contrata viu. O ajuste é seu.</p>
+            <ul class="lista marcada fora">
+              <li><strong>Não é reescrita.</strong> Nenhuma linha volta editada.</li>
+              <li><strong>Não é nota.</strong> Sem pontuação, sem ranking.</li>
+              <li><strong>Não garante entrevista.</strong> Nenhuma leitura garante.</li>
+            </ul>
+          </section>
+
+          <section class="secao pilha">
+            <p class="eyebrow">Quem lê</p>
+            <h2>Lê quem já contratou.</h2>
+            <p>Um dos sócios da Rebase. Já contratou e liderou devs brasileiros em times internacionais.</p>
+            <p>Recrutador filtra. Quem lidera o time decide. Você recebe a leitura de quem decide, com as dúvidas que um CV do Brasil levanta: empresa que ninguém conhece lá fora, fuso, modelo de contrato, inglês.</p>
+          </section>
+
+          <section class="secao pilha">
+            <p class="eyebrow">Como funciona</p>
+            <h2>Quatro passos.</h2>
+            <ol class="passos">
+              <li>
+                <div>
+                  <h3>Você escolhe a vaga-alvo</h3>
+                  <p class="pequeno">Do Rebase Jobs ou um link seu. Conferimos se aceita Brasil.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>Você manda o CV</h3>
+                  <p class="pequeno">Em PDF, do jeito que mandaria para a vaga.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>Lemos os primeiros 20 segundos</h3>
+                  <p class="pequeno">Contra aquela vaga, como quem contrata leria.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>Você recebe o vídeo e a página</h3>
+                  <p class="pequeno">As três respostas e por onde começar.</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+
+          <section class="secao pilha">
+            <p class="eyebrow">Preço e prazo</p>
+            <h2>Pagamento único.</h2>
+            <div class="precos">
+              <div class="cartao pilha-s">
+                <p class="rotulo">Só CV</p>
+                <p class="numero">R$ 397</p>
+                <p><span class="selo hipotese">hipótese</span></p>
+              </div>
+              <div class="cartao pilha-s">
+                <p class="rotulo">CV + LinkedIn</p>
+                <p class="numero">R$ 547</p>
+                <p><span class="selo hipotese">hipótese</span></p>
+              </div>
+            </div>
+            <div>
+              <div class="fato">
+                <p class="rotulo">Prazo</p>
+                <p><strong>3 dias úteis</strong> <span class="selo hipotese">hipótese</span> depois que a vaga é conferida.</p>
+              </div>
+              <div class="fato">
+                <p class="rotulo">Capacidade</p>
+                <p><strong>10 leituras por semana</strong> <span class="selo hipotese">hipótese</span>. É o limite de quem lê.</p>
+              </div>
+              <div class="fato">
+                <p class="rotulo">Se entrar na mentoria depois</p>
+                <p>O valor da leitura é <strong>abatido</strong> <span class="selo hipotese">hipótese</span>.</p>
+              </div>
+            </div>
+            <button class="btn bloco" type="button" data-ir="pedido/1">Pedir uma leitura</button>
+            <button class="btn claro bloco" type="button" data-ir="demo">Ver como é uma leitura</button>
+          </section>
+        </div>
+
+        <!-- ===================== 2. DEMONSTRAÇÃO ===================== -->
+        <div data-tela="demo" hidden>
+          <section class="secao pilha">
+            <button class="link-btn toque" type="button" data-ir="entrada">Voltar ao início</button>
+            <div class="entre">
+              <p class="eyebrow">Demonstração</p>
+              <span class="selo exemplo">exemplo</span>
+            </div>
+            <h2>20 segundos, contra uma vaga.</h2>
+            <p class="pequeno">Vaga-alvo: <strong>Senior Backend Engineer, Acme Pay</strong>. Remota, pagamentos, aceita Brasil.</p>
+
+            <div class="cartao escuro painel" id="painel" data-estado="pronta">
+              <div class="p-pronta">
+                <p>O cronômetro corre de verdade. O marcador mostra onde o olho de quem contrata para.</p>
+                <button class="btn bloco" type="button" id="comecar">Começar a leitura</button>
+              </div>
+              <div class="p-lendo">
+                <div class="entre">
+                  <div class="linha" style="align-items: baseline; gap: 6px">
+                    <span class="numero"><span id="relogio">00</span>s</span>
+                    <span class="de">de 20s</span>
+                  </div>
+                  <button class="btn claro p toque" type="button" id="pular">Pular</button>
+                </div>
+                <div class="progresso" role="progressbar" aria-label="Tempo de leitura" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" id="barraTempo"><span></span></div>
+                <p class="olho-em" id="olhoEm">Olho em</p>
+                <p class="fala" id="fala" aria-live="polite"></p>
+              </div>
+              <div class="p-fim">
+                <p><strong>20 segundos. Acabou a leitura.</strong> O que ficou em cinza no CV não foi lido.</p>
+                <button class="btn claro bloco" type="button" id="verDeNovo">Ver de novo</button>
+              </div>
+            </div>
+
+            <article class="cv" id="cv" lang="en" aria-label="CV de exemplo, em inglês">
+              <div id="rastros" aria-hidden="true"></div>
+              <div class="cv-marca" id="marca" aria-hidden="true"></div>
+              <div class="entre">
+                <p class="cv-nome">Alex Example</p>
+                <span class="selo exemplo" lang="pt-BR">exemplo</span>
+              </div>
+              <p class="cv-titulo"><span data-alvo="titulo">Full Stack Developer | Java | Node.js | React | AWS | Docker</span></p>
+              <p>São Paulo, Brazil · alex@example.com</p>
+              <h4>Summary</h4>
+              <p id="resumo">Highly motivated developer with 8 years of experience. Responsible for developing and maintaining microservices using Java, Spring Boot, Node.js, Kafka, PostgreSQL, Docker and Kubernetes. Successfully worked on several projects in agile teams.</p>
+              <h4>Experience</h4>
+              <p><span data-alvo="empresa"><strong>Senior Software Developer</strong> · Empresa A · 2021 to present</span></p>
+              <ul data-alvo="resto2">
+                <li>Responsible for the development of payment APIs</li>
+                <li>Worked with Kafka, Redis and PostgreSQL</li>
+                <li>Participated in code reviews and agile ceremonies</li>
+              </ul>
+              <div data-alvo="resto3">
+                <h4>Skills</h4>
+                <p>Java, Spring Boot, Node.js, React, Kafka, Redis, PostgreSQL, Docker, Kubernetes, AWS, Git, Scrum</p>
+              </div>
+            </article>
+          </section>
+
+          <section class="secao pilha" id="respostas" hidden>
+            <div class="entre">
+              <p class="eyebrow">As três respostas</p>
+              <span class="selo exemplo">exemplo</span>
+            </div>
+            <h2>O que ficou depois de 20 segundos.</h2>
+            <div class="cartao pilha-s">
+              <p class="num">01 · O que eu entendi em 20 segundos</p>
+              <p>Dev full stack, 8 anos, numa empresa que eu não conheço. Sei quais ferramentas você usa. Não sei o que você fez com elas.</p>
+            </div>
+            <div class="cartao terra pilha-s">
+              <p class="num">02 · A principal objeção que ficou</p>
+              <p><strong>Não vi resultado.</strong> O topo lista ferramenta e diz "responsible for". A vaga é de pagamentos, e a sua API de pagamentos está num item lá embaixo, onde meu olho não chegou.</p>
+              <span class="etiqueta-erro">Erro 1 de 3 · impacto invisível</span>
+            </div>
+            <div class="cartao pilha-s">
+              <p class="num">03 · O que eu perguntaria na primeira conversa</p>
+              <p>Na API de pagamentos da Empresa A: o que foi decisão sua, o que mudou depois e como você sabe?</p>
+            </div>
+
+            <div class="pilha-s">
+              <p class="eyebrow">Os 3 erros do método</p>
+              <ul class="erros">
+                <li class="ativo">Impacto invisível <span class="mono">objeção deste CV</span></li>
+                <li>Decisão sem defesa</li>
+                <li>Inglês sob pressão</li>
+              </ul>
+              <p class="pequeno">A objeção sempre cai em um dos três. O caminho de volta é o Núcleo: o arquivo com o que você fez, um fato por linha.</p>
+            </div>
+
+            <button class="btn bloco" type="button" data-ir="pedido/1">Pedir uma leitura</button>
+            <button class="btn claro bloco" type="button" data-ir="amostra">Ver como chega a entrega</button>
+          </section>
+        </div>
+
+        <!-- ===================== 3. AMOSTRA DA ENTREGA ===================== -->
+        <div data-tela="amostra" hidden>
+          <section class="secao pilha">
+            <button class="link-btn toque" type="button" data-ir="entrada">Voltar ao início</button>
+            <div class="entre">
+              <p class="eyebrow">Amostra da entrega</p>
+              <span class="selo exemplo">exemplo</span>
+            </div>
+            <h2>É assim que chega.</h2>
+            <p>Um link com o vídeo e a página, em até <strong>3 dias úteis</strong> <span class="selo hipotese">hipótese</span>.</p>
+
+            <div class="video" id="video">
+              <div class="cima">
+                <span class="selo simulado">simulado</span>
+                <span>Leitura · Alex Example</span>
+              </div>
+              <div class="meio">
+                <button class="tocar" type="button" id="tocar" aria-label="Tocar o vídeo (simulado)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#22272e" d="M5 3l15 9-15 9z" /></svg>
+                </button>
+                <p class="nota" id="notaVideo" hidden>Vídeo simulado. Nesta prévia não há gravação.</p>
+              </div>
+              <div class="baixo">
+                <div class="trilho" aria-hidden="true">
+                  <span id="trilhoFeito"></span>
+                  <i style="left: 26.9%"></i><i style="left: 56.5%"></i><i style="left: 83.3%"></i>
+                </div>
+                <div class="entre"><span id="tempoVideo">0:00</span><span>6:12</span></div>
+              </div>
+            </div>
+
+            <div class="pilha-s">
+              <p class="eyebrow">Capítulos</p>
+              <div class="capitulos" id="capitulos">
+                <button class="capitulo" type="button" data-seg="0" data-t="0:00" aria-current="true">
+                  <span class="t">0:00</span>
+                  <span><strong>Os 20 segundos</strong><small>Leio em voz alta o que meu olho pega, na ordem.</small></span>
+                </button>
+                <button class="capitulo" type="button" data-seg="100" data-t="1:40" aria-current="false">
+                  <span class="t">1:40</span>
+                  <span><strong>A objeção</strong><small>Onde eu parei e por quê.</small></span>
+                </button>
+                <button class="capitulo" type="button" data-seg="210" data-t="3:30" aria-current="false">
+                  <span class="t">3:30</span>
+                  <span><strong>O que eu perguntaria</strong><small>A primeira pergunta da conversa.</small></span>
+                </button>
+                <button class="capitulo" type="button" data-seg="310" data-t="5:10" aria-current="false">
+                  <span class="t">5:10</span>
+                  <span><strong>Por onde começar</strong><small>O primeiro passo no Núcleo. Sem reescrita.</small></span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="secao pilha">
+            <div class="entre">
+              <p class="eyebrow">A página</p>
+              <span class="selo exemplo">exemplo</span>
+            </div>
+            <div class="cartao pagina">
+              <div class="cabeca">
+                <h3>Leitura de 20 segundos</h3>
+                <p class="pequeno">CV de Alex Example, lido contra Senior Backend Engineer, Acme Pay.</p>
+              </div>
+              <div>
+                <p class="num">01 · O que eu entendi em 20 segundos</p>
+                <p>Dev full stack, 8 anos, numa empresa que eu não conheço. Sei quais ferramentas você usa. Não sei o que você fez com elas.</p>
+                <p class="pequeno">Meu olho passou por: título, empresa atual, primeira linha do resumo.</p>
+              </div>
+              <div>
+                <p class="num">02 · A principal objeção que ficou</p>
+                <p><strong>Não vi resultado.</strong> O topo lista ferramenta e diz "responsible for". A vaga é de pagamentos, e a sua API de pagamentos está num item lá embaixo, onde meu olho não chegou.</p>
+                <p class="citacao" lang="en">"Responsible for developing and maintaining microservices using Java, Spring Boot..."</p>
+                <span class="etiqueta-erro">Erro 1 de 3 · impacto invisível</span>
+              </div>
+              <div>
+                <p class="num">03 · O que eu perguntaria na primeira conversa</p>
+                <p>Na API de pagamentos da Empresa A: o que foi decisão sua, o que mudou depois e como você sabe?</p>
+                <p class="pequeno">É a resposta que falta no topo. Se você tem, ela vale mais que a lista de ferramentas.</p>
+              </div>
+            </div>
+
+            <div class="cartao verde pilha-s">
+              <p class="eyebrow">Por onde começar</p>
+              <h3>No Núcleo, não no CV.</h3>
+              <p>Escreva três fatos sobre a API de pagamentos. Um por linha, em primeira pessoa, com "o que foi meu" e "como eu sei". O topo do CV sai deles.</p>
+              <p class="pequeno"><strong>A leitura para aqui.</strong> Não reescrevemos o seu CV: apontamos e devolvemos o trabalho para você.</p>
+            </div>
+
+            <button class="btn bloco" type="button" data-ir="pedido/1">Pedir uma leitura</button>
+            <button class="btn claro bloco" type="button" data-ir="demo">Ver a demonstração de 20 segundos</button>
+          </section>
+        </div>
+
+        <!-- ===================== 4. PEDIDO ===================== -->
+        <div data-tela="pedido" hidden>
+          <section class="secao pilha-s">
+            <div class="entre">
+              <p class="eyebrow" id="pedidoPasso">Passo 1 de 4</p>
+              <button class="link-btn toque" type="button" data-ir="entrada">Sair</button>
+            </div>
+            <div class="progresso"><span id="pedidoBarra"></span></div>
+          </section>
+
+          <!-- Passo 1: vaga-alvo -->
+          <section class="secao pilha" data-passo="1">
+            <h2>Contra qual vaga?</h2>
+            <p>A leitura é sempre contra uma vaga real que aceita Brasil. <strong>Sem vaga, não tem leitura.</strong></p>
+            <div class="abas" role="tablist" aria-label="De onde vem a vaga">
+              <button type="button" role="tab" aria-selected="true" data-origem="jobs">Do Rebase Jobs</button>
+              <button type="button" role="tab" aria-selected="false" data-origem="link">Colar um link</button>
+            </div>
+
+            <div id="origemJobs" class="pilha" role="radiogroup" aria-label="Vagas de exemplo do Rebase Jobs">
+              <button class="opcao" type="button" role="radio" aria-checked="false" data-vaga="acme">
+                <span class="cab"><span class="titulo"><span class="bola"></span>Senior Backend Engineer</span><span class="selo exemplo">exemplo</span></span>
+                <span class="sub">Acme Pay · remota · pagamentos</span>
+                <span class="prova"><em>Aceita Brasil</em><span lang="en">"We hire across Latin America, including Brazil."</span></span>
+              </button>
+              <button class="opcao" type="button" role="radio" aria-checked="false" data-vaga="labs">
+                <span class="cab"><span class="titulo"><span class="bola"></span>Staff Frontend Engineer</span><span class="selo exemplo">exemplo</span></span>
+                <span class="sub">Empresa B Labs · remota · ferramentas para devs</span>
+                <span class="prova"><em>Aceita Brasil</em><span lang="en">"Open to contractors based in Brazil."</span></span>
+              </button>
+              <button class="opcao" type="button" role="radio" aria-checked="false" data-vaga="cloud">
+                <span class="cab"><span class="titulo"><span class="bola"></span>Senior Platform Engineer</span><span class="selo exemplo">exemplo</span></span>
+                <span class="sub">Exemplo Cloud · remota · infraestrutura</span>
+                <span class="prova"><em>Aceita Brasil</em><span lang="en">"Eligible countries: Brazil, Argentina, Colombia, Mexico."</span></span>
+              </button>
+            </div>
+
+            <div id="origemLink" class="pilha" hidden>
+              <div class="campo">
+                <label for="vagaLink">Link da vaga</label>
+                <input class="entrada" id="vagaLink" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://..." />
+              </div>
+              <button class="btn claro bloco" type="button" id="linkExemplo">Usar um link de exemplo</button>
+              <div class="cartao terra pilha-s">
+                <div class="entre">
+                  <p class="eyebrow">Antes de aceitar o pedido</p>
+                  <span class="selo simulado">simulado</span>
+                </div>
+                <p class="pequeno">Conferimos se a vaga é remota e aceita Brasil. Se não aceitar, avisamos e você troca de vaga antes da leitura.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Passo 2: CV -->
+          <section class="secao pilha" data-passo="2" hidden>
+            <h2>Agora o CV.</h2>
+            <p>Em inglês, em PDF, do jeito que você mandaria para esta vaga.</p>
+            <div class="envio">
+              <div id="envioVazio" class="pilha">
+                <div class="entre">
+                  <p class="rotulo">Envio do arquivo</p>
+                  <span class="selo simulado">simulado</span>
+                </div>
+                <button class="btn bloco" type="button" id="escolherPdf">Escolher PDF</button>
+                <button class="btn claro bloco" type="button" id="cvExemplo">Usar o CV de exemplo</button>
+                <p class="pequeno">Nesta prévia nenhum arquivo é lido nem enviado.</p>
+              </div>
+              <div id="envioCheio" class="pilha" hidden>
+                <div class="arquivo">
+                  <span class="pdf" aria-hidden="true">PDF</span>
+                  <div class="pilha-s">
+                    <p class="nome" id="arquivoNome"></p>
+                    <p class="pequeno" id="arquivoMeta"></p>
+                  </div>
+                </div>
+                <p><span class="selo" id="arquivoSelo"></span></p>
+                <button class="btn claro bloco" type="button" id="trocarCv">Trocar arquivo</button>
+              </div>
+            </div>
+            <p class="pequeno"><strong>Lembrete:</strong> é leitura, não revisão. O seu CV não volta reescrito.</p>
+          </section>
+
+          <!-- Passo 3: opções -->
+          <section class="secao pilha" data-passo="3" hidden>
+            <h2>O que entra na leitura?</h2>
+            <div class="pilha" role="radiogroup" aria-label="Opção de leitura">
+              <button class="opcao" type="button" role="radio" aria-checked="true" data-opcao="cv">
+                <span class="titulo"><span class="bola"></span>Só CV</span>
+                <span class="sub">As três respostas sobre o topo do seu CV.</span>
+                <span class="valor"><span class="numero">R$ 397</span><span class="selo hipotese">hipótese</span></span>
+              </button>
+              <button class="opcao" type="button" role="radio" aria-checked="false" data-opcao="linkedin">
+                <span class="titulo"><span class="bola"></span>CV + LinkedIn</span>
+                <span class="sub">As mesmas três respostas, lendo também o topo do seu perfil: título, sobre e cargo atual.</span>
+                <span class="valor"><span class="numero">R$ 547</span><span class="selo hipotese">hipótese</span></span>
+              </button>
+            </div>
+            <div class="pilha" id="blocoLinkedin" hidden>
+              <div class="campo">
+                <label for="linkedin">Endereço do seu LinkedIn</label>
+                <input class="entrada" id="linkedin" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="linkedin.com/in/..." />
+              </div>
+              <button class="btn claro bloco" type="button" id="linkedinExemplo">Usar um exemplo</button>
+            </div>
+            <label class="marcar" for="serie">
+              <input type="checkbox" id="serie" />
+              <span class="pilha-s">
+                <span>Autorizo usar minha leitura, sem meu nome e sem dados que me identifiquem, na série 20 segundos.</span>
+                <span class="pequeno">Opcional. Não muda o preço nem o prazo.</span>
+              </span>
+            </label>
+          </section>
+
+          <!-- Passo 4: resumo e pagamento -->
+          <section class="secao pilha" data-passo="4" hidden>
+            <h2>Confira e pague.</h2>
+            <div class="cartao">
+              <dl class="resumo">
+                <div>
+                  <dt>Vaga-alvo</dt>
+                  <dd id="rVaga"></dd>
+                  <button class="link-btn" type="button" data-ir="pedido/1">Trocar</button>
+                </div>
+                <div>
+                  <dt>CV</dt>
+                  <dd id="rCv"></dd>
+                  <button class="link-btn" type="button" data-ir="pedido/2">Trocar</button>
+                </div>
+                <div>
+                  <dt>Leitura</dt>
+                  <dd id="rOpcao"></dd>
+                  <button class="link-btn" type="button" data-ir="pedido/3">Trocar</button>
+                </div>
+                <div>
+                  <dt>Série 20 segundos</dt>
+                  <dd id="rSerie"></dd>
+                </div>
+                <div>
+                  <dt>Prazo</dt>
+                  <dd>3 dias úteis <span class="selo hipotese">hipótese</span></dd>
+                </div>
+                <div>
+                  <dt>Total</dt>
+                  <dd class="linha quebra"><span class="numero" id="rTotal"></span><span class="selo hipotese">hipótese</span></dd>
+                </div>
+              </dl>
+            </div>
+            <div class="cartao terra pilha-s">
+              <div class="entre">
+                <p class="eyebrow">Pagamento</p>
+                <span class="selo simulado">simulado</span>
+              </div>
+              <p class="pequeno">O botão Pagar não cobra nada nesta prévia. Não pedimos cartão.</p>
+            </div>
+            <p class="pequeno"><strong>É leitura, não revisão.</strong> Você recebe o vídeo e as três respostas. Não reescrevemos o seu CV e não garantimos entrevista.</p>
+          </section>
+
+          <div class="acao-fixa">
+            <p class="erro" id="pedidoErro" role="alert" hidden></p>
+            <div class="linha">
+              <button class="btn claro" type="button" id="pedidoVoltar">Voltar</button>
+              <button class="btn" type="button" id="pedidoAvancar">Continuar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===================== 5. CONFIRMAÇÃO ===================== -->
+        <div data-tela="confirmacao" hidden>
+          <section class="secao pilha">
+            <div class="entre">
+              <p class="eyebrow">Pedido recebido</p>
+              <span class="selo simulado">simulado</span>
+            </div>
+            <h2>Agora é com a gente.</h2>
+            <p id="cResumo"></p>
+            <ol class="passos">
+              <li>
+                <div>
+                  <h3>Conferimos a vaga</h3>
+                  <p class="pequeno">Remota e aceita Brasil. Se não aceitar, avisamos antes de ler.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>Um sócio lê o seu CV</h3>
+                  <p class="pequeno">Os primeiros 20 segundos, contra a vaga, como quem contrata.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>Você recebe o vídeo e a página</h3>
+                  <p class="pequeno">Em até <strong>3 dias úteis</strong> <span class="selo hipotese">hipótese</span> depois da vaga conferida.</p>
+                </div>
+              </li>
+            </ol>
+            <div class="cartao plano pilha-s">
+              <p class="rotulo">Capacidade</p>
+              <p>Lemos <strong>10 leituras por semana</strong> <span class="selo hipotese">hipótese</span>. É o limite de quem lê. Se a semana encher, o seu entra na seguinte e avisamos.</p>
+            </div>
+          </section>
+
+          <section class="secao pilha">
+            <p class="eyebrow">Depois da leitura</p>
+            <h2>A leitura aponta. A mentoria resolve.</h2>
+            <div class="cartao verde pilha-s">
+              <p>Se depois você entrar na mentoria da Rebase, o valor da leitura é <strong>abatido</strong> <span class="selo hipotese">hipótese</span>.</p>
+              <p class="pequeno">Lá a objeção vira trabalho: o Núcleo com os seus fatos, o CV adaptado por vaga sem inventar, e a entrevista em que você sustenta o que escreveu.</p>
+            </div>
+            <p class="pequeno">Enquanto espera: o Rebase Jobs é o quadro grátis de vagas remotas que aceitam Brasil. A sua vaga-alvo pode vir de lá.</p>
+            <button class="btn claro bloco" type="button" data-ir="amostra">Ver a amostra da entrega</button>
+            <button class="btn fantasma bloco" type="button" id="recomecar">Recomeçar</button>
+          </section>
+        </div>
+
+        <footer class="rodape">
+          <p>Protótipo da Rebase em link não listado. Nada foi enviado nem cobrado.</p>
+        </footer>
+      </main>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+        var $ = function (s, r) {
+          return (r || document).querySelector(s);
+        };
+        var $$ = function (s, r) {
+          return Array.prototype.slice.call((r || document).querySelectorAll(s));
+        };
+        function irParaTopo() {
+          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        }
+
+        /* ---------------- Estado (em memória) ---------------- */
+        var PRECO = { cv: 397, linkedin: 547 };
+        var VAGAS = {
+          acme: "Senior Backend Engineer, Acme Pay",
+          labs: "Staff Frontend Engineer, Empresa B Labs",
+          cloud: "Senior Platform Engineer, Exemplo Cloud",
+        };
+        function novoEstado() {
+          return { origem: "jobs", vaga: null, link: "", cv: null, opcao: "cv", linkedin: "", serie: false, pago: false };
+        }
+        var estado = novoEstado();
+
+        var reEndereco = /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i;
+        function vagaValida() {
+          return estado.origem === "jobs" ? !!estado.vaga : reEndereco.test(estado.link.trim());
+        }
+        function opcoesValidas() {
+          return estado.opcao === "cv" || reEndereco.test(estado.linkedin.trim());
+        }
+        function passoLiberado() {
+          if (!vagaValida()) return 1;
+          if (!estado.cv) return 2;
+          if (!opcoesValidas()) return 3;
+          return 4;
+        }
+
+        /* ---------------- Rotas ---------------- */
+        var TELAS = ["entrada", "demo", "amostra", "pedido", "confirmacao"];
+        var passoAtual = 1;
+
+        function ir(destino) {
+          if (location.hash === "#/" + destino) aplicarRota();
+          else location.hash = "#/" + destino;
+        }
+        function aplicarRota() {
+          var partes = location.hash.replace(/^#\/?/, "").split("/");
+          var tela = TELAS.indexOf(partes[0]) >= 0 ? partes[0] : "entrada";
+          if (tela === "pedido") {
+            var pedido = Math.min(4, Math.max(1, parseInt(partes[1], 10) || 1));
+            var maximo = passoLiberado();
+            if (pedido > maximo) {
+              location.replace("#/pedido/" + maximo);
+              return;
+            }
+            passoAtual = pedido;
+            mostrarPasso();
+          }
+          if (tela === "confirmacao") {
+            if (!estado.pago) {
+              location.replace("#/pedido/" + passoLiberado());
+              return;
+            }
+            mostrarConfirmacao();
+          }
+          if (tela !== "demo") reiniciarDemo();
+          $$("[data-tela]").forEach(function (t) {
+            t.hidden = t.getAttribute("data-tela") !== tela;
+          });
+          irParaTopo();
+        }
+        window.addEventListener("hashchange", aplicarRota);
+        document.addEventListener("click", function (e) {
+          var b = e.target.closest("[data-ir]");
+          if (b) ir(b.getAttribute("data-ir"));
+        });
+
+        /* ---------------- Demonstração dos 20 segundos ---------------- */
+        var DURACAO = 20;
+        var OLHO = [
+          { ate: 4, alvo: "titulo", modo: "le", rotulo: "Título", fala: "\"Full Stack Developer\" e cinco ferramentas. A vaga pede backend sênior." },
+          { ate: 9, alvo: "empresa", modo: "le", rotulo: "Empresa atual", fala: "Empresa A. Não conheço. Faz o quê? De que tamanho?" },
+          { ate: 14, alvo: "resumo1", modo: "le", rotulo: "Primeira linha do resumo", fala: "\"Highly motivated\", 8 anos. Nenhum resultado até aqui." },
+          { ate: 15.4, alvo: "resto1", modo: "pula", rotulo: "O resto: pulando", fala: "Lista de ferramentas e \"responsible for\". Passo o olho, não leio." },
+          { ate: 16.7, alvo: "resto2", modo: "pula", rotulo: "O resto: pulando", fala: "Lista de ferramentas e \"responsible for\". Passo o olho, não leio." },
+          { ate: 18, alvo: "resto3", modo: "pula", rotulo: "O resto: pulando", fala: "Lista de ferramentas e \"responsible for\". Passo o olho, não leio." },
+          { ate: 20, alvo: "titulo", modo: "le", rotulo: "De volta ao topo", fala: "Decido se continuo lendo. Fiquei com uma dúvida." },
+        ];
+        var painel = $("#painel");
+        var cv = $("#cv");
+        var marca = $("#marca");
+        var rastros = $("#rastros");
+        var demo = { estado: "pronta", inicio: 0, quadro: 0, passo: -1, lidos: [] };
+
+        /* Separa a primeira linha do resumo (a linha que aparece na tela, não a frase) do resto. */
+        var resumo = $("#resumo");
+        var textoResumo = resumo.textContent.replace(/\s+/g, " ").trim();
+        function separarPrimeiraLinha() {
+          resumo.textContent = textoResumo;
+          var no = resumo.firstChild;
+          var faixa = document.createRange();
+          faixa.setStart(no, 0);
+          faixa.setEnd(no, 1);
+          var topo = faixa.getBoundingClientRect().top;
+          var corte = textoResumo.length;
+          for (var i = 1; i < textoResumo.length; i++) {
+            faixa.setStart(no, i);
+            faixa.setEnd(no, i + 1);
+            var c = faixa.getClientRects()[0];
+            if (c && c.width > 0 && c.top > topo + 4) {
+              corte = i;
+              break;
+            }
+          }
+          resumo.textContent = "";
+          [["resumo1", textoResumo.slice(0, corte)], ["resto1", textoResumo.slice(corte)]].forEach(function (par) {
+            var s = document.createElement("span");
+            s.setAttribute("data-alvo", par[0]);
+            s.textContent = par[1];
+            resumo.appendChild(s);
+          });
+        }
+        function alvo(nome) {
+          return $('[data-alvo="' + nome + '"]', cv);
+        }
+        function caixa(nome) {
+          var base = cv.getBoundingClientRect();
+          var r = alvo(nome).getBoundingClientRect();
+          return {
+            top: r.top - base.top - cv.clientTop - 3,
+            left: r.left - base.left - cv.clientLeft - 6,
+            width: r.width + 12,
+            height: r.height + 6,
+          };
+        }
+        function posicionar(el, c) {
+          el.style.top = c.top + "px";
+          el.style.left = c.left + "px";
+          el.style.width = c.width + "px";
+          el.style.height = c.height + "px";
+        }
+        function desenharRastros() {
+          rastros.textContent = "";
+          demo.lidos.forEach(function (nome, i) {
+            var d = document.createElement("div");
+            d.className = "cv-rastro";
+            posicionar(d, caixa(nome));
+            var n = document.createElement("b");
+            n.textContent = String(i + 1);
+            d.appendChild(n);
+            rastros.appendChild(d);
+          });
+        }
+        function marcarPasso(i) {
+          var p = OLHO[i];
+          var el = alvo(p.alvo);
+          if (p.modo === "le") {
+            el.classList.add("visto");
+            if (demo.lidos.indexOf(p.alvo) < 0) demo.lidos.push(p.alvo);
+          } else {
+            el.classList.add("pulado");
+          }
+        }
+        function manterVisivel(el) {
+          var r = el.getBoundingClientRect();
+          var teto = painel.getBoundingClientRect().bottom + 12;
+          var chao = window.innerHeight - 24;
+          if (r.bottom > chao) window.scrollBy({ top: r.bottom - chao, behavior: "smooth" });
+          else if (r.top < teto) window.scrollBy({ top: r.top - teto, behavior: "smooth" });
+        }
+        function entrarNoPasso(i) {
+          /* o passo anterior vira rastro; o marcador anda para o próximo ponto */
+          if (demo.passo >= 0) marcarPasso(demo.passo);
+          demo.passo = i;
+          var p = OLHO[i];
+          desenharRastros();
+          marca.classList.toggle("pula", p.modo === "pula");
+          posicionar(marca, caixa(p.alvo));
+          marca.classList.add("ligada");
+          $("#olhoEm").textContent = "Olho em · " + p.rotulo;
+          $("#fala").textContent = p.fala;
+          manterVisivel(alvo(p.alvo));
+        }
+        function quadro() {
+          if (demo.estado !== "lendo") return;
+          var t = (performance.now() - demo.inicio) / 1000;
+          if (t >= DURACAO) {
+            terminarDemo();
+            return;
+          }
+          var s = Math.floor(t);
+          $("#relogio").textContent = (s < 10 ? "0" : "") + s;
+          $("#barraTempo").setAttribute("aria-valuenow", String(s));
+          $("#barraTempo > span").style.width = (t / DURACAO) * 100 + "%";
+          var i = 0;
+          while (i < OLHO.length - 1 && t >= OLHO[i].ate) i++;
+          if (i !== demo.passo) {
+            /* se a aba ficou parada e pulou passos, marca os que ficaram para trás */
+            for (var k = demo.passo + 1; k < i; k++) marcarPasso(k);
+            entrarNoPasso(i);
+          }
+          demo.quadro = requestAnimationFrame(quadro);
+        }
+        function limparDemo() {
+          cancelAnimationFrame(demo.quadro);
+          $$(".visto, .pulado", cv).forEach(function (el) {
+            el.classList.remove("visto", "pulado");
+          });
+          cv.classList.remove("lida");
+          marca.classList.remove("ligada", "pula");
+          rastros.textContent = "";
+          demo.passo = -1;
+          demo.lidos = [];
+          separarPrimeiraLinha();
+          $("#relogio").textContent = "00";
+          $("#barraTempo > span").style.width = "0%";
+          $("#respostas").hidden = true;
+        }
+        function reiniciarDemo() {
+          if (demo.estado === "pronta") return;
+          limparDemo();
+          demo.estado = "pronta";
+          painel.setAttribute("data-estado", "pronta");
+        }
+        function comecarDemo() {
+          limparDemo();
+          var fixo = $(".topo").getBoundingClientRect().bottom;
+          document.documentElement.style.setProperty("--fixo-topo", fixo + 8 + "px");
+          demo.estado = "lendo";
+          painel.setAttribute("data-estado", "lendo");
+          /* põe o painel no alto da tela para caber cronômetro e CV juntos */
+          var y = painel.getBoundingClientRect().top + window.scrollY - fixo - 8;
+          window.scrollTo({ top: Math.max(0, y), behavior: "instant" });
+          demo.inicio = performance.now();
+          entrarNoPasso(0);
+          demo.quadro = requestAnimationFrame(quadro);
+        }
+        function terminarDemo() {
+          cancelAnimationFrame(demo.quadro);
+          for (var k = 0; k < OLHO.length; k++) marcarPasso(k);
+          demo.passo = OLHO.length - 1;
+          demo.estado = "fim";
+          painel.setAttribute("data-estado", "fim");
+          marca.classList.remove("ligada");
+          cv.classList.add("lida");
+          desenharRastros();
+          var r = $("#respostas");
+          r.hidden = false;
+          setTimeout(function () {
+            if (demo.estado !== "fim") return;
+            var y = r.getBoundingClientRect().top + window.scrollY - $(".topo").getBoundingClientRect().bottom + 2;
+            window.scrollTo({ top: y, behavior: "smooth" });
+          }, 900);
+        }
+        $("#comecar").addEventListener("click", comecarDemo);
+        $("#verDeNovo").addEventListener("click", comecarDemo);
+        $("#pular").addEventListener("click", terminarDemo);
+        window.addEventListener("resize", function () {
+          if (demo.estado === "pronta") return;
+          desenharRastros();
+          if (demo.estado === "lendo" && demo.passo >= 0) posicionar(marca, caixa(OLHO[demo.passo].alvo));
+        });
+
+        /* ---------------- Amostra: vídeo simulado ---------------- */
+        var TOTAL_VIDEO = 372; /* 6:12 */
+        $("#tocar").addEventListener("click", function () {
+          $("#notaVideo").hidden = false;
+        });
+        $$("#capitulos .capitulo").forEach(function (b) {
+          b.addEventListener("click", function () {
+            $$("#capitulos .capitulo").forEach(function (o) {
+              o.setAttribute("aria-current", o === b ? "true" : "false");
+            });
+            $("#trilhoFeito").style.width = (Number(b.getAttribute("data-seg")) / TOTAL_VIDEO) * 100 + "%";
+            $("#tempoVideo").textContent = b.getAttribute("data-t");
+          });
+        });
+
+        /* ---------------- Pedido ---------------- */
+        var NOMES_PASSO = ["vaga-alvo", "CV", "opções", "pagamento"];
+        var erro = $("#pedidoErro");
+
+        function mostrarErro(t) {
+          erro.textContent = t;
+          erro.hidden = !t;
+        }
+        function mostrarPasso() {
+          $$("[data-passo]").forEach(function (s) {
+            s.hidden = Number(s.getAttribute("data-passo")) !== passoAtual;
+          });
+          $("#pedidoPasso").textContent = "Passo " + passoAtual + " de 4 · " + NOMES_PASSO[passoAtual - 1];
+          $("#pedidoBarra").style.width = passoAtual * 25 + "%";
+          $("#pedidoAvancar").textContent = passoAtual === 4 ? "Pagar" : "Continuar";
+          mostrarErro("");
+          if (passoAtual === 4) mostrarResumo();
+        }
+        function textoVaga() {
+          return estado.origem === "jobs" ? VAGAS[estado.vaga] : estado.link.trim();
+        }
+        function selo(tipo, texto) {
+          var s = document.createElement("span");
+          s.className = "selo " + tipo;
+          s.textContent = texto;
+          return s;
+        }
+        function preencher(el, texto, tipoSelo, textoSelo) {
+          el.textContent = texto + " ";
+          if (tipoSelo) el.appendChild(selo(tipoSelo, textoSelo));
+        }
+        function mostrarResumo() {
+          if (estado.origem === "jobs") preencher($("#rVaga"), textoVaga(), "exemplo", "exemplo");
+          else preencher($("#rVaga"), textoVaga(), "simulado", "a conferir");
+          preencher($("#rCv"), estado.cv.nome, estado.cv.exemplo ? "exemplo" : "simulado", estado.cv.exemplo ? "exemplo" : "simulado");
+          $("#rOpcao").textContent = estado.opcao === "cv" ? "Só CV" : "CV + LinkedIn (" + estado.linkedin.trim() + ")";
+          $("#rSerie").textContent = estado.serie ? "Autorizado, sem nome e sem dados que identifiquem." : "Não autorizado. A leitura fica só com você.";
+          $("#rTotal").textContent = "R$ " + PRECO[estado.opcao];
+        }
+        function mostrarConfirmacao() {
+          $("#cResumo").textContent = "Leitura de " + (estado.opcao === "cv" ? "CV" : "CV + LinkedIn") + " contra a vaga " + textoVaga() + ". Nada foi cobrado: o pagamento é simulado.";
+        }
+
+        /* Passo 1 */
+        function mostrarOrigem() {
+          $$("[data-origem]").forEach(function (b) {
+            b.setAttribute("aria-selected", b.getAttribute("data-origem") === estado.origem ? "true" : "false");
+          });
+          $("#origemJobs").hidden = estado.origem !== "jobs";
+          $("#origemLink").hidden = estado.origem !== "link";
+        }
+        $$("[data-origem]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            estado.origem = b.getAttribute("data-origem");
+            mostrarOrigem();
+            mostrarErro("");
+          });
+        });
+        function mostrarVagas() {
+          $$("[data-vaga]").forEach(function (b) {
+            b.setAttribute("aria-checked", b.getAttribute("data-vaga") === estado.vaga ? "true" : "false");
+          });
+        }
+        $$("[data-vaga]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            estado.vaga = b.getAttribute("data-vaga");
+            mostrarVagas();
+            mostrarErro("");
+          });
+        });
+        $("#vagaLink").addEventListener("input", function (e) {
+          estado.link = e.target.value;
+          mostrarErro("");
+        });
+        $("#linkExemplo").addEventListener("click", function () {
+          estado.link = "https://jobs.example.com/acme-pay/senior-backend-engineer";
+          $("#vagaLink").value = estado.link;
+          mostrarErro("");
+        });
+
+        /* Passo 2 */
+        function mostrarCv() {
+          $("#envioVazio").hidden = !!estado.cv;
+          $("#envioCheio").hidden = !estado.cv;
+          if (!estado.cv) return;
+          $("#arquivoNome").textContent = estado.cv.nome;
+          $("#arquivoMeta").textContent = estado.cv.meta;
+          var s = $("#arquivoSelo");
+          s.className = "selo " + (estado.cv.exemplo ? "exemplo" : "simulado");
+          s.textContent = estado.cv.exemplo ? "exemplo" : "simulado";
+        }
+        $("#escolherPdf").addEventListener("click", function () {
+          estado.cv = { nome: "cv-em-ingles.pdf", meta: "Nome de arquivo fictício. Nada foi lido nem enviado.", exemplo: false };
+          mostrarCv();
+          mostrarErro("");
+        });
+        $("#cvExemplo").addEventListener("click", function () {
+          estado.cv = { nome: "CV de exemplo: Alex Example", meta: "O mesmo CV da demonstração de 20 segundos.", exemplo: true };
+          mostrarCv();
+          mostrarErro("");
+        });
+        $("#trocarCv").addEventListener("click", function () {
+          estado.cv = null;
+          mostrarCv();
+        });
+
+        /* Passo 3 */
+        function mostrarOpcao() {
+          $$("[data-opcao]").forEach(function (b) {
+            b.setAttribute("aria-checked", b.getAttribute("data-opcao") === estado.opcao ? "true" : "false");
+          });
+          $("#blocoLinkedin").hidden = estado.opcao !== "linkedin";
+        }
+        $$("[data-opcao]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            estado.opcao = b.getAttribute("data-opcao");
+            mostrarOpcao();
+            mostrarErro("");
+          });
+        });
+        $("#linkedin").addEventListener("input", function (e) {
+          estado.linkedin = e.target.value;
+          mostrarErro("");
+        });
+        $("#linkedinExemplo").addEventListener("click", function () {
+          estado.linkedin = "linkedin.com/in/alex-example";
+          $("#linkedin").value = estado.linkedin;
+          mostrarErro("");
+        });
+        $("#serie").addEventListener("change", function (e) {
+          estado.serie = e.target.checked;
+        });
+
+        /* Avançar e voltar */
+        $("#pedidoAvancar").addEventListener("click", function () {
+          if (passoAtual === 1 && !vagaValida()) {
+            mostrarErro(estado.origem === "jobs" ? "Escolha uma vaga. Sem vaga-alvo, não tem leitura." : "Cole o link de uma vaga. Sem vaga-alvo, não tem leitura.");
+            return;
+          }
+          if (passoAtual === 2 && !estado.cv) {
+            mostrarErro("Falta o CV. Escolha um PDF ou use o CV de exemplo.");
+            return;
+          }
+          if (passoAtual === 3 && !opcoesValidas()) {
+            mostrarErro("Falta o endereço do seu LinkedIn.");
+            return;
+          }
+          if (passoAtual === 4) {
+            estado.pago = true;
+            ir("confirmacao");
+            return;
+          }
+          ir("pedido/" + (passoAtual + 1));
+        });
+        $("#pedidoVoltar").addEventListener("click", function () {
+          if (passoAtual === 1) ir("entrada");
+          else ir("pedido/" + (passoAtual - 1));
+        });
+
+        $("#recomecar").addEventListener("click", function () {
+          estado = novoEstado();
+          $("#vagaLink").value = "";
+          $("#linkedin").value = "";
+          $("#serie").checked = false;
+          mostrarOrigem();
+          mostrarVagas();
+          mostrarCv();
+          mostrarOpcao();
+          ir("entrada");
+        });
+
+        mostrarOrigem();
+        mostrarVagas();
+        mostrarCv();
+        mostrarOpcao();
+        aplicarRota();
+      })();
+    </script>
+  </body>
+</html>

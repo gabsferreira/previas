@@ -1,0 +1,1458 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light" />
+    <title>Núcleo Web · protótipo Rebase</title>
+    <meta name="description" content="Cole linhas do seu CV e veja a pergunta que viria na entrevista. Protótipo com dados de exemplo." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Núcleo Web · protótipo Rebase" />
+    <meta property="og:description" content="Cole linhas do seu CV e veja a pergunta que viria na entrevista. Protótipo com dados de exemplo." />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="../_base/base.css" />
+    <style>
+      .app {
+        display: flex;
+        flex-direction: column;
+      }
+      main {
+        flex: 1;
+      }
+      .titulo-tela {
+        font-size: 1.7rem;
+      }
+      .abas button {
+        min-height: 44px;
+      }
+      .duo {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .toque,
+      .btn.toque {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-self: start;
+      }
+      .topo {
+        padding-block: 4px;
+      }
+      .marca {
+        min-height: 44px;
+      }
+      textarea.entrada.baixa {
+        min-height: 76px;
+      }
+      #colar {
+        min-height: 150px;
+        resize: none;
+      }
+
+      /* Etiquetas da linha (diferentes dos selos de honestidade do kit) */
+      .etiquetas {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .etiqueta {
+        display: inline-flex;
+        align-items: center;
+        font-family: var(--mono);
+        font-size: 10.5px;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        line-height: 1;
+        padding: 5px 8px;
+        border-radius: 5px;
+        background: var(--cold);
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .etiqueta.limpa {
+        background: var(--green-soft);
+        color: var(--green-text);
+        box-shadow: inset 0 0 0 1px var(--green-line);
+      }
+
+      .fato {
+        font-size: 1.1rem;
+        line-height: 1.4;
+        color: var(--ink);
+        font-weight: 500;
+        overflow-wrap: anywhere;
+      }
+
+      /* A pergunta de follow-up, em destaque */
+      .pergunta {
+        padding: 20px;
+      }
+      .pergunta .eyebrow {
+        color: #b7bdc5;
+      }
+      .pergunta h2 {
+        font-size: 1.5rem;
+        line-height: 1.2;
+        color: #edeae2;
+      }
+      .pergunta .en {
+        font-family: var(--mono);
+        font-size: 12px;
+        line-height: 1.5;
+        color: #b7bdc5;
+        padding-top: 8px;
+        border-top: 1px solid rgba(237, 234, 226, 0.16);
+      }
+
+      /* Itens do Núcleo */
+      .pares {
+        margin: 0;
+        display: grid;
+        gap: 8px;
+      }
+      .pares dt {
+        font-family: var(--mono);
+        font-size: 10.5px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--stone);
+      }
+      .pares dd {
+        margin: 0;
+        font-size: 0.95rem;
+        line-height: 1.45;
+        color: var(--body);
+        overflow-wrap: anywhere;
+      }
+      .item {
+        display: grid;
+        gap: 10px;
+      }
+      .acoes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .acoes .btn {
+        min-height: 44px;
+        flex: 1 1 auto;
+      }
+      .numero-item {
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--green-text);
+      }
+      .numero-item.p {
+        color: var(--terra-text);
+      }
+      .erro {
+        color: var(--terra-text);
+        font-size: 0.875rem;
+      }
+
+      /* Prévia do arquivo */
+      .previa {
+        margin: 0;
+        max-height: 260px;
+        overflow: auto;
+        padding: 14px;
+        background: var(--card);
+        border: 1px solid var(--hairline-strong);
+        border-radius: 8px;
+        font-family: var(--mono);
+        font-size: 12px;
+        line-height: 1.6;
+        color: var(--ink);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .codigo {
+        font-family: var(--mono);
+        font-size: 13px;
+        background: var(--cold);
+        color: var(--ink);
+        padding: 3px 7px;
+        border-radius: 5px;
+        white-space: nowrap;
+      }
+      .linha-email {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+      }
+      .linha-email .entrada {
+        min-width: 0;
+      }
+    </style>
+    <script>
+      window.PROTOTIPO = {
+        nome: "Núcleo Web",
+        real: [
+          "A verificação linha a linha: as etiquetas e a pergunta de follow-up saem de regras fixas em JavaScript, sem IA e sem rede.",
+          "Sustento ou Ainda não, com os campos \"o que foi meu\" e \"como eu sei\".",
+          "As listas Confirmado e Pendentes: mover, editar, apagar e adicionar linha.",
+          "Copiar o arquivo e baixar o .md.",
+          "Tudo roda e fica guardado só neste navegador. Recomeçar apaga.",
+        ],
+        simulado: [
+          "Receber por e-mail: nada é enviado e o endereço não é guardado.",
+          "Qualquer ligação com conta do Rebase Jobs. O botão não abre nada.",
+          "O botão da mentoria. Não leva a nenhuma página.",
+        ],
+        hipoteses: [
+          "Pedir e-mail só na exportação, e não antes de usar.",
+          "O formato do arquivo entrar direto nas skills públicas do Núcleo (rebasedevbr/nucleo).",
+        ],
+      };
+    </script>
+    <script src="../_base/base.js" defer></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topo">
+        <a class="marca" href="#" data-acao="inicio" aria-label="Rebase Núcleo Web, voltar ao início">
+          <svg viewBox="209 224 255 359" aria-hidden="true"><path fill="#2E7D5B" d="M209 224H299L464 389V419L299 583H209L389 404Z" /></svg>
+          rebase<span class="cursor"></span>
+          <span class="produto">núcleo web</span>
+        </a>
+        <span class="eyebrow">Sem cadastro</span>
+      </header>
+
+      <main id="tela"></main>
+
+      <nav class="barra-baixo" id="nav" aria-label="Etapas" hidden>
+        <button type="button" data-acao="nav" data-tela="linhas">Perguntas</button>
+        <button type="button" data-acao="nav" data-tela="nucleo">Núcleo</button>
+        <button type="button" data-acao="nav" data-tela="exportar">Exportar</button>
+        <button type="button" data-acao="nav" data-tela="agora">E agora</button>
+      </nav>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var CHAVE = "rebase.nucleo-web.v1";
+        var MAX_LINHAS = 40;
+
+        /* =====================================================================
+         * 1. REGRAS (determinísticas, sem IA e sem rede)
+         * ===================================================================== */
+
+        /* Tira acento e põe em minúscula, sem mudar o tamanho do texto. */
+        function semAcento(s) {
+          var out = "";
+          for (var i = 0; i < s.length; i++) {
+            var c = s[i].normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            c = c.length === 1 ? c.toLowerCase() : s[i];
+            out += c.length === 1 ? c : s[i];
+          }
+          return out;
+        }
+
+        function conjunto(texto) {
+          var o = Object.create(null);
+          texto.split(/\s+/).forEach(function (p) {
+            if (p) o[p] = true;
+          });
+          return o;
+        }
+
+        var TECH = conjunto(
+          "node node.js nodejs deno bun typescript javascript js ts python java kotlin scala go golang rust ruby rails php laravel symfony " +
+            "c# .net dotnet asp.net c++ swift elixir phoenix erlang clojure haskell perl lua dart flutter react react.js reactjs redux next " +
+            "next.js nextjs remix vue vue.js vuejs nuxt angular angularjs svelte jquery html css sass tailwind bootstrap webpack vite babel " +
+            "jest vitest cypress playwright selenium junit pytest rspec mocha express nestjs nest fastify koa spring springboot boot hibernate " +
+            "django flask fastapi celery sqlalchemy postgres postgresql mysql mariadb sqlite oracle sql nosql mongodb mongo redis memcached " +
+            "cassandra dynamodb dynamo elasticsearch opensearch clickhouse snowflake bigquery redshift databricks spark hadoop airflow dbt " +
+            "kafka rabbitmq sqs sns kinesis pubsub nats activemq docker kubernetes k8s helm terraform ansible pulumi aws gcp azure ec2 s3 rds " +
+            "lambda ecs eks fargate cloudfront cloudwatch cloudflare vercel heroku netlify nginx apache linux unix bash git github gitlab " +
+            "bitbucket jenkins circleci argo argocd datadog grafana prometheus kibana sentry newrelic splunk opentelemetry pagerduty graphql " +
+            "rest restful grpc soap websocket websockets oauth jwt api apis sdk cli ci cd devops sre tdd ddd microservices microservicos " +
+            "microsservicos serverless android ios stripe twilio salesforce jira confluence figma openai llm pandas numpy pytorch tensorflow " +
+            "lighthouse etl elt saas http https json xml yaml"
+        );
+        /* Palavras que também são inglês comum: só contam como tecnologia com inicial maiúscula. */
+        var TECH_AMBIGUA = conjunto("go next rest express spring boot nest swift dart spark helm oracle phoenix remix flask celery rust react rails bun argo nats lambda");
+
+        /* Palavras capitalizadas que não são nome de cliente nem de colega. */
+        var COMUNS = conjunto(
+          "janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro january february march april may june " +
+            "july august september october november december segunda terca quarta quinta sexta sabado domingo monday tuesday wednesday " +
+            "thursday friday saturday sunday brasil brazil eua usa europa europe america latina latam latin portugal canada alemanha germany " +
+            "reino unido estados unidos united states kingdom sao paulo rio curitiba recife florianopolis brasilia porto alegre belo " +
+            "horizonte lisboa london berlin new york remote remoto senior sr junior jr pleno staff principal lead tech engineer engineering " +
+            "engenheiro engenheira engenharia developer desenvolvedor desenvolvedora software backend back-end frontend front-end fullstack " +
+            "full-stack full stack mobile web cloud data dados platform plataforma product produto design manager gerente head team time squad " +
+            "tribe chapter scrum agile kanban sprint black friday natal pix boleto english ingles portuguese portugues spanish espanhol"
+        );
+
+        function ehTech(orig) {
+          var n = semAcento(orig);
+          var base = n.replace(/[\d.]+$/, "");
+          var chave = TECH[n] ? n : base.length > 1 && TECH[base] ? base : null;
+          if (!chave) return false;
+          if (TECH_AMBIGUA[chave] && !/^[A-Z]/.test(orig)) return false;
+          return true;
+        }
+
+        function tokenizar(texto) {
+          var lista = [];
+          var inicio = true;
+          texto.split(/[\s,;()\[\]|\/]+/).forEach(function (bruto) {
+            if (!bruto) return;
+            var limpo = bruto.replace(/^["'“”‘’`*_\-•·>]+/, "").replace(/["'“”‘’`*_.:!?]+$/, "");
+            if (!limpo) {
+              inicio = true;
+              return;
+            }
+            lista.push({ orig: limpo, n: semAcento(limpo), inicio: inicio, tech: ehTech(limpo) });
+            inicio = /[.!?:]$/.test(bruto);
+          });
+          return lista;
+        }
+
+        var RESULTADO =
+          /\b(reduzi(u|mos)?|aument(ei|ou|amos)|melhor(ei|ou|amos)|cort(ei|ou|amos)|economiz(ei|ou|amos)|aceler(ei|ou|amos)|diminui(u|mos)?|dobr(ei|ou|amos)|tripli(quei|cou|camos)|elimin(ei|ou|amos)|zer(ei|ou|amos)|baix(ei|ou|amos)|caiu|cairam|reduced|increased|improved|cut|saved|sped|decreased|doubled|tripled|eliminated|lowered|boosted|grew|dropped|shortened|halved)\b/;
+        var NUMERO_POR_EXTENSO = /\b(dobrei|dobrou|dobramos|tripliquei|triplicou|metade|dobro|triplo|doubled|tripled|halved|half|twice)\b/;
+
+        var PLURAL = /\b[a-z]{3,}(amos|emos|imos)\b/g;
+        var PLURAL_FORA = conjunto("ultimos proximos anonimos sinonimos minimos maximos legitimos emprestimos acrescimos decimos centesimos milesimos extremos supremos pessimos");
+        var COLETIVO_PT =
+          /\b(fomos|temos|o time|a equipe|[oa] squad|a gente|noss[oa]s?|ajudei|auxiliei|participei|participacao|atuei|atuacao|responsavel (por|pel[oa]s?)|colaborei|contribui|apoiei|dei suporte|envolvid[oa]|fiz parte)\b/;
+        var IMPESSOAL_PT = /\b(foi|foram|sendo)\s+[a-z]+(ad|id)[oa]s?\b/;
+        var NOMINAL =
+          /^(desenvolvimento|implementacao|criacao|manutencao|migracao|construcao|gestao|lideranca|suporte|otimizacao|analise|elaboracao|integracao|development|implementation|maintenance|migration|management|support|optimization)\b/;
+        var COLETIVO_EN =
+          /\b(we|our|ours|the team|my team|helped|helping|assisted|participated|contributed|responsible for|involved in|worked on|collaborated|was part of|took part|part of a team)\b/;
+        var IMPESSOAL_EN = /\b(was|were|been|being)\s+[a-z]+ed\b/;
+
+        var INTENS =
+          /\b(significativamente|drasticamente|fortemente|consideravelmente|substancialmente|enormemente|massivamente|expressivamente|extremamente|altamente|bastante|muito|significantly|drastically|dramatically|greatly|heavily|strongly|substantially|considerably|massively|vastly|hugely|highly|extremely)\b/;
+        var QUANT = /\b(divers[oa]s|vari[oa]s|inumer[oa]s|muit[oa]s|multipl[oa]s|various|several|many|numerous|multiple|countless)\b/;
+        var ADJ =
+          /\b(robust[oa]s?|escalave(l|is)|alta performance|alto desempenho|grandes?|complex[oa]s?|robust|scalable|high[- ]performance|large[- ]scale|large|complex|cutting[- ]edge|state[- ]of[- ]the[- ]art|world[- ]class|seamless(ly)?)\b/;
+
+        var MOEDA =
+          /(r\$|us\$|u\$s?|\$|€|£)\s*\d|\b\d[\d.,]*\s*(k|m|mm|mi|bi|bn|mil|milhao|milhoes|bilhao|bilhoes|million|billion|thousand)?\s*(de\s+)?(reais|dolares|dollars|usd|brl|eur|euros)\b/;
+        var MAGNITUDE = /\b\d[\d.,]*\s*(k|m|mm|mi|bi|bn|mil|milhao|milhoes|bilhao|bilhoes|million|billion|thousand)\b(?:\s+(?:(?:de|of|in|em)\s+)?([a-z]+))?/g;
+        var CONTAGEM =
+          /^(requisic|request|usuari|user|evento|event|mensag|messag|registro|record|linha|line|row|pedido|order|cliente|customer|acesso|transac|chamada|call|documento|document|job|quer|consulta|download|sess|dispositivo|device|pessoa|people|visit|page|pagina)/;
+        var CONTEXTO_DINHEIRO = /\b(receita|faturamento|custos?|economia|vendas|orcamento|lucro|prejuizo|revenue|costs?|savings|sales|budget|profit|arr|mrr|gmv|tpv)\b/;
+        var NUMERO_GRANDE = /\b\d{1,3}([.,]\d{3})+\b|\b\d{4,}\b/;
+
+        var ORIGEM =
+          /\b(medi|medido|medida|medidos|medidas|medimos|medicao|segundo|de acordo com|conforme|dashboard|painel|paineis|datadog|grafana|new relic|newrelic|prometheus|kibana|cloudwatch|sentry|lighthouse|pagerduty|analytics|metricas?|relatorios?|benchmark|testes? de carga|load test|logs?|monitoramento|p50|p90|p95|p99|slo|sla|measured|according to|tracked|report|reports|reported|metrics?|monitoring|estimativa|estimado|estimada|estimated)\b/;
+
+        var DECISAO =
+          /\b(migr(ei|amos)|escolh(i|emos)|adot(ei|amos)|reescrev(i|emos)|implement(ei|amos)|introduzi(mos)?|troquei|trocamos|substitui(mos)?|optei|optamos|decidi(mos)?|defini(mos)?|refator(ei|amos)|desenh(ei|amos)|arquitet(ei|amos)|migrated|chose|adopted|rewrote|implemented|introduced|replaced|switched|decided|refactored|selected|picked|designed|architected)\b/;
+        var LIDEROU = /\b(liderei|lideramos|conduzi|coordenei|led|drove|spearheaded|headed)\b/;
+        var MUDANCA =
+          /\b(migracao|adocao|reescrita|troca|substituicao|transicao|mudanca|redesenho|implantacao|migration|adoption|rewrite|redesign|rollout|transition|switch|replacement)\b/;
+        var JUSTIFICATIVA =
+          /\b(porque|pois|ja que|uma vez que|para que|a fim de|em vez de|ao inves de|no lugar de|devido|por causa|por conta|visando|com o objetivo|com objetivo|because|since|so that|in order to|instead of|rather than|due to|as opposed to)\b/;
+        var PARA_VERBO = /\b(para|pra)\s+(nao\s+)?([a-z]+(?:ar|er|ir))\b/g;
+        var NAO_E_VERBO = conjunto("celular lugar container server cluster router computer developer manager user buffer worker docker");
+        var TO_VERB =
+          /\bto\s+(reduce|improve|cut|enable|support|avoid|allow|make|keep|meet|handle|scale|speed|simplify|remove|lower|increase|decrease|unblock|fix|prevent|ship|save|get|let|stop|solve|eliminate|shorten|decouple|isolate|ensure|guarantee|unlock|comply|absorb|survive|serve|drop|free|give|help|reach|hit|bring|shrink|raise|protect|standardize|consolidate|unify|replay|reprocess)\b/;
+
+        function temJustificativa(n) {
+          if (JUSTIFICATIVA.test(n) || TO_VERB.test(n)) return true;
+          PARA_VERBO.lastIndex = 0;
+          var m;
+          while ((m = PARA_VERBO.exec(n))) {
+            if (!TECH[m[3]] && !NAO_E_VERBO[m[3]]) return true;
+          }
+          return false;
+        }
+
+        function maiuscula(s) {
+          return s.charAt(0).toUpperCase() + s.slice(1);
+        }
+
+        var LIMPA = {
+          id: "limpa",
+          rotulo: "linha limpa",
+          pergunta: "Se pedirem um exemplo concreto disso, qual você conta?",
+          en: "Can you walk me through a concrete example?",
+          porque: "Nenhum alerta nesta linha. Ainda assim, tenha um caso pronto.",
+        };
+
+        /* Devolve as etiquetas de alerta da linha, da mais grave para a menos grave. */
+        function analisar(textoBruto) {
+          var texto = String(textoBruto || "").normalize("NFC").trim();
+          var n = semAcento(texto);
+          var toks = tokenizar(texto);
+          var tags = [];
+          var m;
+
+          /* Texto sem os nomes de tecnologia, para não contar o 3 de "S3" como número. */
+          var resto = [];
+          var pulaVersao = false;
+          var nTech = 0;
+          var nPalavras = 0;
+          toks.forEach(function (t) {
+            if (t.tech || t.n.replace(/[^a-z]/g, "").length > 3) nPalavras++; /* conectivos curtos não contam */
+            if (t.tech) {
+              nTech++;
+              pulaVersao = true;
+              return;
+            }
+            if (pulaVersao && /^v?\d+(\.\d+)*\+?$/.test(t.n)) {
+              pulaVersao = false;
+              return;
+            }
+            pulaVersao = false;
+            resto.push(t.n);
+          });
+          var semTech = (" " + resto.join(" ") + " ")
+            .replace(/\b(19|20)\d{2}\b/g, " ")
+            .replace(/\b\d+\s*\+?\s*(anos?|mes|meses|years?|months?|yrs?)\b/g, " ")
+            .replace(/\b\d+\s*(pessoas|devs?|desenvolvedor(es|as)?|engenheir[oa]s?|people|engineers?|developers?|members?|membros|squads?|times|teams?)\b/g, " ")
+            .replace(/\bp\d{2,3}\b/g, " ")
+            .replace(/\b(v|versao|version)\s*\d+(\.\d+)*/g, " ");
+          var temNumero = /\d/.test(semTech) || NUMERO_POR_EXTENSO.test(semTech);
+
+          /* 1. Número absoluto sensível */
+          var sensivel = MOEDA.test(n);
+          if (!sensivel) {
+            MAGNITUDE.lastIndex = 0;
+            while ((m = MAGNITUDE.exec(n))) {
+              var seguinte = m[2] || "";
+              if (CONTAGEM.test(seguinte)) continue;
+              if (CONTEXTO_DINHEIRO.test(n)) sensivel = true;
+            }
+          }
+          if (!sensivel && CONTEXTO_DINHEIRO.test(n) && NUMERO_GRANDE.test(semTech)) sensivel = true;
+          if (sensivel) {
+            tags.push({
+              id: "sensivel",
+              rotulo: "número sensível",
+              pergunta: "Você pode dizer esse valor em público? Troque por proporção ou ordem de grandeza.",
+              en: "Are you allowed to share that figure?",
+              porque: "Valor absoluto de receita ou custo costuma ser confidencial. A proporção conta a mesma história.",
+            });
+          }
+
+          /* 2. Nome próprio (cliente ou colega) */
+          var nomes = [];
+          var atual = [];
+          toks.forEach(function (t) {
+            var cand = !t.inicio && !t.tech && !COMUNS[t.n] && (/^[A-ZÀ-Ý][a-zà-ÿ]/.test(t.orig) || /^[a-z]+[A-Z][a-z]/.test(t.orig));
+            if (cand) atual.push(t.orig);
+            else if (atual.length) {
+              nomes.push(atual.join(" "));
+              atual = [];
+            }
+          });
+          if (atual.length) nomes.push(atual.join(" "));
+          if (nomes.length) {
+            tags.push({
+              id: "nome",
+              rotulo: "nome próprio",
+              pergunta: "Precisa do nome “" + nomes[0] + "”? Descreva o tipo de empresa ou de pessoa.",
+              en: "",
+              porque: "Nome de cliente e de colega fica fora do Núcleo. O tipo de empresa ou o cargo já dizem o que importa.",
+            });
+          }
+
+          /* 3. Sem "eu" */
+          var plural = false;
+          PLURAL.lastIndex = 0;
+          while ((m = PLURAL.exec(n))) {
+            if (!PLURAL_FORA[m[0]]) plural = true;
+          }
+          if (plural || COLETIVO_PT.test(n) || IMPESSOAL_PT.test(n) || NOMINAL.test(n) || COLETIVO_EN.test(n) || IMPESSOAL_EN.test(n)) {
+            tags.push({
+              id: "sem-eu",
+              rotulo: "sem “eu”",
+              pergunta: "Qual parte foi sua? O que você decidiu ou escreveu?",
+              en: "Which part was yours? What did you decide or write?",
+              porque: "Quem lê não consegue separar o que saiu da sua mão do que foi do time.",
+            });
+          }
+
+          /* 4. Só ferramenta */
+          if (nTech >= 2 && nTech / Math.max(nPalavras, 1) >= (nTech >= 3 ? 0.4 : 0.5) && !RESULTADO.test(n) && !temNumero) {
+            tags.push({
+              id: "ferramenta",
+              rotulo: "só ferramenta",
+              pergunta: "O que mudou depois disso? Para quem?",
+              en: "What changed after that, and for whom?",
+              porque: "A lista mostra o que você usou. Não mostra o que ficou diferente.",
+            });
+          }
+
+          /* 5. Número sem origem */
+          if (temNumero && !ORIGEM.test(n)) {
+            tags.push({
+              id: "origem",
+              rotulo: "número sem origem",
+              pergunta: "Como você mediu? Onde esse número aparece?",
+              en: "How did you measure that? Where does that number show up?",
+              porque: "Número sem fonte é o primeiro que a entrevista testa.",
+            });
+          }
+
+          /* 6. Advérbio ou adjetivo vazio */
+          var vazio = null;
+          [
+            ["intens", INTENS],
+            ["quant", QUANT],
+            ["adj", ADJ],
+          ].forEach(function (par) {
+            var a = par[1].exec(n);
+            if (a && (!vazio || a.index < vazio.i)) vazio = { tipo: par[0], i: a.index, palavra: texto.substr(a.index, a[0].length).toLowerCase() };
+          });
+          if (vazio) {
+            var p = vazio.palavra;
+            var tag = { id: "vazio", rotulo: vazio.tipo === "intens" ? "advérbio vazio" : "adjetivo vazio", porque: "Sem medida, a palavra não diz nada a quem lê." };
+            if (vazio.tipo === "intens") {
+              tag.pergunta = "Quanto é “" + p + "”? De quanto para quanto?";
+              tag.en = "How much, exactly? From what to what?";
+            } else if (vazio.tipo === "quant") {
+              tag.pergunta = "Quantos são “" + p + "”? Quais você cita de cabeça?";
+              tag.en = "How many, exactly? Which ones?";
+            } else {
+              tag.pergunta = "“" + maiuscula(p) + "” comparado com o quê? Que número mostra isso?";
+              tag.en = "Compared to what? What number shows it?";
+            }
+            tags.push(tag);
+          }
+
+          /* 7. Decisão sem defesa */
+          if ((DECISAO.test(n) || (LIDEROU.test(n) && MUDANCA.test(n))) && !temJustificativa(n)) {
+            tags.push({
+              id: "decisao",
+              rotulo: "decisão sem defesa",
+              pergunta: "Por que essa escolha e não a alternativa? Do que você abriu mão?",
+              en: "Why that choice over the alternative? What did you trade off?",
+              porque: "Decisão que você não sabe defender vira o ponto fraco da conversa.",
+            });
+          }
+
+          return tags;
+        }
+
+        /* Etiquetas que restam depois das respostas: "como eu sei" responde o número sem origem,
+           e um porquê em "o que foi meu" responde a decisão sem defesa. O resto só sai reescrevendo a linha. */
+        function avaliar(texto, meu, sei) {
+          var tags = analisar(texto).filter(function (t) {
+            if (t.id === "origem" && sei && sei.trim()) return false;
+            if (t.id === "decisao" && meu && temJustificativa(semAcento(meu))) return false;
+            return true;
+          });
+          return tags.length ? tags : [LIMPA];
+        }
+
+        /* =====================================================================
+         * 2. DADOS DE EXEMPLO (fictícios)
+         * ===================================================================== */
+
+        var EXEMPLO = [
+          {
+            texto: "Node.js, TypeScript, PostgreSQL, Redis, Kafka, Docker e AWS em APIs de pagamento.",
+            falta: "Escolher um resultado dessas APIs que eu sei contar.",
+          },
+          {
+            texto: "Participamos da migração do monolito para microsserviços.",
+            falta: "Separar o que eu escrevi do que foi do time.",
+          },
+          {
+            texto: "Melhorei significativamente a performance da API de checkout.",
+            reescrita: "Reduzi o tempo de resposta da API de checkout de cerca de 900 ms para cerca de 300 ms.",
+            meu: "Achei as consultas lentas e escrevi o cache de leitura.",
+            sei: "Painel de latência do time, antes e depois da mudança.",
+          },
+          {
+            texto: "Reduzi o custo de infraestrutura em R$ 1,2 milhão por ano.",
+            falta: "Trocar o valor por proporção e conferir a conta com quem cuidava do orçamento.",
+          },
+          {
+            texto: "Reduzi o tempo de deploy em 70%.",
+            meu: "Paralelizei os testes e cortei as etapas duplicadas da esteira.",
+            sei: "Histórico da esteira de deploy, três meses antes e três depois.",
+          },
+          {
+            texto: "Migrei a fila de pedidos da Acme Pay de RabbitMQ para Kafka.",
+            meu: "Escolhi Kafka porque precisávamos reprocessar eventos. Escrevi os consumidores.",
+            sei: "Documento de decisão e os PRs da migração.",
+          },
+        ];
+        var EXEMPLO_POR_TEXTO = Object.create(null);
+        EXEMPLO.forEach(function (e) {
+          EXEMPLO_POR_TEXTO[e.texto] = e;
+        });
+
+        /* =====================================================================
+         * 3. ESTADO
+         * ===================================================================== */
+
+        function estadoNovo() {
+          return { v: 1, tela: "entrada", rascunho: "", linhas: [], seq: 0, cursor: 0, modo: "pergunta", aba: "confirmado" };
+        }
+        function carregar() {
+          try {
+            var bruto = localStorage.getItem(CHAVE);
+            if (!bruto) return estadoNovo();
+            var e = JSON.parse(bruto);
+            if (!e || e.v !== 1 || !Array.isArray(e.linhas)) return estadoNovo();
+            return Object.assign(estadoNovo(), e);
+          } catch (erro) {
+            return estadoNovo();
+          }
+        }
+        function salvar() {
+          try {
+            localStorage.setItem(CHAVE, JSON.stringify(estado));
+          } catch (erro) {
+            /* sem armazenamento: segue só em memória */
+          }
+        }
+
+        var estado = carregar();
+        var ui = {}; /* estado passageiro da tela: editando, apagando, adicionando, recomecando, erro */
+
+        function linhaPorId(id) {
+          for (var i = 0; i < estado.linhas.length; i++) if (String(estado.linhas[i].id) === String(id)) return estado.linhas[i];
+          return null;
+        }
+        function contar(status) {
+          return estado.linhas.filter(function (l) {
+            return l.status === status;
+          }).length;
+        }
+        function primeiraNova() {
+          for (var i = 0; i < estado.linhas.length; i++) if (estado.linhas[i].status === "nova") return i;
+          return -1;
+        }
+        function sincronizarRascunho() {
+          estado.rascunho = estado.linhas
+            .map(function (l) {
+              return l.texto;
+            })
+            .join("\n");
+        }
+        function separarLinhas(texto) {
+          return String(texto || "")
+            .split(/\r?\n/)
+            .map(function (s) {
+              return s
+                .replace(/^\s*(?:[-*•·>]+|\d+[.)])\s+/, "")
+                .replace(/\s+/g, " ")
+                .trim();
+            })
+            .filter(Boolean)
+            .slice(0, MAX_LINHAS);
+        }
+        function novaLinha(texto) {
+          estado.seq += 1;
+          return { id: estado.seq, texto: texto, status: "nova", meu: "", sei: "", falta: "", exemplo: !!EXEMPLO_POR_TEXTO[texto] };
+        }
+        function temExemplo() {
+          return estado.linhas.some(function (l) {
+            return l.exemplo;
+          });
+        }
+
+        /* =====================================================================
+         * 4. TELAS
+         * ===================================================================== */
+
+        var $tela = document.getElementById("tela");
+        var $nav = document.getElementById("nav");
+        var SELO_EXEMPLO = '<span class="selo exemplo">exemplo</span>';
+
+        function esc(s) {
+          return String(s == null ? "" : s)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        }
+        function htmlEtiquetas(tags) {
+          return tags
+            .map(function (t) {
+              return '<span class="etiqueta' + (t.id === "limpa" ? " limpa" : "") + '">' + esc(t.rotulo) + "</span>";
+            })
+            .join("");
+        }
+        function htmlPergunta(tags) {
+          var p = tags[0];
+          var h =
+            '<div class="cartao escuro pilha-s pergunta"><p class="eyebrow">A pergunta que viria</p><h2>' +
+            esc(p.pergunta) +
+            '</h2><p class="pequeno">' +
+            esc(p.porque) +
+            "</p>" +
+            (p.en ? '<p class="en">Em inglês: ' + esc(p.en) + "</p>" : "") +
+            "</div>";
+          if (tags.length > 1) {
+            h +=
+              '<div class="pilha-s"><p class="eyebrow">Também viria</p><ul class="lista marcada pequeno">' +
+              tags
+                .slice(1)
+                .map(function (t) {
+                  return "<li>" + esc(t.pergunta) + "</li>";
+                })
+                .join("") +
+              "</ul></div>";
+          }
+          return h;
+        }
+
+        function telaEntrada() {
+          var temEx = separarLinhas(estado.rascunho).some(function (t) {
+            return EXEMPLO_POR_TEXTO[t];
+          });
+          return (
+            '<section class="secao pilha">' +
+            '<p class="eyebrow">Grátis · roda no seu navegador</p>' +
+            "<h1>Antes do CV, a fonte.</h1>" +
+            '<p class="lead">Cole 5 linhas do que você fez e veja a pergunta que viria em cada uma.</p>' +
+            '<div class="campo"><div class="entre"><label for="colar">Uma linha por fato</label><span class="selo exemplo" id="selo-colar"' +
+            (temEx ? "" : " hidden") +
+            ">exemplo</span></div>" +
+            '<textarea class="entrada" id="colar" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Reduzi o tempo de deploy em 70%&#10;Participei da migração para microsserviços&#10;Node.js, PostgreSQL e AWS em APIs de pagamento">' +
+            esc(estado.rascunho) +
+            "</textarea></div>" +
+            '<p class="erro" id="erro-colar" hidden>Cole pelo menos uma linha. Ou use o exemplo.</p>' +
+            '<button class="btn bloco" type="button" data-acao="ver">Ver as perguntas</button>' +
+            '<button class="btn fantasma bloco" type="button" data-acao="exemplo">Usar um exemplo</button>' +
+            '<p class="pequeno mudo">Nada sai do navegador. O texto fica só neste aparelho.</p>' +
+            "</section>" +
+            '<section class="secao pilha">' +
+            '<p class="eyebrow">O que você leva</p>' +
+            '<ul class="lista marcada">' +
+            "<li>A pergunta que quem contrata faria depois de cada linha.</li>" +
+            "<li>Duas listas: o que você sustenta e o que falta confirmar.</li>" +
+            "<li>Um arquivo seu, de onde saem CV, LinkedIn e respostas de entrevista.</li>" +
+            "</ul>" +
+            '<p class="pequeno mudo">Sem nota. Sem “passa ou não passa”.</p>' +
+            "</section>"
+          );
+        }
+
+        function telaLinhas() {
+          var total = estado.linhas.length;
+          var i = Math.max(0, Math.min(estado.cursor, total - 1));
+          estado.cursor = i;
+          var l = estado.linhas[i];
+          var ex = EXEMPLO_POR_TEXTO[l.texto] || null;
+          var tags = avaliar(l.texto, l.meu, l.sei);
+          var marcada = l.status === "confirmado" ? "marcada: sustento" : l.status === "pendente" ? "marcada: ainda não" : "";
+          var h = '<section class="secao pilha">';
+          h +=
+            '<div class="pilha-s"><div class="entre"><p class="eyebrow">Linha ' +
+            (i + 1) +
+            " de " +
+            total +
+            '</p><span class="linha">' +
+            (marcada ? '<span class="etiqueta limpa">' + marcada + "</span>" : "") +
+            (l.exemplo ? SELO_EXEMPLO : "") +
+            '</span></div><div class="progresso"><span style="width:' +
+            Math.round(((i + 1) / total) * 100) +
+            '%"></span></div></div>';
+
+          if (estado.modo === "sustento") {
+            h +=
+              '<div class="campo"><label for="f-linha">A linha (pode reescrever)</label><textarea class="entrada baixa" id="f-linha" autocomplete="off" spellcheck="false">' +
+              esc(l.texto) +
+              '</textarea><div class="etiquetas" id="bloco-tags">' +
+              htmlEtiquetas(tags) +
+              "</div></div>";
+          } else {
+            h += '<div class="cartao plano pilha-s"><p class="fato">' + esc(l.texto) + '</p><div class="etiquetas" id="bloco-tags">' + htmlEtiquetas(tags) + "</div></div>";
+          }
+
+          h += '<div class="pilha" id="bloco-pergunta">' + htmlPergunta(tags) + "</div>";
+
+          if (estado.modo === "pergunta") {
+            h +=
+              '<div class="duo"><button class="btn" type="button" data-acao="sustento">Sustento</button><button class="btn fantasma" type="button" data-acao="ainda">Ainda não</button></div>' +
+              '<button class="link-btn toque" type="button" data-acao="voltar">' +
+              (i === 0 ? "Voltar para as linhas" : "Voltar para a linha " + i) +
+              "</button>";
+          } else if (estado.modo === "sustento") {
+            h +=
+              '<div class="campo"><label for="f-meu">O que foi meu</label><textarea class="entrada baixa" id="f-meu" autocomplete="off" placeholder="Ex.: escrevi o cache e decidi o que entrava nele">' +
+              esc(l.meu) +
+              "</textarea></div>" +
+              '<div class="campo"><label for="f-sei">Como eu sei</label><textarea class="entrada baixa" id="f-sei" autocomplete="off" placeholder="Ex.: painel de latência, antes e depois">' +
+              esc(l.sei) +
+              "</textarea></div>" +
+              (ex && ex.meu ? '<div class="linha"><button class="link-btn toque" type="button" data-acao="preencher">Preencher com um exemplo</button>' + SELO_EXEMPLO + "</div>" : "") +
+              '<p class="erro" id="erro-form" hidden>Preencha os dois campos. Se ainda não sabe, volte e marque “Ainda não”.</p>' +
+              '<button class="btn bloco" type="button" data-acao="confirmar">Confirmar e seguir</button>' +
+              '<button class="link-btn toque" type="button" data-acao="modo-pergunta">Voltar para a pergunta</button>';
+          } else {
+            h +=
+              '<div class="campo"><label for="f-falta">O que falta para confirmar (opcional)</label><textarea class="entrada baixa" id="f-falta" autocomplete="off" placeholder="Ex.: achar o painel antigo, perguntar o número a quem liderava">' +
+              esc(l.falta) +
+              "</textarea></div>" +
+              (ex && ex.falta ? '<div class="linha"><button class="link-btn toque" type="button" data-acao="preencher">Preencher com um exemplo</button>' + SELO_EXEMPLO + "</div>" : "") +
+              '<button class="btn bloco" type="button" data-acao="pendente">Deixar pendente e seguir</button>' +
+              '<button class="link-btn toque" type="button" data-acao="modo-pergunta">Voltar para a pergunta</button>';
+          }
+          return h + "</section>";
+        }
+
+        function htmlItem(l, rotulo) {
+          var confirmado = l.status === "confirmado";
+          var tags = avaliar(l.texto, l.meu, l.sei);
+          var h = '<article class="cartao item" data-id="' + l.id + '">';
+          h += '<div class="entre"><span class="numero-item' + (confirmado ? "" : " p") + '">' + rotulo + "</span>" + (l.exemplo ? SELO_EXEMPLO : "") + "</div>";
+
+          if (String(ui.editando) === String(l.id)) {
+            var vaiConfirmar = confirmado || ui.confirmarAoSalvar;
+            h +=
+              '<div class="campo"><label for="e-linha">A linha</label><textarea class="entrada baixa" id="e-linha" autocomplete="off" spellcheck="false">' +
+              esc(l.texto) +
+              "</textarea></div>" +
+              '<div class="campo"><label for="e-meu">O que foi meu</label><textarea class="entrada baixa" id="e-meu" autocomplete="off">' +
+              esc(l.meu) +
+              "</textarea></div>" +
+              '<div class="campo"><label for="e-sei">Como eu sei</label><textarea class="entrada baixa" id="e-sei" autocomplete="off">' +
+              esc(l.sei) +
+              "</textarea></div>" +
+              (confirmado
+                ? ""
+                : '<div class="campo"><label for="e-falta">O que falta para confirmar</label><textarea class="entrada baixa" id="e-falta" autocomplete="off">' + esc(l.falta) + "</textarea></div>") +
+              (ui.confirmarAoSalvar ? '<p class="pequeno" id="dica-item">Para subir para Confirmado, responda os dois campos.</p>' : "") +
+              '<p class="erro" id="erro-item"' +
+              (ui.erro ? "" : " hidden") +
+              ">" +
+              esc(ui.erro || "") +
+              "</p>" +
+              '<div class="acoes"><button class="btn" type="button" data-acao="salvar" data-id="' +
+              l.id +
+              '">' +
+              (vaiConfirmar && !confirmado ? "Salvar e confirmar" : "Salvar") +
+              '</button><button class="btn claro" type="button" data-acao="cancelar">Cancelar</button></div>';
+            return h + "</article>";
+          }
+
+          h += '<p class="fato">' + esc(l.texto) + "</p>";
+          var pares = "";
+          if (!confirmado) pares += "<dt>pergunta em aberto</dt><dd>" + esc(tags[0].pergunta) + "</dd>";
+          if (l.meu) pares += "<dt>o que foi meu</dt><dd>" + esc(l.meu) + "</dd>";
+          if (l.sei) pares += "<dt>como eu sei</dt><dd>" + esc(l.sei) + "</dd>";
+          if (!confirmado && l.falta) pares += "<dt>o que falta</dt><dd>" + esc(l.falta) + "</dd>";
+          if (pares) h += '<dl class="pares">' + pares + "</dl>";
+          h += '<div class="etiquetas">' + htmlEtiquetas(tags) + "</div>";
+          h +=
+            '<div class="acoes"><button class="btn claro p" type="button" data-acao="mover" data-id="' +
+            l.id +
+            '">' +
+            (confirmado ? "Para Pendentes" : "Confirmar") +
+            '</button><button class="btn claro p" type="button" data-acao="editar" data-id="' +
+            l.id +
+            '">Editar</button><button class="btn claro p" type="button" data-acao="apagar" data-id="' +
+            l.id +
+            '">' +
+            (String(ui.apagando) === String(l.id) ? "Apagar mesmo?" : "Apagar") +
+            "</button></div>";
+          return h + "</article>";
+        }
+
+        function telaNucleo() {
+          var nC = contar("confirmado");
+          var nP = contar("pendente");
+          var nN = contar("nova");
+          var aba = estado.aba === "pendentes" ? "pendentes" : "confirmado";
+          var h = '<section class="secao pilha">';
+          h += '<div class="entre"><h1 class="titulo-tela">Meu Núcleo</h1>' + (temExemplo() ? SELO_EXEMPLO : "") + "</div>";
+          h += '<p class="pequeno mudo">Só sobe para Confirmado o que aguenta a pergunta seguinte.</p>';
+          if (nN) {
+            h +=
+              '<div class="cartao terra pilha-s"><p>' +
+              (nN === 1 ? "1 linha ainda sem resposta." : nN + " linhas ainda sem resposta.") +
+              '</p><button class="btn claro p toque" type="button" data-acao="continuar">Continuar as perguntas</button></div>';
+          }
+          h +=
+            '<div class="abas" role="tablist"><button type="button" role="tab" data-acao="aba" data-aba="confirmado" aria-selected="' +
+            (aba === "confirmado") +
+            '">Confirmado · ' +
+            nC +
+            '</button><button type="button" role="tab" data-acao="aba" data-aba="pendentes" aria-selected="' +
+            (aba === "pendentes") +
+            '">Pendentes · ' +
+            nP +
+            "</button></div>";
+
+          var itens = "";
+          var c = 0;
+          var p = 0;
+          estado.linhas.forEach(function (l) {
+            if (l.status === "confirmado") {
+              c++;
+              if (aba === "confirmado") itens += htmlItem(l, "C" + c);
+            } else if (l.status === "pendente") {
+              p++;
+              if (aba === "pendentes") itens += htmlItem(l, "P" + p);
+            }
+          });
+          if (!itens) {
+            itens =
+              '<div class="cartao plano"><p class="pequeno">' +
+              (aba === "confirmado"
+                ? "Nada confirmado ainda. No começo é assim: mais Pendentes que Confirmado é o esperado."
+                : "Nenhuma pendência. Tudo o que está aqui você sustenta.") +
+              "</p></div>";
+          }
+          h += '<div class="pilha" id="itens">' + itens + "</div>";
+
+          if (ui.adicionando) {
+            h +=
+              '<div class="cartao plano pilha"><div class="campo"><label for="nova-linha">Nova linha</label><textarea class="entrada baixa" id="nova-linha" autocomplete="off" spellcheck="false" placeholder="Um fato por linha"></textarea></div>' +
+              '<p class="erro" id="erro-nova" hidden>Escreva a linha antes.</p>' +
+              '<div class="acoes"><button class="btn" type="button" data-acao="adicionar-ok">Ver a pergunta</button><button class="btn claro" type="button" data-acao="adicionar-cancelar">Cancelar</button></div></div>';
+          } else {
+            h += '<button class="btn claro bloco" type="button" data-acao="adicionar">Adicionar linha</button>';
+          }
+          h += '<button class="btn bloco" type="button" data-acao="nav" data-tela="exportar">Exportar o arquivo</button>';
+          if (ui.recomecando) {
+            h +=
+              '<div class="cartao terra pilha-s" id="caixa-recomecar"><p><strong>Apagar tudo deste navegador?</strong> Não dá para desfazer.</p><div class="acoes"><button class="btn fantasma" type="button" data-acao="recomecar-sim">Sim, recomeçar</button><button class="btn claro" type="button" data-acao="recomecar-nao">Cancelar</button></div></div>';
+          } else {
+            h += '<button class="link-btn toque" type="button" data-acao="recomecar">Recomeçar</button>';
+          }
+          return h + "</section>";
+        }
+
+        function hoje() {
+          var d = new Date();
+          function dois(x) {
+            return (x < 10 ? "0" : "") + x;
+          }
+          return d.getFullYear() + "-" + dois(d.getMonth() + 1) + "-" + dois(d.getDate());
+        }
+
+        function gerarMarkdown() {
+          var data = hoje();
+          var md = [];
+          md.push("# Meu Núcleo");
+          md.push("Atualizado em: " + data);
+          if (temExemplo()) md.push("Atenção: contém linhas de exemplo, fictícias.");
+          md.push("");
+          md.push("## Confirmado");
+          var c = 0;
+          estado.linhas.forEach(function (l) {
+            if (l.status !== "confirmado") return;
+            c++;
+            md.push("- C" + c + " · " + l.texto);
+            md.push("  - o que foi meu: " + l.meu);
+            md.push("  - como eu sei: " + l.sei);
+            md.push("  - data: " + data);
+          });
+          if (!c) md.push("- (vazio)");
+          md.push("");
+          md.push("## Pendentes");
+          var p = 0;
+          estado.linhas.forEach(function (l) {
+            if (l.status !== "pendente") return;
+            p++;
+            var tags = avaliar(l.texto, l.meu, l.sei);
+            md.push("- P" + p + " · " + l.texto);
+            md.push(
+              "  - marca: " +
+                tags
+                  .map(function (t) {
+                    return t.rotulo;
+                  })
+                  .join(", ")
+            );
+            md.push("  - pergunta em aberto: " + tags[0].pergunta);
+            if (l.meu) md.push("  - o que foi meu: " + l.meu);
+            if (l.sei) md.push("  - como eu sei: " + l.sei);
+            if (l.falta) md.push("  - o que falta: " + l.falta);
+          });
+          if (!p) md.push("- (vazio)");
+          md.push("");
+          md.push("## Referências");
+          md.push("- (a preencher) CVs, LinkedIn, GitHub e os links que provam as linhas acima.");
+          md.push("");
+          return md.join("\n");
+        }
+
+        function telaExportar() {
+          var nC = contar("confirmado");
+          var nP = contar("pendente");
+          var nN = contar("nova");
+          var expostas = estado.linhas.filter(function (l) {
+            return (
+              l.status === "confirmado" &&
+              avaliar(l.texto, l.meu, l.sei).some(function (t) {
+                return t.id === "sensivel" || t.id === "nome";
+              })
+            );
+          }).length;
+          var h = '<section class="secao pilha">';
+          h += '<div class="entre"><h1 class="titulo-tela">Seu arquivo</h1>' + (temExemplo() ? SELO_EXEMPLO : "") + "</div>";
+          h +=
+            '<p class="pequeno mudo">Formato do Núcleo, em Markdown. ' +
+            nC +
+            (nC === 1 ? " confirmada, " : " confirmadas, ") +
+            nP +
+            (nP === 1 ? " pendente" : " pendentes") +
+            (nN ? ", " + nN + " sem resposta (fora do arquivo)" : "") +
+            ".</p>";
+          if (expostas) {
+            h +=
+              '<div class="cartao terra"><p class="pequeno">' +
+              (expostas === 1 ? "1 linha confirmada ainda tem" : expostas + " linhas confirmadas ainda têm") +
+              " nome próprio ou valor absoluto. Reescreva antes de usar fora.</p></div>";
+          }
+          h += '<pre class="previa" id="previa" tabindex="0" aria-label="Prévia do arquivo nucleo.md">' + esc(gerarMarkdown()) + "</pre>";
+          h += '<div class="duo"><button class="btn" type="button" data-acao="copiar">Copiar</button><button class="btn fantasma" type="button" data-acao="baixar">Baixar .md</button></div>';
+          h +=
+            '<div class="cartao plano pilha-s"><div class="entre"><label class="rotulo" for="email">Receber por e-mail</label><span class="selo simulado">simulado</span></div>' +
+            '<div class="linha-email"><input class="entrada" id="email" type="email" inputmode="email" autocomplete="off" autocapitalize="off" placeholder="voce@exemplo.com" /><button class="btn claro" type="button" data-acao="email">Enviar</button></div>' +
+            '<p class="pequeno" id="email-msg">Nesta prévia nada é enviado.</p></div>';
+          h += '<button class="btn claro bloco" type="button" data-acao="nav" data-tela="agora">E agora?</button>';
+          return h + "</section>";
+        }
+
+        function telaAgora() {
+          var nP = contar("pendente");
+          var h = '<section class="secao pilha">';
+          h += '<h1 class="titulo-tela">E agora</h1><p class="pequeno mudo">Três caminhos a partir do arquivo.</p>';
+          h +=
+            '<div class="cartao pilha-s"><h3>Use com as skills públicas do Núcleo</h3>' +
+            '<p class="pequeno">Elas entrevistam você no seu agente de IA, uma pergunta por vez. Repositório público: <span class="codigo">rebasedevbr/nucleo</span></p>' +
+            '<p class="pequeno">O arquivo daqui entra direto nelas. <span class="selo hipotese">hipótese</span></p></div>';
+          h +=
+            '<div class="cartao pilha-s"><h3>Procure vaga no Rebase Jobs</h3>' +
+            '<p class="pequeno">Quadro grátis de vagas remotas que aceitam Brasil. Na candidatura, use só o que está em Confirmado.</p>' +
+            '<div class="linha quebra"><button class="btn claro p toque" type="button" data-acao="jobs">Abrir o Rebase Jobs</button><span class="selo simulado">simulado</span></div></div>';
+          h +=
+            '<div class="cartao escuro pilha-s"><h3>Leve as pendentes para a mentoria</h3>' +
+            '<p class="pequeno">Na mentoria, alguém que já contratou faz essas perguntas com você, ao vivo.' +
+            (nP ? " " + (nP === 1 ? "A sua pendente é" : "As suas " + nP + " pendentes são") + " por onde a conversa começa." : "") +
+            "</p>" +
+            '<div class="linha quebra"><button class="btn p toque" type="button" data-acao="mentoria">Conhecer a mentoria</button><span class="selo simulado" style="background:#edeae2">simulado</span></div></div>';
+          h += "</section>";
+          h += '<footer class="rodape"><p>Protótipo da Rebase em link não listado.</p></footer>';
+          return h;
+        }
+
+        function ajustarAltura(t, max) {
+          if (!t) return;
+          t.style.height = "auto";
+          t.style.height = Math.min(t.scrollHeight + 2, max) + "px";
+        }
+
+        function render(opcoes) {
+          opcoes = opcoes || {};
+          if (estado.tela !== "entrada" && !estado.linhas.length) estado.tela = "entrada";
+          var t = estado.tela;
+          $tela.innerHTML = t === "linhas" ? telaLinhas() : t === "nucleo" ? telaNucleo() : t === "exportar" ? telaExportar() : t === "agora" ? telaAgora() : telaEntrada();
+          $nav.hidden = !estado.linhas.length;
+          Array.prototype.forEach.call($nav.querySelectorAll("button"), function (b) {
+            if (b.getAttribute("data-tela") === t) b.setAttribute("aria-current", "page");
+            else b.removeAttribute("aria-current");
+          });
+          ajustarAltura(document.getElementById("colar"), 330);
+          Array.prototype.forEach.call($tela.querySelectorAll("textarea.baixa"), function (a) {
+            ajustarAltura(a, 220);
+          });
+          salvar();
+          if (opcoes.topo) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+          if (opcoes.foco) {
+            var alvo = document.getElementById(opcoes.foco);
+            if (alvo) alvo.focus();
+          }
+        }
+
+        function irPara(tela) {
+          ui = {};
+          estado.tela = tela;
+          if (tela === "linhas") {
+            var n = primeiraNova();
+            if (n >= 0) estado.cursor = n;
+            estado.modo = "pergunta";
+          }
+          render({ topo: true });
+        }
+
+        function valor(id) {
+          var n = document.getElementById(id);
+          return n ? n.value.replace(/\s+/g, " ").trim() : "";
+        }
+        function mostrarErro(id, texto) {
+          var n = document.getElementById(id);
+          if (!n) return;
+          if (texto) n.textContent = texto;
+          n.hidden = false;
+        }
+
+        function avancar() {
+          estado.modo = "pergunta";
+          if (estado.cursor < estado.linhas.length - 1) {
+            estado.cursor += 1;
+            render({ topo: true });
+            return;
+          }
+          var n = primeiraNova();
+          if (n >= 0) {
+            estado.cursor = n;
+            render({ topo: true });
+            return;
+          }
+          estado.tela = "nucleo";
+          estado.aba = contar("confirmado") ? "confirmado" : "pendentes";
+          render({ topo: true });
+          window.aviso("Este é o começo do seu Núcleo.");
+        }
+
+        function atualizarVivo() {
+          var linha = document.getElementById("f-linha");
+          if (!linha) return;
+          var tags = avaliar(linha.value, valor("f-meu"), valor("f-sei"));
+          document.getElementById("bloco-tags").innerHTML = htmlEtiquetas(tags);
+          document.getElementById("bloco-pergunta").innerHTML = htmlPergunta(tags);
+        }
+
+        function copiarTexto(texto) {
+          function reserva() {
+            var t = document.createElement("textarea");
+            t.value = texto;
+            t.setAttribute("readonly", "");
+            t.style.position = "fixed";
+            t.style.top = "-1000px";
+            t.style.fontSize = "16px";
+            document.body.appendChild(t);
+            t.select();
+            t.setSelectionRange(0, texto.length);
+            var ok = false;
+            try {
+              ok = document.execCommand("copy");
+            } catch (erro) {
+              ok = false;
+            }
+            t.remove();
+            return ok;
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(texto).then(
+              function () {
+                return true;
+              },
+              function () {
+                return reserva();
+              }
+            );
+          }
+          return Promise.resolve(reserva());
+        }
+
+        /* =====================================================================
+         * 5. AÇÕES
+         * ===================================================================== */
+
+        var ACOES = {
+          inicio: function () {
+            irPara("entrada");
+          },
+          nav: function (b) {
+            irPara(b.getAttribute("data-tela"));
+          },
+          exemplo: function () {
+            estado.rascunho = EXEMPLO.map(function (e) {
+              return e.texto;
+            }).join("\n");
+            render({ topo: true });
+          },
+          ver: function () {
+            var textos = separarLinhas(document.getElementById("colar").value);
+            if (!textos.length) return mostrarErro("erro-colar");
+            var antigas = estado.linhas.slice();
+            estado.linhas = textos.map(function (t) {
+              for (var i = 0; i < antigas.length; i++) {
+                if (antigas[i].texto === t) return antigas.splice(i, 1)[0];
+              }
+              return novaLinha(t);
+            });
+            sincronizarRascunho();
+            var n = primeiraNova();
+            ui = {};
+            if (n < 0) {
+              estado.tela = "nucleo";
+            } else {
+              estado.tela = "linhas";
+              estado.cursor = n;
+              estado.modo = "pergunta";
+            }
+            render({ topo: true });
+          },
+          sustento: function () {
+            estado.modo = "sustento";
+            render({ foco: "f-meu" });
+          },
+          ainda: function () {
+            estado.modo = "ainda";
+            render({ foco: "f-falta" });
+          },
+          "modo-pergunta": function () {
+            estado.modo = "pergunta";
+            render({ topo: true });
+          },
+          voltar: function () {
+            if (estado.cursor > 0) {
+              estado.cursor -= 1;
+              estado.modo = "pergunta";
+              render({ topo: true });
+            } else irPara("entrada");
+          },
+          preencher: function () {
+            var l = estado.linhas[estado.cursor];
+            var ex = EXEMPLO_POR_TEXTO[l.texto];
+            if (!ex) return;
+            function por(id, v) {
+              var n = document.getElementById(id);
+              if (n && v) {
+                n.value = v;
+                ajustarAltura(n, 220);
+              }
+            }
+            if (estado.modo === "sustento") {
+              por("f-linha", ex.reescrita);
+              por("f-meu", ex.meu);
+              por("f-sei", ex.sei);
+              atualizarVivo();
+            } else por("f-falta", ex.falta);
+          },
+          confirmar: function () {
+            var l = estado.linhas[estado.cursor];
+            var texto = valor("f-linha");
+            var meu = valor("f-meu");
+            var sei = valor("f-sei");
+            if (!texto) return mostrarErro("erro-form", "A linha ficou vazia.");
+            if (!meu || !sei) return mostrarErro("erro-form", "Preencha os dois campos. Se ainda não sabe, volte e marque “Ainda não”.");
+            l.texto = texto;
+            l.meu = meu;
+            l.sei = sei;
+            l.status = "confirmado";
+            sincronizarRascunho();
+            avancar();
+          },
+          pendente: function () {
+            var l = estado.linhas[estado.cursor];
+            l.falta = valor("f-falta");
+            l.status = "pendente";
+            avancar();
+          },
+          aba: function (b) {
+            ui = {};
+            estado.aba = b.getAttribute("data-aba");
+            render();
+          },
+          continuar: function () {
+            irPara("linhas");
+          },
+          mover: function (b) {
+            var l = linhaPorId(b.getAttribute("data-id"));
+            if (!l) return;
+            ui = {};
+            if (l.status === "confirmado") {
+              l.status = "pendente";
+              render();
+              window.aviso("Movida para Pendentes.");
+            } else if (l.meu && l.sei) {
+              l.status = "confirmado";
+              render();
+              window.aviso("Movida para Confirmado.");
+            } else {
+              ui.editando = l.id;
+              ui.confirmarAoSalvar = true;
+              render({ foco: l.meu ? "e-sei" : "e-meu" });
+            }
+          },
+          editar: function (b) {
+            ui = { editando: b.getAttribute("data-id") };
+            render({ foco: "e-linha" });
+          },
+          cancelar: function () {
+            ui = {};
+            render();
+          },
+          salvar: function (b) {
+            var l = linhaPorId(b.getAttribute("data-id"));
+            if (!l) return;
+            var texto = valor("e-linha");
+            var meu = valor("e-meu");
+            var sei = valor("e-sei");
+            var vaiConfirmar = l.status === "confirmado" || ui.confirmarAoSalvar;
+            if (!texto) return mostrarErro("erro-item", "A linha ficou vazia. Para tirar do Núcleo, use Apagar.");
+            if (vaiConfirmar && (!meu || !sei)) {
+              var dica = document.getElementById("dica-item");
+              if (dica) dica.hidden = true;
+              return mostrarErro("erro-item", "Para ficar em Confirmado, responda “o que foi meu” e “como eu sei”.");
+            }
+            l.texto = texto;
+            l.meu = meu;
+            l.sei = sei;
+            if (document.getElementById("e-falta")) l.falta = valor("e-falta");
+            if (vaiConfirmar) l.status = "confirmado";
+            var subiu = ui.confirmarAoSalvar;
+            ui = {};
+            sincronizarRascunho();
+            render();
+            window.aviso(subiu ? "Movida para Confirmado." : "Linha salva.");
+          },
+          apagar: function (b) {
+            var id = b.getAttribute("data-id");
+            if (String(ui.apagando) !== String(id)) {
+              ui = { apagando: id };
+              render();
+              return;
+            }
+            estado.linhas = estado.linhas.filter(function (l) {
+              return String(l.id) !== String(id);
+            });
+            ui = {};
+            sincronizarRascunho();
+            render();
+            window.aviso("Linha apagada.");
+          },
+          adicionar: function () {
+            ui = { adicionando: true };
+            render({ foco: "nova-linha" });
+          },
+          "adicionar-cancelar": function () {
+            ui = {};
+            render();
+          },
+          "adicionar-ok": function () {
+            var textos = separarLinhas(document.getElementById("nova-linha").value);
+            if (!textos.length) return mostrarErro("erro-nova");
+            var primeira = estado.linhas.length;
+            textos.forEach(function (t) {
+              if (estado.linhas.length < MAX_LINHAS) estado.linhas.push(novaLinha(t));
+            });
+            sincronizarRascunho();
+            ui = {};
+            estado.tela = "linhas";
+            estado.cursor = primeira;
+            estado.modo = "pergunta";
+            render({ topo: true });
+          },
+          recomecar: function () {
+            ui = { recomecando: true };
+            render();
+            var caixa = document.getElementById("caixa-recomecar");
+            if (caixa) caixa.scrollIntoView({ block: "center", behavior: "instant" });
+          },
+          "recomecar-nao": function () {
+            ui = {};
+            render();
+          },
+          "recomecar-sim": function () {
+            estado = estadoNovo();
+            ui = {};
+            try {
+              localStorage.removeItem(CHAVE);
+            } catch (erro) {
+              /* nada a apagar */
+            }
+            render({ topo: true });
+            window.aviso("Tudo apagado deste navegador.");
+          },
+          copiar: function () {
+            copiarTexto(gerarMarkdown()).then(function (ok) {
+              if (ok) return window.aviso("Arquivo copiado.");
+              var pre = document.getElementById("previa");
+              var faixa = document.createRange();
+              faixa.selectNodeContents(pre);
+              var sel = window.getSelection();
+              sel.removeAllRanges();
+              sel.addRange(faixa);
+              window.aviso("O navegador bloqueou a cópia. O texto está selecionado: copie à mão.", 4200);
+            });
+          },
+          baixar: function () {
+            var blob = new Blob([gerarMarkdown()], { type: "text/markdown;charset=utf-8" });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = url;
+            a.download = "nucleo.md";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () {
+              URL.revokeObjectURL(url);
+            }, 1500);
+            window.aviso("nucleo.md baixado.");
+          },
+          email: function () {
+            var campo = document.getElementById("email");
+            var msg = document.getElementById("email-msg");
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(campo.value.trim())) {
+              msg.textContent = "Digite um e-mail válido.";
+              msg.className = "erro";
+              return;
+            }
+            campo.value = "";
+            msg.className = "pequeno";
+            msg.textContent = "Simulado: nenhum e-mail saiu e o endereço não foi guardado. Use Copiar ou Baixar.";
+            window.aviso("Simulado: nada foi enviado.");
+          },
+          jobs: function () {
+            window.aviso("Simulado: nesta prévia o Rebase Jobs não abre.");
+          },
+          mentoria: function () {
+            window.aviso("Simulado: a página da mentoria não faz parte desta prévia.");
+          },
+        };
+
+        document.addEventListener("click", function (e) {
+          var b = e.target.closest ? e.target.closest("[data-acao]") : null;
+          if (!b) return;
+          if (b.tagName === "A") e.preventDefault();
+          var f = ACOES[b.getAttribute("data-acao")];
+          if (f) f(b);
+        });
+
+        document.addEventListener("input", function (e) {
+          var t = e.target;
+          if (!t || !t.id) return;
+          if (t.id === "colar") {
+            estado.rascunho = t.value;
+            ajustarAltura(t, 330);
+            document.getElementById("selo-colar").hidden = !separarLinhas(t.value).some(function (x) {
+              return EXEMPLO_POR_TEXTO[x];
+            });
+            document.getElementById("erro-colar").hidden = true;
+            salvar();
+            return;
+          }
+          if (t.tagName === "TEXTAREA" && t.classList.contains("baixa")) ajustarAltura(t, 220);
+          if (t.id === "f-linha" || t.id === "f-meu" || t.id === "f-sei") {
+            atualizarVivo();
+            var erro = document.getElementById("erro-form");
+            if (erro) erro.hidden = true;
+          }
+        });
+
+        /* Para conferência no console e no roteiro de captura. */
+        window.NucleoWeb = {
+          analisar: function (t) {
+            return analisar(t).map(function (x) {
+              return x.id;
+            });
+          },
+          avaliar: avaliar,
+          markdown: gerarMarkdown,
+        };
+
+        render();
+      })();
+    </script>
+  </body>
+</html>

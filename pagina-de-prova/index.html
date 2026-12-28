@@ -1,0 +1,1469 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light" />
+    <title>Página de prova · protótipo Rebase</title>
+    <meta name="description" content="Uma página pública que mostra, linha por linha do CV, o que foi perguntado em uma sessão de follow-up e o que a pessoa sustentou. Protótipo com dados de exemplo." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Página de prova · protótipo Rebase" />
+    <meta property="og:description" content="Uma página pública que mostra, linha por linha do CV, o que foi perguntado em uma sessão de follow-up e o que a pessoa sustentou. Protótipo com dados de exemplo." />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="../_base/base.css" />
+    <style>
+      .secao {
+        padding: 22px var(--pad);
+      }
+      .topo {
+        padding-block: 2px;
+      }
+      .topo .marca {
+        min-height: 44px;
+      }
+      .abas button,
+      .chip,
+      .btn.p {
+        min-height: 44px;
+      }
+      .link-btn {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        justify-self: start;
+        text-align: left;
+        color: var(--green-text);
+        font-size: 14.5px;
+      }
+      .linha-selo {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 8px;
+      }
+      .entre > * {
+        min-width: 0;
+      }
+      .h1-entrada {
+        font-size: clamp(1.55rem, 7vw, 2rem);
+        line-height: 1.18;
+      }
+
+      /* ---------- Estados de uma linha ---------- */
+      .estado {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        max-width: 100%;
+        padding: 5px 9px 5px 7px;
+        border-radius: 999px;
+        border: 1px solid var(--hairline-strong);
+        font-family: var(--mono);
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        line-height: 1.25;
+        text-align: left;
+      }
+      .estado::before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        flex: none;
+        border-radius: 50%;
+        border: 1.5px solid currentColor;
+      }
+      .estado.held {
+        background: var(--green-soft);
+        border-color: var(--green-line);
+        color: var(--green-text);
+      }
+      .estado.held::before {
+        background: currentColor;
+      }
+      .estado.part {
+        background: var(--terra-soft);
+        border-color: var(--terra-line);
+        color: var(--terra-text);
+      }
+      .estado.part::before {
+        background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+      }
+      .estado.none {
+        background: var(--cold);
+        border: 1px dashed var(--stone);
+        color: var(--ink);
+      }
+      .estado.espera {
+        background: var(--card);
+        border: 1px dotted var(--stone);
+        color: var(--ink);
+      }
+      .estado.espera::before {
+        border-style: dotted;
+      }
+
+      /* ---------- Barra de alternância da visão ---------- */
+      .visao-barra {
+        position: sticky;
+        top: calc(var(--barra-h) + 49px);
+        z-index: 35;
+        padding: 8px var(--pad);
+        background: rgba(247, 244, 237, 0.97);
+        border-bottom: 1px solid var(--hairline);
+      }
+      .abas button {
+        line-height: 1.2;
+        padding: 4px 6px;
+      }
+
+      /* ---------- O documento público ---------- */
+      .doc {
+        background: var(--card);
+        border: 1px solid var(--hairline-strong);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-soft);
+        overflow: hidden;
+      }
+      .doc-url {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        background: var(--cold);
+        border-bottom: 1px solid var(--hairline);
+        font-family: var(--mono);
+        font-size: 11.5px;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+      .doc-url span:first-child {
+        min-width: 0;
+        flex: 1;
+      }
+      .doc-cab {
+        padding: 16px 16px 14px;
+        display: grid;
+        gap: 10px;
+        border-bottom: 1px solid var(--hairline-strong);
+      }
+      .doc-nome {
+        font-size: 1.55rem;
+      }
+      .doc-meta {
+        font-size: 0.875rem;
+        line-height: 1.45;
+      }
+      .contagem {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .ln + .ln {
+        border-top: 1px solid var(--hairline);
+      }
+      .ln-cab {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 22px minmax(0, 1fr) 16px;
+        gap: 8px 6px;
+        align-items: start;
+        padding: 14px 16px;
+        background: none;
+        border: 0;
+        text-align: left;
+        color: var(--ink);
+      }
+      .ln-num {
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--stone);
+        padding-top: 3px;
+      }
+      .ln-claim {
+        font-size: 15.5px;
+        font-weight: 500;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+      }
+      .ln-estado {
+        grid-column: 2 / 4;
+      }
+      .ln-seta {
+        width: 9px;
+        height: 9px;
+        margin: 5px 2px 0 auto;
+        border-right: 2px solid var(--ink);
+        border-bottom: 2px solid var(--ink);
+        transform: rotate(45deg);
+        transition: transform 0.2s ease;
+      }
+      .ln-cab[aria-expanded="true"] .ln-seta {
+        transform: rotate(-135deg);
+        margin-top: 9px;
+      }
+      .ln-det {
+        margin: 0;
+        padding: 14px 16px 16px;
+        background: var(--bg);
+        border-top: 1px solid var(--hairline);
+        display: grid;
+        gap: 12px;
+      }
+      .ln-det div {
+        display: grid;
+        gap: 3px;
+      }
+      .ln-det dt {
+        font-family: var(--mono);
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--stone);
+      }
+      .ln-det dd {
+        margin: 0;
+        font-size: 0.92rem;
+        line-height: 1.5;
+        color: var(--body);
+        overflow-wrap: anywhere;
+      }
+      .ln-det dd.q {
+        padding-left: 10px;
+        border-left: 3px solid var(--ink);
+        color: var(--ink);
+        font-weight: 500;
+      }
+      .ln.oculta {
+        background: var(--cold);
+      }
+      .ln.oculta .ln-num {
+        color: var(--body);
+      }
+      .ln-oculta-rot {
+        padding: 10px 16px 0;
+        font-family: var(--mono);
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--terra-text);
+      }
+      .ln-ctrl {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 0 16px 14px 44px;
+      }
+      .ln-ctrl .btn {
+        padding-inline: 12px;
+      }
+      .ln-ctrl .btn:disabled {
+        opacity: 1;
+        background: transparent;
+        border-style: dashed;
+        color: var(--body);
+      }
+      .doc-pe {
+        padding: 16px;
+        border-top: 1px solid var(--hairline-strong);
+        background: var(--bg);
+        display: grid;
+        gap: 10px;
+        font-size: 0.86rem;
+        line-height: 1.5;
+      }
+      .doc-nota {
+        padding: 12px 16px;
+        border-top: 1px solid var(--hairline);
+        font-size: 0.86rem;
+        line-height: 1.45;
+      }
+
+      /* ---------- Painel de quem edita ---------- */
+      .link-linha {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+        align-items: center;
+      }
+      .link-linha code {
+        min-width: 0;
+        padding: 10px 12px;
+        background: var(--bg);
+        border: 1px solid var(--hairline-strong);
+        border-radius: 8px;
+        font-family: var(--mono);
+        font-size: 12px;
+        line-height: 1.4;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+      .rotulo .selo {
+        margin-left: 4px;
+      }
+
+      /* ---------- Leitura das linhas coladas ---------- */
+      #linhas-texto {
+        min-height: 190px;
+      }
+      .leitura {
+        display: grid;
+        gap: 10px;
+      }
+      .leitura blockquote {
+        margin: 0;
+        font-size: 0.95rem;
+        line-height: 1.45;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+      .checks {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 8px;
+      }
+      .checks li {
+        display: grid;
+        grid-template-columns: 52px minmax(0, 1fr);
+        gap: 10px;
+        align-items: start;
+        font-size: 0.875rem;
+        line-height: 1.45;
+      }
+      .tag {
+        display: inline-block;
+        text-align: center;
+        padding: 4px 0;
+        border-radius: 5px;
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        line-height: 1.2;
+        border: 1px solid var(--green-line);
+        background: var(--green-soft);
+        color: var(--green-text);
+      }
+      .tag.ruim {
+        border: 1px dashed var(--terra-line);
+        background: var(--terra-soft);
+        color: var(--terra-text);
+      }
+      .pergunta {
+        margin: 0;
+        padding: 10px 12px;
+        background: var(--bg);
+        border: 1px solid var(--hairline);
+        border-left: 3px solid var(--ink);
+        border-radius: 0 8px 8px 0;
+        font-size: 0.95rem;
+        line-height: 1.45;
+        color: var(--ink);
+        font-weight: 500;
+        overflow-wrap: anywhere;
+      }
+      .acao-fixa {
+        display: grid;
+        gap: 8px;
+        padding-top: 10px;
+        background: var(--bg);
+        border-top: 1px solid var(--hairline);
+      }
+
+      /* ---------- Agenda ---------- */
+      .dia {
+        display: grid;
+        grid-template-columns: 96px minmax(0, 1fr);
+        gap: 10px;
+        align-items: center;
+      }
+      .dia .chips {
+        gap: 6px;
+      }
+      .chip {
+        font-variant-numeric: tabular-nums;
+      }
+      .preco {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 8px;
+      }
+      .fatos {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 14px;
+      }
+      .fatos p {
+        font-size: 0.875rem;
+        line-height: 1.4;
+      }
+      .res-linha {
+        display: grid;
+        gap: 8px;
+        padding: 12px 0;
+      }
+      .res-linha + .res-linha {
+        border-top: 1px solid var(--hairline);
+      }
+      .res-linha p {
+        font-size: 0.92rem;
+        line-height: 1.45;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+      .folha .lista li {
+        font-size: 0.94rem;
+      }
+    </style>
+    <script>
+      window.PROTOTIPO = {
+        nome: "Página de prova",
+        real: [
+          "Página de exemplo: tocar em uma linha abre a pergunta feita, a resposta em resumo e o que ficou de fora.",
+          "Alternar entre como a empresa vê e como você edita.",
+          "Esconder, mostrar e reordenar linhas, mudar a validade e despublicar. A página pública muda na hora.",
+          "Leitura das linhas que você cola, por regras fixas em JavaScript: o que foi meu, como eu sei, valor absoluto sensível, advérbio de enfeite.",
+          "Pergunta de follow-up provável, em inglês, escolhida por regra a partir do texto da linha.",
+          "Tudo fica salvo neste aparelho. Recomeçar apaga.",
+        ],
+        simulado: [
+          "A sessão de follow-up: ninguém conduziu sessão nenhuma.",
+          "O pagamento: nada é cobrado e nenhum dado de cartão é pedido.",
+          "O link público: o endereço .example não existe. Copiar só põe o texto na área de transferência.",
+          "O resultado da sessão: os estados saem de uma regra fixa sobre a leitura das linhas e os resumos são textos prontos.",
+          "Na versão real, a leitura das linhas poderia usar modelo de IA. Aqui não há IA e nenhuma rede é chamada.",
+        ],
+        hipoteses: [
+          "Preço avulso de R$ 390.",
+          "Sessão de 45 minutos.",
+          "Validade de 12 meses, com opções de 6 e 24.",
+          "Limite de 6 sessões por semana.",
+          "Que a empresa leia uma página assim junto com o CV.",
+        ],
+      };
+    </script>
+    <script src="../_base/base.js" defer></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topo">
+        <a class="marca" href="#inicio" data-acao="inicio" aria-label="Rebase, Página de prova: voltar ao início">
+          <svg viewBox="209 224 255 359" aria-hidden="true"><path fill="#2E7D5B" d="M209 224H299L464 389V419L299 583H209L389 404Z" /></svg>
+          rebase<span class="cursor"></span><span class="produto">prova</span>
+        </a>
+        <button type="button" class="link-btn" data-acao="recomecar">Recomeçar</button>
+      </header>
+
+      <main id="inicio">
+        <!-- Tela 1: entrada -->
+        <div class="tela" id="t-entrada">
+          <section class="secao pilha">
+            <p class="eyebrow">Página de prova · uma aposta</p>
+            <h1 class="h1-entrada">Seu CV diz. Esta página mostra o que você sustentou quando perguntaram.</h1>
+            <p class="lead">Você leva as linhas mais fortes do seu Núcleo a uma sessão de follow-up com quem já contratou. Sai com um link para mandar junto com o CV.</p>
+            <div class="pilha-s">
+              <button type="button" class="btn bloco" data-acao="ver-exemplo">Ver uma página de exemplo</button>
+              <button type="button" class="btn fantasma bloco" data-acao="montar" id="btn-montar">Montar a minha</button>
+            </div>
+          </section>
+          <section class="secao pilha">
+            <h2>Cada linha sai com um de três estados</h2>
+            <div class="cartao pilha">
+              <div class="pilha-s">
+                <span><span class="estado held" lang="en">Held up</span></span>
+                <p class="pequeno">Você sustentou a linha diante da pergunta.</p>
+              </div>
+              <hr class="divisor" />
+              <div class="pilha-s">
+                <span><span class="estado part" lang="en">Held up in part</span></span>
+                <p class="pequeno">O trabalho ficou de pé. O resultado, do jeito que está escrito, não.</p>
+              </div>
+              <hr class="divisor" />
+              <div class="pilha-s">
+                <span><span class="estado none" lang="en">Not covered in the session</span></span>
+                <p class="pequeno">Ninguém perguntou. Isso fica escrito na página.</p>
+              </div>
+            </div>
+            <p class="pequeno">Não é nota nem ranking. Não é atestado de emprego. Não é garantia de desempenho. É o registro de uma sessão, com data.</p>
+          </section>
+        </div>
+
+        <!-- Telas 2, 3 e 6: a página pública, nas duas visões -->
+        <div class="tela" id="t-pagina" hidden>
+          <div class="visao-barra">
+            <div class="abas" role="tablist" aria-label="Visão da página">
+              <button type="button" role="tab" id="aba-empresa" data-acao="visao" data-visao="empresa" aria-selected="true" aria-controls="pagina-corpo">Como a empresa vê</button>
+              <button type="button" role="tab" id="aba-dono" data-acao="visao" data-visao="dono" aria-selected="false" aria-controls="pagina-corpo">Como você edita</button>
+            </div>
+          </div>
+          <section class="secao pilha" id="pagina-corpo"></section>
+          <section class="secao pilha" id="ligacao">
+            <div class="cartao escuro pilha-s">
+              <h3>Onde isto se liga</h3>
+              <p>É o mesmo documento que a Prooflist entrega para empresas, agora nas mãos do candidato. A mentoria da Rebase prepara cada linha para aguentar a pergunta.</p>
+            </div>
+            <div class="pilha-s" id="ligacao-acoes"></div>
+          </section>
+        </div>
+
+        <!-- Tela 4: montar a minha -->
+        <div class="tela" id="t-montar" hidden>
+          <section class="secao pilha">
+            <button type="button" class="link-btn" data-acao="inicio">Voltar</button>
+            <p class="eyebrow">Passo 1 de 3 · suas linhas</p>
+            <h2>Cole de 3 a 6 linhas</h2>
+            <p>Do CV ou do Núcleo, uma por linha. Escolha as que você mais quer que perguntem.</p>
+            <div class="campo">
+              <label for="linhas-texto">Suas linhas, uma por linha</label>
+              <textarea class="entrada" id="linhas-texto" placeholder="Reduzi a latência p95 do checkout em cerca de 40%, medido no painel de APM."></textarea>
+            </div>
+            <div class="linha quebra">
+              <button type="button" class="btn claro p" data-acao="usar-exemplo">Usar um exemplo</button>
+              <button type="button" class="btn claro p" data-acao="limpar">Limpar</button>
+            </div>
+            <div class="campo">
+              <label for="titulo">Seu título em inglês (opcional)</label>
+              <input class="entrada" id="titulo" type="text" autocomplete="off" placeholder="Senior backend engineer" />
+            </div>
+            <p class="pequeno linha-selo"><span class="selo real">real</span> <span>A leitura abaixo roda no seu aparelho, por regras fixas. Nada é enviado.</span></p>
+          </section>
+          <section class="secao pilha" id="leituras" aria-live="polite"></section>
+          <div class="acao-fixa">
+            <p class="pequeno" id="montar-estado" role="status"></p>
+            <button type="button" class="btn bloco" data-acao="ir-agendar">Agendar a sessão</button>
+          </div>
+        </div>
+
+        <!-- Tela 5: agendar -->
+        <div class="tela" id="t-agendar" hidden>
+          <section class="secao pilha">
+            <button type="button" class="link-btn" data-acao="voltar-montar">Voltar às linhas</button>
+            <p class="eyebrow">Passo 2 de 3 · a sessão</p>
+            <h2>Escolha um horário</h2>
+            <div class="cartao pilha">
+              <div class="preco">
+                <span class="numero">R$ 390</span>
+                <span class="selo hipotese">hipótese</span>
+                <span class="pequeno mudo">pago uma vez, avulso</span>
+              </div>
+              <div class="fatos">
+                <p><strong>45 minutos</strong> <span class="selo hipotese">hipótese</span></p>
+                <p><strong>Em inglês</strong>, por vídeo</p>
+                <p><strong>Uma pergunta</strong> de follow-up por linha, ou mais</p>
+                <p><strong>Quem conduz</strong> já contratou para time remoto</p>
+              </div>
+            </div>
+            <div class="entre">
+              <h3>Horários de Brasília</h3>
+              <span class="selo exemplo">exemplo</span>
+            </div>
+            <div class="pilha" id="grade"></div>
+            <p class="pequeno">A sessão depende da hora de quem conduz. Esse é o gargalo: são até 6 sessões por semana <span class="selo hipotese">hipótese</span>. Quando a semana enche, o próximo horário é na seguinte.</p>
+          </section>
+          <section class="secao pilha">
+            <h3>O que você paga e o que não paga</h3>
+            <ul class="lista marcada">
+              <li>Paga a hora de quem pergunta e a página com o registro.</li>
+              <li>Não paga pelo estado. Quem conduz marca o que viu, e o pagamento não muda isso.</li>
+              <li>Se a página sair pior do que você queria, você escolhe o que mostrar ou não publica.</li>
+            </ul>
+            <p class="pequeno txt-terra" id="agendar-erro" role="alert" hidden></p>
+            <button type="button" class="btn bloco" data-acao="pagar">Pagar e reservar</button>
+            <p class="pequeno linha-selo"><span class="selo simulado">simulado</span> <span>Nada é cobrado. Nenhum dado de cartão é pedido.</span></p>
+          </section>
+        </div>
+
+        <!-- Tela 6: depois da sessão -->
+        <div class="tela" id="t-depois" hidden>
+          <section class="secao pilha">
+            <p class="eyebrow">Passo 3 de 3 · depois da sessão</p>
+            <h2 id="depois-titulo">Sessão reservada</h2>
+            <div class="cartao verde pilha-s">
+              <p class="linha-selo"><strong id="depois-horario"></strong> <span class="selo simulado">simulado</span></p>
+              <p class="pequeno">45 minutos, em inglês. Você não recebe as perguntas antes.</p>
+            </div>
+            <div class="cartao" id="depois-linhas"></div>
+            <div class="pilha-s" id="depois-acoes"></div>
+            <p class="pequeno" id="depois-nota"></p>
+          </section>
+        </div>
+
+        <footer class="rodape">
+          <p>Protótipo da Rebase. Dados de exemplo.</p>
+        </footer>
+      </main>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ================= Dados de exemplo (fictícios) ================= */
+
+        var CONDUTOR = "Engineering manager who has hired for remote teams. Not the candidate's employer.";
+
+        var EXEMPLO = {
+          tipo: "exemplo",
+          slug: "candidate-a",
+          nome: "Candidate A",
+          papel: "Senior backend engineer",
+          local: "Brazil · UTC-3",
+          sessao: "2026-11-12",
+          linhas: [
+            {
+              id: "a",
+              claim: "I led the migration of the payments ledger at Acme Pay from a monolith to an event-driven service, with no downtime at cutover.",
+              estado: "held",
+              asked: "What did you do when the old ledger and the new one disagreed during the dual-write period?",
+              answer: "Described an hourly reconciliation job, the three kinds of mismatch it found, and the rule for cutover: two weeks with zero mismatches. Separated what the team did from what was theirs: the cutover plan and the rollback switch.",
+              left: "The cost of running both systems side by side was not discussed.",
+            },
+            {
+              id: "b",
+              claim: "I cut p95 latency on the checkout API by about 40% by removing N+1 queries and adding a read replica.",
+              estado: "held",
+              asked: "How do you know which of the two changes produced the gain?",
+              answer: "The two changes shipped a week apart. Compared p95 on the same dashboard before and after each one, and put about two thirds of the gain on the query fix. Explained replica lag and which reads stayed on the primary.",
+              left: "The figure comes from the candidate's own account of the dashboards. No screen was shared.",
+            },
+            {
+              id: "c",
+              claim: "I set up the on-call rotation and runbooks for a team of six. Pages per week fell by half in one quarter.",
+              estado: "part",
+              asked: "Which alerts did you delete, and how much of the drop came from that?",
+              answer: "Explained the rotation and the runbook format in detail, with one incident as an example. Agreed that part of the drop came from deleting noisy alerts, and could not say how much.",
+              left: "“Fell by half” as a result of the work. The rotation and the runbooks held up. The number did not.",
+            },
+            {
+              id: "d",
+              claim: "I chose PostgreSQL over a key-value store for the ledger and defended the decision in architecture review.",
+              estado: "held",
+              asked: "What would have made you choose the key-value store?",
+              answer: "Named the access patterns that would favor it, why the ledger needed multi-row transactions, and the write volume at which they would revisit the choice. Described the objection raised in review and how it was answered.",
+              left: "Vendor pricing was out of scope.",
+            },
+            {
+              id: "e",
+              claim: "I wrote the design docs for the migration and ran the review meetings in English, with people in three time zones.",
+              estado: "part",
+              asked: "Someone in the review says your design is wrong. Show me how that conversation goes.",
+              answer: "The whole session was in English. Handled two interruptions and one direct disagreement without losing the thread, and asked for one question to be repeated.",
+              left: "The design docs. No document was read in the session, so written English is not covered here.",
+            },
+            {
+              id: "f",
+              claim: "I introduced contract tests between the ledger and three services that consume it.",
+              estado: "none",
+              asked: "None. The session ended before this line.",
+              answer: "Nothing to report.",
+              left: "Everything. Read this line as you would any line on a résumé.",
+            },
+          ],
+        };
+
+        var LINHAS_DE_EXEMPLO = [
+          "Liderei a migração do ledger de pagamentos de um monólito para um serviço orientado a eventos na Acme Pay, sem parada na virada. Como eu sei: o painel de disponibilidade ficou em 100% na semana da troca.",
+          "Reduzi a latência p95 do checkout em cerca de 40%.",
+          "Participei da criação do plantão e dos runbooks do time.",
+          "Otimizei significativamente as consultas do relatório financeiro.",
+          "Renegociei o contrato de nuvem e economizei R$ 2 milhões por ano, medido na fatura.",
+        ];
+
+        var SLOTS = [
+          { id: "seg-9", dia: "2027-01-11", rotulo: "seg, 11 jan", hora: "9h" },
+          { id: "seg-14", dia: "2027-01-11", rotulo: "seg, 11 jan", hora: "14h" },
+          { id: "qua-10", dia: "2027-01-13", rotulo: "qua, 13 jan", hora: "10h" },
+          { id: "qua-16", dia: "2027-01-13", rotulo: "qua, 13 jan", hora: "16h" },
+          { id: "sex-9", dia: "2027-01-15", rotulo: "sex, 15 jan", hora: "9h" },
+          { id: "sex-11", dia: "2027-01-15", rotulo: "sex, 15 jan", hora: "11h" },
+        ];
+
+        var ROTULO = { held: "Held up", part: "Held up in part", none: "Not covered in the session" };
+        var ROTULO_CURTO = { held: "held up", part: "held up in part", none: "not covered" };
+
+        /* ================= Estado, salvo no aparelho ================= */
+
+        var CHAVE = "rebase-pagina-de-prova-v1";
+
+        function inicial() {
+          return {
+            tela: "entrada",
+            fonte: "exemplo",
+            visao: "empresa",
+            exemplo: { ordem: ["a", "b", "c", "d", "e", "f"], ocultas: [], validade: 12, publicada: true },
+            minha: { texto: "", titulo: "", horario: null, pago: false, resultado: null, ordem: [], ocultas: [], validade: 12, publicada: true },
+          };
+        }
+
+        function carregar() {
+          try {
+            var bruto = localStorage.getItem(CHAVE);
+            if (!bruto) return null;
+            var e = JSON.parse(bruto);
+            if (!e || !e.exemplo || !e.minha) return null;
+            return e;
+          } catch (err) {
+            return null;
+          }
+        }
+
+        function salvar() {
+          try {
+            localStorage.setItem(CHAVE, JSON.stringify(E));
+          } catch (err) {
+            /* sem armazenamento: segue só em memória */
+          }
+        }
+
+        var E = carregar() || inicial();
+        var abertas = {}; /* linhas abertas, só em memória */
+        var revelando = -1; /* quantas linhas do resultado já apareceram (-1: sem animação) */
+
+        /* ================= Utilidades ================= */
+
+        function $(sel) {
+          return document.querySelector(sel);
+        }
+
+        function esc(s) {
+          return String(s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+
+        var MESES_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        var MESES_PT = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+
+        function partes(iso) {
+          var p = iso.split("-").map(Number);
+          return { a: p[0], m: p[1], d: p[2] };
+        }
+        function maisMeses(iso, n) {
+          var p = partes(iso);
+          var total = p.a * 12 + (p.m - 1) + n;
+          var a = Math.floor(total / 12);
+          var m = (total % 12) + 1;
+          var ultimo = new Date(a, m, 0).getDate();
+          var d = Math.min(p.d, ultimo);
+          return a + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+        }
+        function dataEn(iso) {
+          var p = partes(iso);
+          return p.d + " " + MESES_EN[p.m - 1] + " " + p.a;
+        }
+        function dataPt(iso) {
+          var p = partes(iso);
+          return p.d + " " + MESES_PT[p.m - 1] + " " + p.a;
+        }
+
+        function semAcento(s) {
+          return s
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
+        }
+
+        /* ================= Leitura de uma linha, por regras ================= */
+
+        var RE_MARCA_MEU = /\b(o que foi meu|minha parte|meu papel|what was mine|my part)\b/;
+        var RE_FORTE_PT =
+          /\b(liderei|desenhei|projetei|implementei|escrevi|criei|migrei|reduzi|decidi|escolhi|conduzi|propus|construi|automatizei|defini|refatorei|montei|configurei|corrigi|otimizei|desenvolvi|entreguei|negociei|renegociei|treinei|mentorei|medi|removi|cortei|aumentei|mantive|fiz|troquei|substitui|investiguei|documentei|introduzi|coordenei|planejei|reescrevi|diagnostiquei|resolvi|lancei|publiquei|padronizei|integrei|modelei|priorizei|eliminei|estabilizei|acelerei|simplifiquei|instrumentei|revisei|convenci|contratei|entrevistei|orientei|assumi|organizei|estruturei|adotei|validei|depurei|mapeei|descobri|identifiquei|economizei)\b/;
+        var RE_FORTE_EN =
+          /(?:\bi\s+|^)(?:[a-z]+ly\s+)?(led|designed|built|wrote|created|migrated|reduced|decided|chose|proposed|implemented|automated|defined|refactored|set up|configured|fixed|optimized|developed|delivered|shipped|mentored|measured|removed|cut|increased|introduced|owned|ran|drove|rewrote|diagnosed|resolved|launched|replaced|negotiated|hired|planned|documented|scaled|debugged)\b/;
+        var RE_FRACO =
+          /\b(participei|ajudei|apoiei|atuei|colaborei|contribui|auxiliei|trabalhei|fui responsavel|responsavel por|fiz parte|envolvid[oa]|experiencia (?:com|em)|conhecimento (?:em|de)|helped|assisted|supported|participated|contributed|worked (?:on|with)|was part of|responsible for|involved in|experience (?:with|in)|familiar with)\b|^(?:nos|a equipe|o time|a gente|we|our team|the team)\b/;
+        var RE_GENERICO_PT = /\b[a-z]{3,}ei\b/;
+        var RE_GENERICO_EN = /(?:\bi\s+|^)[a-z]{2,}ed\b/;
+
+        var RE_FONTE =
+          /\b(como eu sei|como sei|how i know|medid[oa]s?|medicao|medi|painel|paineis|dashboards?|metricas?|logs?|relatorios?|post-?mortem|pull requests?|tickets?|grafana|datadog|new relic|prometheus|sentry|teste de carga|benchmarks?|teste a\/b|pesquisa|nps|planilha|fatura|historico|auditoria|slo|sla|apm|traces?|comparei|antes e depois|measured|tracked|according to|monitoring|load tests?|survey|reports?|before and after|compared|source|fonte|invoice|changelog|commits?|repositorio)\b/;
+        var RE_NUMERO = /\b\d+(?:[.,]\d+)?\s?%|\bp(?:50|9[059])\b|\b\d+(?:[.,]\d+)?\b/;
+        var RE_METRICA = /\b\d+(?:[.,]\d+)?\s?%/;
+
+        var RE_SENSIVEL = [
+          /(?:r\$|us\$|u\$|\$|€|£)\s?\d[\d.,]*(?:\s?(?:mil|milhao|milhoes|mi|bilhao|bilhoes|bi|k|kk|mm|m|million|billion|thousand)\b)?/,
+          /\b\d[\d.,]*\s?(?:mil|milhao|milhoes|mi|bilhao|bilhoes|bi|k|kk|mm|m|million|billion|thousand)?\s?(?:de\s+)?(?:reais|dolares|dollars|euros|usd|brl|eur)\b/,
+          /\b(?:receita|faturamento|custos?|economia|economizei|lucro|orcamento|revenue|costs?|savings|saved|budget|arr|mrr|gmv)\b[^.;]{0,40}?\b\d[\d.,]*\s?(?:mil|milhao|milhoes|mi|bilhao|bilhoes|bi|k|mm|million|billion)\b/,
+        ];
+
+        var RE_ADVERBIO =
+          /\b(significativamente|drasticamente|extremamente|altamente|bastante|totalmente|completamente|rapidamente|eficientemente|proativamente|fortemente|amplamente|consideravelmente|enormemente|incrivelmente|perfeitamente|expressivamente|substancialmente|efetivamente|constantemente|ativamente|com sucesso|com excelencia|de forma eficiente|de forma eficaz|muito|super|significantly|drastically|dramatically|extremely|highly|very|greatly|successfully|effectively|efficiently|seamlessly|proactively|heavily|massively|substantially|rapidly|quickly|strongly|vastly|tremendously|consistently|actively)\b/;
+        var RE_MENTE = /\b[a-z]{4,}mente\b/g;
+        var MENTE_NEUTRO =
+          "somente novamente anteriormente atualmente diariamente semanalmente mensalmente anualmente quinzenalmente aproximadamente manualmente automaticamente parcialmente principalmente inicialmente posteriormente simultaneamente exclusivamente diretamente remotamente localmente especificamente respectivamente gradualmente incrementalmente horizontalmente verticalmente geralmente normalmente".split(
+            " "
+          );
+
+        function trecho(original, m) {
+          return original.substr(m.index, m[0].length).trim();
+        }
+
+        function lerLinha(bruto) {
+          var t = bruto.normalize("NFC").trim();
+          var n = semAcento(t);
+          var L = { texto: t };
+          var m;
+
+          /* 1. O que foi meu */
+          var forte = RE_MARCA_MEU.exec(n) || RE_FORTE_PT.exec(n) || RE_FORTE_EN.exec(n);
+          var fraco = RE_FRACO.exec(n);
+          var generico = RE_GENERICO_PT.exec(n) || RE_GENERICO_EN.exec(n);
+          if (forte) {
+            L.meu = "sim";
+            L.meuDet = "Diz o que você fez: “" + trecho(t, forte) + "”.";
+          } else if (fraco) {
+            L.meu = "fraco";
+            L.meuDet = "“" + trecho(t, fraco) + "” não diz qual foi a sua parte. Comece pelo que você fez: desenhei, reduzi, decidi.";
+          } else if (generico) {
+            L.meu = "sim";
+            L.meuDet = "Diz o que você fez: “" + trecho(t, generico) + "”.";
+          } else {
+            L.meu = "nao";
+            L.meuDet = "Não achei um verbo na primeira pessoa. Lista de ferramenta ou de tarefa não é um feito seu.";
+          }
+
+          /* 2. Como eu sei */
+          var fonte = RE_FONTE.exec(n);
+          var numero = RE_METRICA.exec(n) || RE_NUMERO.exec(n);
+          L.temNumero = !!numero;
+          if (fonte) {
+            L.sei = "sim";
+            L.seiDet = "Diz de onde vem: “" + trecho(t, fonte) + "”.";
+          } else if (numero) {
+            L.sei = "parcial";
+            L.seiDet = "Tem número (“" + trecho(t, numero) + "”), falta dizer de onde ele vem: painel, log, relatório.";
+          } else {
+            L.sei = "nao";
+            L.seiDet = "Sem número e sem fonte. A primeira pergunta vai ser: como você sabe?";
+          }
+          m = RE_METRICA.exec(n);
+          L.metrica = m ? trecho(t, m) : "";
+
+          /* 3. Valor absoluto sensível */
+          L.sensivel = "";
+          for (var i = 0; i < RE_SENSIVEL.length && !L.sensivel; i++) {
+            m = RE_SENSIVEL[i].exec(n);
+            if (m) L.sensivel = trecho(t, m);
+          }
+
+          /* 4. Advérbio de enfeite */
+          L.adverbio = "";
+          m = RE_ADVERBIO.exec(n);
+          if (m) L.adverbio = trecho(t, m);
+          else {
+            RE_MENTE.lastIndex = 0;
+            while ((m = RE_MENTE.exec(n))) {
+              if (MENTE_NEUTRO.indexOf(m[0]) === -1) {
+                L.adverbio = trecho(t, m);
+                break;
+              }
+            }
+          }
+
+          L.ajustes = (L.meu === "sim" ? 0 : 1) + (L.sei === "sim" ? 0 : 1) + (L.sensivel ? 1 : 0) + (L.adverbio ? 1 : 0);
+          L.pronta = L.ajustes === 0;
+          return L;
+        }
+
+        /* Pergunta de follow-up provável, em inglês, por regra. */
+        var TOPICOS = [
+          { re: /\b(escolhi|decidi|optei|chose|decided|picked|em vez de|instead of)\b/, q: "What alternatives did you consider, and what would have made you choose differently?", pq: "A linha fala de uma decisão. Quem contrata quer ver a defesa dela." },
+          { re: /\bmigr/, q: "What broke during the migration, and how did you find out?", pq: "Toda migração tem um dia ruim. A pergunta vai atrás dele." },
+          { re: /\b(incidentes?|plantao|on-?call|outage|indisponibilidade|queda)\b/, q: "Walk me through one incident. What did you see first, and what did you rule out?", pq: "A linha fala de operação. A pergunta pede um caso concreto." },
+          { re: /\b(latencia|latency|performance|desempenho|throughput|tempo de resposta|p9[059])\b/, q: "How did you find the bottleneck, and what did you try first that did not work?", pq: "A linha fala de desempenho. A pergunta vai atrás do caminho, não só do número." },
+          { re: /\b(custos?|costs?|economia|savings)\b/, q: "How do you know the saving came from your change and not from lower usage?", pq: "A linha fala de custo. A pergunta separa o que foi seu do que foi contexto." },
+          { re: /\b(testes?|cobertura|pipeline|deploy|tests?|coverage)\b/, q: "What did this catch that would have reached production otherwise?", pq: "A linha fala de qualidade. A pergunta pede um caso que prove o valor." },
+          { re: /\b(liderei|coordenei|mentorei|time|equipe|led|team|managed|mentored)\b/, q: "Tell me about a time someone on the team disagreed with you on this. What did you do?", pq: "A linha fala de gente. A pergunta vai atrás do desacordo." },
+        ];
+
+        function perguntaProvavel(L) {
+          var n = semAcento(L.texto);
+          if (L.meu === "nao") return { q: "Pick one thing from this line. What did you build with it, and what changed because of it?", pq: "A linha não tem um feito seu. Quem conduz vai pedir um." };
+          if (L.meu === "fraco") return { q: "What exactly was your part in this, and what did other people do?", pq: "A linha não separa a sua parte da parte do time." };
+          if (L.adverbio && !L.temNumero) return { q: "You say it improved. By how much, and how do you know?", pq: "“" + L.adverbio + "” não é número. A pergunta vai atrás do número." };
+          if (L.sensivel) return { q: "Leave the confidential figure out. What share of the total was it, and how was it measured?", pq: "Valor absoluto não entra na página. A pergunta pede a proporção." };
+          if (L.sei === "parcial" && L.metrica) return { q: "Where does the " + L.metrica + " come from? What was the baseline, and what else changed in the same period?", pq: "A linha tem o número e não tem a fonte." };
+          for (var i = 0; i < TOPICOS.length; i++) if (TOPICOS[i].re.test(n)) return { q: TOPICOS[i].q, pq: TOPICOS[i].pq };
+          return { q: "What was the hardest part of this, and what would you do differently today?", pq: "Pergunta padrão para linha sem tema claro." };
+        }
+
+        function linhasColadas() {
+          return E.minha.texto
+            .split(/\r?\n/)
+            .map(function (s) {
+              return s.replace(/^\s*[-*•·]\s*/, "").trim();
+            })
+            .filter(Boolean);
+        }
+
+        /* Resultado simulado: regra fixa sobre a leitura. */
+        function montarResultado() {
+          var linhas = linhasColadas().slice(0, 6);
+          var n = linhas.length;
+          return linhas.map(function (texto, i) {
+            var L = lerLinha(texto);
+            var p = perguntaProvavel(L);
+            var r = { id: "m" + (i + 1), claim: L.texto, asked: p.q };
+            if (n >= 4 && i === n - 1) {
+              r.estado = "none";
+              r.asked = "None. The session ended before this line.";
+              r.answer = "Nothing to report.";
+              r.left = "Everything. Read this line as you would any line on a résumé.";
+            } else if (L.pronta) {
+              r.estado = "held";
+              r.answer = "Answered with specifics: what was theirs, how they know, and what they would do differently today.";
+              r.left = "No document or screen was shared. This records what was said in the session.";
+            } else {
+              r.estado = "part";
+              if (L.meu !== "sim") {
+                r.answer = "Described the work in detail. Their own part was still unclear after two follow-ups.";
+                r.left = "Who did what. As written, the line reads as team work.";
+              } else if (L.sei !== "sim") {
+                r.answer = "Explained what was done and why. Could not say how the result was measured.";
+                r.left = "The result as written in the line. No source was given for it.";
+              } else if (L.sensivel) {
+                r.answer = "Explained the work. The absolute figure is confidential and was not discussed, and no proportion was given in its place.";
+                r.left = "The size of the result.";
+              } else {
+                r.answer = "Explained the work. The emphasis in the line did not turn into a number when asked.";
+                r.left = "How large the improvement was.";
+              }
+            }
+            return r;
+          });
+        }
+
+        /* ================= A página pública ================= */
+
+        function slotEscolhido() {
+          for (var i = 0; i < SLOTS.length; i++) if (SLOTS[i].id === E.minha.horario) return SLOTS[i];
+          return SLOTS[0];
+        }
+
+        function dadosPagina() {
+          if (E.fonte === "minha" && E.minha.resultado) {
+            return {
+              tipo: "minha",
+              slug: "sua-pagina",
+              nome: "Your name",
+              papel: E.minha.titulo.trim() || "Software engineer",
+              local: "Brazil · UTC-3",
+              sessao: slotEscolhido().dia,
+              linhas: E.minha.resultado,
+              cfg: E.minha,
+            };
+          }
+          var P = {};
+          Object.keys(EXEMPLO).forEach(function (k) {
+            P[k] = EXEMPLO[k];
+          });
+          P.cfg = E.exemplo;
+          return P;
+        }
+
+        function ordenadas(P) {
+          var out = [];
+          P.cfg.ordem.forEach(function (id) {
+            for (var i = 0; i < P.linhas.length; i++) if (P.linhas[i].id === id) out.push(P.linhas[i]);
+          });
+          return out;
+        }
+
+        function htmlLinha(P, l, numero, dono, pos, total) {
+          var chave = P.tipo + ":" + l.id;
+          var aberta = !!abertas[chave];
+          var oculta = P.cfg.ocultas.indexOf(l.id) !== -1;
+          var idDet = "det-" + P.tipo + "-" + l.id;
+          var h = '<div class="ln' + (dono && oculta ? " oculta" : "") + '" data-linha="' + l.id + '" data-estado="' + l.estado + '">';
+          if (dono && oculta) h += '<p class="ln-oculta-rot" lang="pt-BR">Escondida na página pública</p>';
+          h +=
+            '<button type="button" class="ln-cab" data-acao="abrir" data-id="' + l.id + '" aria-expanded="' + aberta + '"' + (aberta ? ' aria-controls="' + idDet + '"' : "") + ">" +
+            '<span class="ln-num">' + String(numero).padStart(2, "0") + "</span>" +
+            '<span class="ln-claim">' + esc(l.claim) + "</span>" +
+            '<span class="ln-seta" aria-hidden="true"></span>' +
+            '<span class="ln-estado"><span class="estado ' + l.estado + '">' + ROTULO[l.estado] + "</span></span>" +
+            "</button>";
+          if (aberta) {
+            h +=
+              '<dl class="ln-det" id="' + idDet + '">' +
+              "<div><dt>Follow-up asked</dt><dd class=\"q\">" + esc(l.asked) + "</dd></div>" +
+              "<div><dt>Answer, in short</dt><dd>" + esc(l.answer) + "</dd></div>" +
+              "<div><dt>Left out</dt><dd>" + esc(l.left) + "</dd></div>" +
+              "<div><dt>Conducted by</dt><dd>" + esc(CONDUTOR) + "</dd></div>" +
+              "<div><dt>Date</dt><dd>" + dataEn(P.sessao) + "</dd></div>" +
+              "</dl>";
+          }
+          if (dono) {
+            h +=
+              '<div class="ln-ctrl" lang="pt-BR">' +
+              '<button type="button" class="btn claro p" data-acao="ocultar" data-id="' + l.id + '" aria-pressed="' + oculta + '">' + (oculta ? "Mostrar" : "Esconder") + "</button>" +
+              '<button type="button" class="btn claro p" data-acao="subir" data-id="' + l.id + '" aria-label="Subir a linha ' + numero + '"' + (pos === 0 ? " disabled" : "") + ">Subir</button>" +
+              '<button type="button" class="btn claro p" data-acao="descer" data-id="' + l.id + '" aria-label="Descer a linha ' + numero + '"' + (pos === total - 1 ? " disabled" : "") + ">Descer</button>" +
+              "</div>";
+          }
+          return h + "</div>";
+        }
+
+        function htmlDoc(P, dono) {
+          var todas = ordenadas(P);
+          var visiveis = todas.filter(function (l) {
+            return P.cfg.ocultas.indexOf(l.id) === -1;
+          });
+          var lista = dono ? todas : visiveis;
+          var cont = { held: 0, part: 0, none: 0 };
+          visiveis.forEach(function (l) {
+            cont[l.estado]++;
+          });
+          var escondidas = todas.length - visiveis.length;
+          var expira = maisMeses(P.sessao, P.cfg.validade);
+          var selo = P.tipo === "exemplo" ? '<span class="selo exemplo" lang="pt-BR">exemplo</span>' : '<span class="selo simulado" lang="pt-BR">resultado simulado</span>';
+
+          var h = '<article class="doc" lang="en" id="doc" data-publicas="' + visiveis.length + '" data-expira="' + expira + '">';
+          if (!dono) h += '<div class="doc-url"><span>prova.rebase.example/p/' + P.slug + '</span><span class="selo simulado" lang="pt-BR">simulado</span></div>';
+          h +=
+            '<header class="doc-cab">' +
+            '<div class="entre"><p class="eyebrow">Proof page</p>' + selo + "</div>" +
+            '<div><h2 class="doc-nome">' + esc(P.nome) + "</h2>" +
+            "<p><strong>" + esc(P.papel) + "</strong> · " + P.local + "</p></div>" +
+            '<p class="doc-meta">Follow-up session on <strong>' + dataEn(P.sessao) + "</strong>, 45 minutes, in English. Conducted by an engineering manager who has hired for remote teams.</p>" +
+            '<div class="contagem" id="contagem">';
+          ["held", "part", "none"].forEach(function (k) {
+            if (cont[k]) h += '<span class="estado ' + k + '">' + cont[k] + " " + ROTULO_CURTO[k] + "</span>";
+          });
+          h += "</div>";
+          if (!dono) h += '<p class="pequeno mudo">Tap a line to read what was asked.</p>';
+          h += "</header>";
+
+          if (!lista.length) h += '<p class="doc-nota">No lines are shown on this page.</p>';
+          var numero = 0;
+          lista.forEach(function (l, i) {
+            var oculta = P.cfg.ocultas.indexOf(l.id) !== -1;
+            if (!oculta || dono) numero++;
+            h += htmlLinha(P, l, numero, dono, i, lista.length);
+          });
+
+          h +=
+            '<p class="doc-nota" id="nota-ocultas"><strong>' + todas.length + " lines went to the session.</strong> " +
+            (escondidas ? visiveis.length + " shown here, " + escondidas + " hidden by the candidate." : "All of them are shown here.") +
+            "</p>";
+          if (dono) return h + '<p class="doc-nota" lang="pt-BR">O rodapé da página (o que ela é, o que não é e a validade) aparece em “Como a empresa vê”.</p></article>';
+          h +=
+            '<footer class="doc-pe">' +
+            "<p><strong>What this page is.</strong> The record of one follow-up session. For each line: what was asked, the answer in short, and what was left out.</p>" +
+            "<p><strong>What it is not.</strong> It is not proof of employment, a background check, a reference or a guarantee of performance. Nobody checked identity, dates or degrees. Ask your own questions.</p>" +
+            "<p><strong>Who decides what.</strong> The candidate chooses which lines to show and in what order. The text, the state and the notes of a line are not theirs to change. The candidate paid for the session, and payment does not change a state.</p>" +
+            '<p id="validade-doc"><strong>Valid until ' + dataEn(expira) + ".</strong> " + P.cfg.validade + ' months after the session. After that, ask for a new one. <span class="selo hipotese" lang="pt-BR">hipótese</span></p>' +
+            "</footer></article>";
+          return h;
+        }
+
+        function htmlPainelDono(P) {
+          var todas = ordenadas(P);
+          var publicas = todas.length - P.cfg.ocultas.length;
+          var expira = maisMeses(P.sessao, P.cfg.validade);
+          var h = '<div class="cartao pilha" id="painel-dono">';
+          h += '<div class="pilha-s"><h3>' + (P.tipo === "exemplo" ? "Você no lugar da Candidate A" : "Sua página") + "</h3>";
+          h += '<p class="pequeno">Você escolhe o que aparece e em que ordem. O texto, o estado e as notas de cada linha não são seus para mudar.</p></div>';
+          h +=
+            '<div class="campo"><span class="rotulo">Link público <span class="selo simulado">simulado</span></span>' +
+            '<div class="link-linha"><code id="link-publico">https://prova.rebase.example/p/' + P.slug + "</code>" +
+            '<button type="button" class="btn claro p" data-acao="copiar">Copiar</button></div></div>';
+          h += '<div class="campo"><span class="rotulo">Validade <span class="selo hipotese">hipótese</span></span><div class="chips">';
+          [6, 12, 24].forEach(function (v) {
+            h += '<button type="button" class="chip' + (P.cfg.validade === v ? " ativo" : "") + '" data-acao="validade" data-meses="' + v + '" aria-pressed="' + (P.cfg.validade === v) + '">' + v + " meses</button>";
+          });
+          h += '</div><p class="pequeno mudo" id="expira-pt">Sessão em ' + dataPt(P.sessao) + ". Expira em " + dataPt(expira) + ".</p></div>";
+          h += '<hr class="divisor" />';
+          h +=
+            '<div class="entre"><p class="pequeno" id="estado-publicacao">' +
+            (P.cfg.publicada ? "<strong>Publicada.</strong> " + publicas + " de " + todas.length + " linhas aparecem." : "<strong>Despublicada.</strong> O link não mostra mais nada.") +
+            "</p>" +
+            '<button type="button" class="btn fantasma p" data-acao="publicar">' + (P.cfg.publicada ? "Despublicar" : "Publicar de novo") + "</button></div>";
+          return h + "</div>";
+        }
+
+        function renderPagina() {
+          var P = dadosPagina();
+          var dono = E.visao === "dono";
+          $("#aba-empresa").setAttribute("aria-selected", String(!dono));
+          $("#aba-dono").setAttribute("aria-selected", String(dono));
+          var h = "";
+          if (dono) {
+            h += htmlPainelDono(P);
+            if (P.tipo === "minha") h += '<p class="pequeno">Na versão real, cada linha entra em inglês, como no CV que a empresa recebe.</p>';
+            h += htmlDoc(P, true);
+          } else if (!P.cfg.publicada) {
+            h +=
+              '<article class="doc" lang="en" id="doc" data-publicas="0"><div class="doc-url"><span>prova.rebase.example/p/' + P.slug + '</span><span class="selo simulado" lang="pt-BR">simulado</span></div>' +
+              '<div class="doc-cab"><p class="eyebrow">Proof page</p><h2 class="doc-nome">This page is not published.</h2><p>The candidate took it down. There is nothing to read here.</p></div></article>' +
+              '<p class="pequeno">Você despublicou. Para publicar de novo, toque em “Como você edita”.</p>';
+          } else {
+            h += htmlDoc(P, false);
+          }
+          $("#pagina-corpo").innerHTML = h;
+
+          var a = "";
+          if (P.tipo === "exemplo") {
+            a += '<button type="button" class="btn bloco" data-acao="montar">' + (E.minha.resultado ? "Abrir a minha página" : "Montar a minha") + "</button>";
+          } else {
+            a += '<button type="button" class="btn bloco" data-acao="ver-exemplo">Ver a página de exemplo</button>';
+          }
+          a += '<button type="button" class="btn fantasma bloco" data-acao="inicio">Voltar ao início</button>';
+          $("#ligacao-acoes").innerHTML = a;
+        }
+
+        /* ================= Montar a minha ================= */
+
+        function tag(ok, textoOk, textoRuim) {
+          return '<span class="tag' + (ok ? "" : " ruim") + '">' + (ok ? textoOk : textoRuim) + "</span>";
+        }
+
+        function renderLeituras() {
+          var linhas = linhasColadas();
+          var n = linhas.length;
+          var estado = $("#montar-estado");
+          if (n === 0) estado.textContent = "Cole de 3 a 6 linhas para agendar.";
+          else if (n < 3) estado.textContent = n + (n === 1 ? " linha. Faltam " : " linhas. Falta ") + (3 - n) + " para o mínimo de 3.";
+          else if (n > 6) estado.textContent = n + " linhas. O limite é 6: tire " + (n - 6) + ".";
+          else estado.textContent = n + " linhas. Dá para agendar.";
+          estado.className = "pequeno " + (n >= 3 && n <= 6 ? "txt-verde" : "txt-terra");
+
+          var h = "";
+          if (n) {
+            var prontas = 0;
+            var cartoes = "";
+            linhas.forEach(function (texto, i) {
+              var L = lerLinha(texto);
+              var p = perguntaProvavel(L);
+              if (L.pronta) prontas++;
+              cartoes +=
+                '<div class="cartao leitura" data-leitura="' + (i + 1) + '" data-pronta="' + L.pronta + '" data-meu="' + L.meu + '" data-sei="' + L.sei + '" data-sensivel="' + !!L.sensivel + '" data-adverbio="' + !!L.adverbio + '">' +
+                '<div class="entre quebra"><span class="eyebrow">Linha ' + (i + 1) + (i >= 6 ? " · fora do limite" : "") + "</span>" +
+                (L.pronta ? '<span class="estado held">Pronta para a sessão</span>' : '<span class="estado part">Vai frágil · ' + L.ajustes + (L.ajustes === 1 ? " ajuste" : " ajustes") + "</span>") +
+                "</div>" +
+                "<blockquote>" + esc(L.texto) + "</blockquote>" +
+                '<ul class="checks">' +
+                "<li>" + tag(L.meu === "sim", "tem", L.meu === "fraco" ? "fraco" : "falta") + "<span><strong>O que foi meu.</strong> " + esc(L.meuDet) + "</span></li>" +
+                "<li>" + tag(L.sei === "sim", "tem", L.sei === "parcial" ? "meio" : "falta") + "<span><strong>Como eu sei.</strong> " + esc(L.seiDet) + "</span></li>" +
+                "<li>" + tag(!L.sensivel, "limpa", "tirar") + "<span><strong>Valor absoluto sensível.</strong> " +
+                (L.sensivel ? "“" + esc(L.sensivel) + "” é valor absoluto. Troque por proporção, como “cerca de um terço do custo”." : "Nenhum valor de receita ou custo em dinheiro.") + "</span></li>" +
+                "<li>" + tag(!L.adverbio, "limpa", "tirar") + "<span><strong>Advérbio de enfeite.</strong> " +
+                (L.adverbio ? "“" + esc(L.adverbio) + "” pede um número no lugar." : "Nenhum.") + "</span></li>" +
+                "</ul>" +
+                '<div class="pilha-s"><span class="rotulo">Pergunta provável na sessão</span>' +
+                '<p class="pergunta" lang="en">' + esc(p.q) + "</p>" +
+                '<p class="pequeno mudo">' + esc(p.pq) + "</p></div>" +
+                "</div>";
+            });
+            h += '<div class="entre"><h3>Leitura das suas linhas</h3><span class="mono" id="resumo-leitura">' + prontas + " de " + n + " prontas</span></div>";
+            h += cartoes;
+            h += '<p class="pequeno">Linha frágil também pode ir. O provável é sair como <span class="estado part" lang="en">Held up in part</span></p>';
+          }
+          $("#leituras").innerHTML = h;
+          $("#leituras").hidden = !n;
+        }
+
+        function renderMontar() {
+          var ta = $("#linhas-texto");
+          if (ta.value !== E.minha.texto) ta.value = E.minha.texto;
+          var ti = $("#titulo");
+          if (ti.value !== E.minha.titulo) ti.value = E.minha.titulo;
+          renderLeituras();
+        }
+
+        /* ================= Agendar ================= */
+
+        function renderAgendar() {
+          var dias = [];
+          SLOTS.forEach(function (s) {
+            if (dias.indexOf(s.rotulo) === -1) dias.push(s.rotulo);
+          });
+          var h = "";
+          dias.forEach(function (d) {
+            h += '<div class="dia"><span class="mono">' + d + '</span><div class="chips">';
+            SLOTS.filter(function (s) {
+              return s.rotulo === d;
+            }).forEach(function (s) {
+              var on = E.minha.horario === s.id;
+              h += '<button type="button" class="chip' + (on ? " ativo" : "") + '" data-acao="horario" data-slot="' + s.id + '" aria-pressed="' + on + '">' + s.hora + "</button>";
+            });
+            h += "</div></div>";
+          });
+          $("#grade").innerHTML = h;
+          $("#agendar-erro").hidden = true;
+        }
+
+        /* ================= Depois da sessão ================= */
+
+        function renderDepois() {
+          var s = slotEscolhido();
+          var res = E.minha.resultado;
+          $("#depois-titulo").textContent = res ? "A sessão aconteceu" : "Sessão reservada";
+          $("#depois-horario").textContent = s.rotulo + " de 2027, " + s.hora + " de Brasília";
+          var linhas = res || linhasColadas().slice(0, 6).map(function (t) {
+            return { claim: t };
+          });
+          var h = "";
+          var mostradas = res ? (revelando === -1 ? linhas.length : revelando) : 0;
+          linhas.forEach(function (l, i) {
+            var pronto = res && i < mostradas;
+            h +=
+              '<div class="res-linha" data-res="' + (pronto ? l.estado : "espera") + '"><p>' + esc(l.claim) + "</p>" +
+              "<span>" + (pronto ? '<span class="estado ' + l.estado + '" lang="en">' + ROTULO[l.estado] + "</span>" : '<span class="estado espera">Aguardando a sessão</span>') + "</span></div>";
+          });
+          $("#depois-linhas").innerHTML = h;
+
+          var a = "";
+          var completo = res && mostradas >= linhas.length;
+          if (!res) {
+            a += '<button type="button" class="btn bloco" data-acao="simular">Simular o resultado da sessão</button>';
+            a += '<p class="pequeno linha-selo"><span class="selo simulado">simulado</span> <span>Pula a espera e preenche o estado de cada linha.</span></p>';
+          } else if (completo) {
+            a += '<button type="button" class="btn bloco" data-acao="abrir-minha">Abrir a minha página</button>';
+          }
+          a += '<button type="button" class="btn fantasma bloco" data-acao="inicio">Voltar ao início</button>';
+          $("#depois-acoes").innerHTML = a;
+          $("#depois-nota").textContent = res
+            ? "Nesta simulação, linha pronta sai como Held up, linha frágil sai como Held up in part e, com 4 linhas ou mais, a última fica sem pergunta. Na sessão de verdade, quem decide é quem conduz."
+            : "Quem conduz faz pelo menos uma pergunta de follow-up por linha e marca o que viu. O estado não se negocia depois.";
+        }
+
+        /* ================= Troca de tela ================= */
+
+        function render() {
+          ["entrada", "pagina", "montar", "agendar", "depois"].forEach(function (t) {
+            $("#t-" + t).hidden = E.tela !== t;
+          });
+          $("#btn-montar").textContent = E.minha.resultado ? "Abrir a minha página" : E.minha.texto.trim() ? "Continuar a minha" : "Montar a minha";
+          if (E.tela === "pagina") renderPagina();
+          if (E.tela === "montar") renderMontar();
+          if (E.tela === "agendar") renderAgendar();
+          if (E.tela === "depois") renderDepois();
+        }
+
+        function ir(tela) {
+          E.tela = tela;
+          salvar();
+          render();
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }
+
+        function avisar(texto) {
+          if (window.aviso) window.aviso(texto);
+        }
+
+        /* Depois de redesenhar, devolve o foco ao mesmo controle. */
+        function refocar(acao, id) {
+          var b = document.querySelector('[data-acao="' + acao + '"][data-id="' + id + '"]');
+          if (b && !b.disabled) b.focus({ preventScroll: true });
+        }
+
+        /* ================= Ações ================= */
+
+        var ACOES = {
+          inicio: function () {
+            ir("entrada");
+          },
+          recomecar: function () {
+            try {
+              localStorage.removeItem(CHAVE);
+            } catch (err) {
+              /* nada */
+            }
+            E = inicial();
+            abertas = {};
+            revelando = -1;
+            ir("entrada");
+            avisar("Tudo apagado deste aparelho.");
+          },
+          "ver-exemplo": function () {
+            E.fonte = "exemplo";
+            E.visao = "empresa";
+            ir("pagina");
+          },
+          montar: function () {
+            if (E.minha.resultado) {
+              E.fonte = "minha";
+              E.visao = "empresa";
+              ir("pagina");
+            } else if (E.minha.pago) ir("depois");
+            else ir("montar");
+          },
+          "voltar-montar": function () {
+            ir("montar");
+          },
+          visao: function (b) {
+            E.visao = b.getAttribute("data-visao");
+            salvar();
+            renderPagina();
+          },
+          abrir: function (b) {
+            var P = dadosPagina();
+            var chave = P.tipo + ":" + b.getAttribute("data-id");
+            abertas[chave] = !abertas[chave];
+            renderPagina();
+            refocar("abrir", b.getAttribute("data-id"));
+          },
+          ocultar: function (b) {
+            var cfg = dadosPagina().cfg;
+            var id = b.getAttribute("data-id");
+            var i = cfg.ocultas.indexOf(id);
+            if (i === -1) cfg.ocultas.push(id);
+            else cfg.ocultas.splice(i, 1);
+            salvar();
+            renderPagina();
+            refocar("ocultar", id);
+          },
+          subir: function (b) {
+            mover(b.getAttribute("data-id"), -1, "subir");
+          },
+          descer: function (b) {
+            mover(b.getAttribute("data-id"), 1, "descer");
+          },
+          validade: function (b) {
+            dadosPagina().cfg.validade = Number(b.getAttribute("data-meses"));
+            salvar();
+            renderPagina();
+          },
+          publicar: function () {
+            var cfg = dadosPagina().cfg;
+            cfg.publicada = !cfg.publicada;
+            salvar();
+            renderPagina();
+            avisar(cfg.publicada ? "Publicada de novo." : "Despublicada. Veja em “Como a empresa vê”.");
+          },
+          copiar: function () {
+            var link = $("#link-publico").textContent;
+            var fim = function (ok) {
+              avisar(ok ? "Link copiado. O endereço é de exemplo e não abre." : "Não deu para copiar aqui. O endereço é de exemplo.");
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(link).then(
+                function () {
+                  fim(true);
+                },
+                function () {
+                  fim(false);
+                }
+              );
+            } else fim(false);
+          },
+          "usar-exemplo": function () {
+            E.minha.texto = LINHAS_DE_EXEMPLO.join("\n");
+            E.minha.titulo = "Senior backend engineer";
+            salvar();
+            renderMontar();
+            var topo = $("#leituras").getBoundingClientRect().top + window.scrollY - 84;
+            window.scrollTo({ top: topo, behavior: "instant" });
+          },
+          limpar: function () {
+            E.minha.texto = "";
+            E.minha.titulo = "";
+            salvar();
+            renderMontar();
+            $("#linhas-texto").focus();
+          },
+          "ir-agendar": function () {
+            var n = linhasColadas().length;
+            if (n < 3 || n > 6) {
+              avisar($("#montar-estado").textContent);
+              return;
+            }
+            ir("agendar");
+          },
+          horario: function (b) {
+            E.minha.horario = b.getAttribute("data-slot");
+            salvar();
+            renderAgendar();
+            var novo = document.querySelector('[data-slot="' + E.minha.horario + '"]');
+            if (novo) novo.focus({ preventScroll: true });
+          },
+          pagar: function () {
+            if (!E.minha.horario) {
+              var e = $("#agendar-erro");
+              e.textContent = "Escolha um horário antes de reservar.";
+              e.hidden = false;
+              return;
+            }
+            E.minha.pago = true;
+            ir("depois");
+            avisar("Pagamento simulado. Nada foi cobrado.");
+          },
+          simular: function () {
+            var res = montarResultado();
+            E.minha.resultado = res;
+            E.minha.ordem = res.map(function (r) {
+              return r.id;
+            });
+            E.minha.ocultas = [];
+            E.minha.publicada = true;
+            salvar();
+            revelando = 0;
+            renderDepois();
+            var passo = function () {
+              revelando++;
+              var fim = revelando >= res.length;
+              if (fim) revelando = -1;
+              if (E.tela === "depois") renderDepois();
+              if (!fim) setTimeout(passo, 380);
+            };
+            setTimeout(passo, 380);
+          },
+          "abrir-minha": function () {
+            E.fonte = "minha";
+            E.visao = "empresa";
+            ir("pagina");
+          },
+        };
+
+        function mover(id, delta, acao) {
+          var ordem = dadosPagina().cfg.ordem;
+          var i = ordem.indexOf(id);
+          var j = i + delta;
+          if (i === -1 || j < 0 || j >= ordem.length) return;
+          ordem.splice(i, 1);
+          ordem.splice(j, 0, id);
+          salvar();
+          renderPagina();
+          refocar(acao, id);
+          var b = document.querySelector('[data-acao="' + acao + '"][data-id="' + id + '"]');
+          if (b && b.disabled) refocar(acao === "subir" ? "descer" : "subir", id);
+        }
+
+        document.addEventListener("click", function (ev) {
+          var b = ev.target.closest("[data-acao]");
+          if (!b) return;
+          var f = ACOES[b.getAttribute("data-acao")];
+          if (!f) return;
+          if (b.tagName === "A") ev.preventDefault();
+          f(b);
+        });
+
+        $("#linhas-texto").addEventListener("input", function (ev) {
+          E.minha.texto = ev.target.value;
+          salvar();
+          renderLeituras();
+        });
+        $("#titulo").addEventListener("input", function (ev) {
+          E.minha.titulo = ev.target.value;
+          salvar();
+        });
+
+        /* Para o roteiro de conferência: a mesma leitura que a tela usa. */
+        window.PaginaDeProva = { lerLinha: lerLinha, perguntaProvavel: perguntaProvavel };
+
+        render();
+      })();
+    </script>
+  </body>
+</html>

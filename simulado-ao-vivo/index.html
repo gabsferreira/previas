@@ -1,0 +1,2229 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light" />
+    <title>Simulado ao vivo · protótipo Rebase</title>
+    <meta name="description" content="Entrevista simulada ao vivo para dev com entrevista marcada: roteiro montado pela vaga, aquecimento com cronômetro e devolutiva de exemplo. Protótipo com dados de exemplo." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Simulado ao vivo · protótipo Rebase" />
+    <meta property="og:description" content="Entrevista simulada ao vivo para dev com entrevista marcada: roteiro montado pela vaga, aquecimento com cronômetro e devolutiva de exemplo. Protótipo com dados de exemplo." />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="../_base/base.css" />
+    <style>
+      .app {
+        display: flex;
+        flex-direction: column;
+      }
+      main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      .tela {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      .tela > .acao-fixa {
+        margin-top: auto;
+      }
+      .secao {
+        padding: 22px var(--pad);
+      }
+      .topo {
+        padding-block: 2px;
+      }
+      .topo .marca {
+        min-height: 44px;
+      }
+      .link-btn {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        justify-self: start;
+        text-align: left;
+        color: var(--green-text);
+      }
+      .chip {
+        min-height: 44px;
+        padding: 8px 14px;
+        text-align: left;
+      }
+      .aviso {
+        width: max-content;
+      }
+      .linha-selo {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 8px;
+      }
+      .cab-tela {
+        display: grid;
+        gap: 6px;
+      }
+      .cab-tela .entre {
+        min-height: 44px;
+      }
+      .passos li > div {
+        display: grid;
+        gap: 2px;
+        min-width: 0;
+      }
+      .rotulo-linha {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px 10px;
+      }
+
+      /* ---------- Montar ---------- */
+      .opcao {
+        display: grid;
+        grid-template-columns: 20px minmax(0, 1fr);
+        gap: 12px;
+        align-items: center;
+        width: 100%;
+        min-height: 60px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--hairline-strong);
+        background: var(--card);
+        color: var(--body);
+        text-align: left;
+      }
+      .opcao .bola {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 2px solid var(--stone);
+        display: grid;
+        place-items: center;
+      }
+      .opcao[aria-pressed="true"] {
+        border-color: var(--green);
+        box-shadow: inset 0 0 0 1px var(--green);
+      }
+      .opcao[aria-pressed="true"] .bola {
+        border-color: var(--green);
+      }
+      .opcao[aria-pressed="true"] .bola::after {
+        content: "";
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--green);
+      }
+      .opcao .txt {
+        display: grid;
+        gap: 1px;
+        min-width: 0;
+      }
+      .opcao .txt b {
+        color: var(--ink);
+        font-size: 15.5px;
+        font-weight: 600;
+      }
+      .opcao .txt span {
+        font-size: 13.5px;
+        line-height: 1.35;
+      }
+      #vaga-texto {
+        min-height: 136px;
+        font-size: 16px;
+      }
+      .tag {
+        display: inline-block;
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 1.2;
+        padding: 3px 6px;
+        border-radius: 5px;
+        background: var(--green-soft);
+        border: 1px solid var(--green-line);
+        color: var(--green-text);
+        overflow-wrap: anywhere;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px;
+      }
+      .tags .de {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--stone);
+        letter-spacing: 0.02em;
+      }
+
+      /* ---------- Roteiro ---------- */
+      .bloco {
+        display: grid;
+        gap: 10px;
+        padding-left: 14px;
+        border-left: 2px solid var(--green-line);
+        min-width: 0;
+      }
+      .bloco-cab {
+        display: grid;
+        gap: 2px;
+      }
+      .bloco-min {
+        font-family: var(--mono);
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--green-text);
+      }
+      .perg {
+        display: grid;
+        gap: 7px;
+        padding: 12px 14px;
+        background: var(--card);
+        border: 1px solid var(--hairline);
+        border-radius: 10px;
+        min-width: 0;
+      }
+      .perg-q {
+        color: var(--ink);
+        font-size: 15.5px;
+        font-weight: 500;
+        line-height: 1.38;
+        overflow-wrap: anywhere;
+      }
+
+      /* ---------- Horário ---------- */
+      .fatos {
+        display: grid;
+        gap: 0;
+      }
+      .fatos > div {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 10px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .fatos > div:first-child {
+        padding-top: 0;
+      }
+      .fatos > div:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+      .fatos .v {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .dia {
+        display: grid;
+        gap: 7px;
+      }
+      .dia-nome {
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: var(--ink);
+      }
+      .dia-nome span {
+        font-weight: 400;
+        color: var(--stone);
+      }
+      .slots {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .slot {
+        min-height: 48px;
+        border-radius: 8px;
+        border: 1px solid var(--hairline-strong);
+        background: var(--card);
+        color: var(--ink);
+        font-family: var(--mono);
+        font-size: 13.5px;
+        font-weight: 500;
+        padding: 4px 2px;
+        display: grid;
+        place-items: center;
+        align-content: center;
+        line-height: 1.2;
+      }
+      .slot[aria-pressed="true"] {
+        background: var(--green);
+        border-color: var(--green);
+        color: var(--on-green);
+        font-weight: 600;
+      }
+      .slot.fechado {
+        background: transparent;
+        border-style: dashed;
+        color: var(--stone);
+        cursor: not-allowed;
+      }
+      .slot.fechado b {
+        font-weight: 500;
+        text-decoration: line-through;
+      }
+      .slot small {
+        font-size: 10px;
+        letter-spacing: 0.02em;
+      }
+      .abas button {
+        min-height: 44px;
+      }
+
+      /* ---------- Falas e relógio ---------- */
+      .fala {
+        background: var(--ink);
+        color: #edeae2;
+        border-radius: 16px 16px 16px 4px;
+        padding: 14px 16px;
+        font-size: 1.14rem;
+        line-height: 1.36;
+        font-weight: 500;
+        letter-spacing: -0.005em;
+        overflow-wrap: anywhere;
+      }
+      .fala.p {
+        font-size: 1rem;
+        padding: 12px 14px;
+      }
+      .relogio {
+        font-family: var(--mono);
+        font-size: 4.6rem;
+        font-weight: 600;
+        letter-spacing: -0.04em;
+        line-height: 1;
+        color: var(--ink);
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+      }
+      .relogio.fim {
+        color: var(--terra-text);
+      }
+      .progresso.tempo > span {
+        transition: width 0.2s linear;
+      }
+      .trio {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .trio button {
+        min-height: 44px;
+        border-radius: 8px;
+        border: 1px solid var(--hairline-strong);
+        background: var(--card);
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 500;
+        padding: 4px;
+      }
+      .trio button[aria-pressed="true"] {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--bg);
+        font-weight: 600;
+      }
+      .aval {
+        display: grid;
+        gap: 8px;
+      }
+      .aval p {
+        color: var(--ink);
+        font-weight: 500;
+      }
+
+      /* ---------- Estados em palavras ---------- */
+      .estado {
+        display: inline-flex;
+        align-items: center;
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        line-height: 1;
+        padding: 5px 8px;
+        border-radius: 999px;
+        white-space: nowrap;
+        border: 1px solid var(--hairline-strong);
+        background: var(--cold);
+        color: var(--ink);
+      }
+      .estado.firme {
+        background: var(--green-soft);
+        border-color: var(--green-line);
+        color: var(--green-text);
+      }
+      .estado.fraco {
+        background: var(--terra-soft);
+        border-color: var(--terra-line);
+        color: var(--terra-text);
+      }
+      .marcas {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--body);
+      }
+
+      /* ---------- Devolutiva ---------- */
+      .mapa-caixa {
+        display: grid;
+        gap: 2px;
+      }
+      .mapa {
+        position: relative;
+        height: 30px;
+        margin-inline: 9px;
+      }
+      .mapa::before {
+        content: "";
+        position: absolute;
+        left: -9px;
+        right: -9px;
+        top: 14px;
+        height: 2px;
+        background: var(--hairline-strong);
+        border-radius: 2px;
+      }
+      .mapa i {
+        position: absolute;
+        top: 8px;
+        width: 14px;
+        height: 14px;
+        margin-left: -7px;
+        border-radius: 50%;
+        border: 2px solid var(--bg);
+        background: var(--stone);
+        transition: transform 0.15s ease;
+      }
+      .mapa i.firme {
+        background: var(--green);
+      }
+      .mapa i.fraco {
+        background: var(--terra);
+      }
+      .mapa i.atual {
+        transform: scale(1.55);
+        box-shadow: 0 0 0 1.5px var(--ink);
+      }
+      .mapa-eixo {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--mono);
+        font-size: 10.5px;
+        color: var(--stone);
+      }
+      .momento {
+        background: var(--card);
+        border: 1px solid var(--hairline);
+        border-radius: 12px;
+        min-width: 0;
+      }
+      .momento.aberto {
+        border-color: var(--ink);
+      }
+      .momento-cab {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) auto;
+        gap: 8px;
+        align-items: center;
+        min-height: 56px;
+        padding: 8px 12px;
+        background: none;
+        border: 0;
+        text-align: left;
+        border-radius: 12px;
+      }
+      .momento-cab .hora {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--body);
+      }
+      .momento-cab .tit {
+        color: var(--ink);
+        font-size: 15px;
+        font-weight: 500;
+        line-height: 1.25;
+      }
+      .momento-corpo {
+        display: grid;
+        gap: 12px;
+        padding: 4px 12px 14px;
+      }
+      .momento-corpo .pilha-s {
+        gap: 5px;
+      }
+      .obs {
+        border-left: 3px solid var(--ink);
+        padding-left: 12px;
+        color: var(--ink);
+      }
+      .crit {
+        display: grid;
+        gap: 6px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .crit:first-child {
+        padding-top: 0;
+      }
+      .crit:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+      .crit .entre {
+        align-items: center;
+      }
+      .crit h3 {
+        min-width: 0;
+      }
+      .ver-momento {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        background: none;
+        border: 0;
+        padding: 0 2px;
+        font-family: var(--mono);
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--green-text);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .ics-ver summary {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--green-text);
+      }
+      .ics-ver pre {
+        margin: 0;
+        padding: 12px;
+        background: var(--card);
+        border: 1px solid var(--hairline);
+        border-radius: 8px;
+        font-family: var(--mono);
+        font-size: 11px;
+        line-height: 1.5;
+        color: var(--body);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        max-height: 220px;
+        overflow: auto;
+      }
+      .rodape {
+        padding-block: 18px 22px;
+      }
+    </style>
+    <script>
+      window.PROTOTIPO = {
+        nome: "Simulado ao vivo",
+        real: [
+          "O roteiro é montado por regras: o tipo e as palavras da vaga colada escolhem as perguntas de um banco embutido.",
+          "A grade fecha os dias que caem na data da sua entrevista ou depois dela.",
+          "O arquivo de calendário (.ics) é gerado no navegador com o horário escolhido.",
+          "O aquecimento: três perguntas do roteiro, 90 segundos cada, autoavaliação e resultado.",
+          "A devolutiva de exemplo é navegável: momentos, rubrica, erros e próximos passos.",
+        ],
+        simulado: [
+          "A agenda: os horários são inventados.",
+          "O pagamento: nada é cobrado e nenhum dado de pagamento é pedido.",
+          "A sessão ao vivo e quem entrevista: não existe chamada.",
+          "A devolutiva: é de um candidato fictício, escrita para o exemplo.",
+          "Os botões do Sob pressão e da mentoria não abrem nada.",
+          "Nenhum áudio é gravado. Nada sai do seu navegador.",
+        ],
+        hipoteses: ["Preço de R$ 490 por sessão.", "Duração de 45 minutos.", "Limite de 6 sessões por semana para quem entrevista."],
+      };
+    </script>
+    <script src="../_base/base.js" defer></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topo">
+        <a class="marca" href="#" id="marca" aria-label="Rebase, voltar ao início">
+          <svg viewBox="209 224 255 359" aria-hidden="true"><path fill="#2E7D5B" d="M209 224H299L464 389V419L299 583H209L389 404Z" /></svg>
+          rebase<span class="cursor"></span>
+        </a>
+        <span class="eyebrow">Simulado ao vivo</span>
+      </header>
+
+      <main>
+        <!-- 1. Entrada -->
+        <section class="tela" id="tela-entrada">
+          <div class="secao pilha-l">
+            <div class="pilha">
+              <p class="eyebrow">Para quem tem entrevista marcada</p>
+              <h1>Uma entrevista de verdade, antes da de verdade.</h1>
+              <p class="lead">Ao vivo, em inglês, com quem já contratou para time internacional. Você sai sabendo onde a sua resposta quebra.</p>
+            </div>
+            <div class="pilha-s">
+              <button class="btn bloco" type="button" id="btn-marcar">Marcar um simulado</button>
+              <button class="btn fantasma bloco" type="button" id="btn-ver-devolutiva">Ver uma devolutiva de exemplo</button>
+            </div>
+            <ol class="passos">
+              <li>
+                <div><h3>Você cola a vaga</h3><p class="pequeno">O roteiro da sessão sai das palavras dela.</p></div>
+              </li>
+              <li>
+                <div><h3>Aquece sozinho</h3><p class="pequeno">Três perguntas do roteiro, 90 segundos cada.</p></div>
+              </li>
+              <li>
+                <div><h3>Faz a sessão e recebe a devolutiva</h3><p class="pequeno">Por escrito, momento por momento. Sem nota.</p></div>
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- 2. Montar -->
+        <section class="tela" id="tela-montar" hidden>
+          <div class="secao pilha-l">
+            <div class="cab-tela">
+              <div class="entre">
+                <button class="link-btn" type="button" data-voltar>Voltar</button>
+                <button class="btn claro p" type="button" id="btn-exemplo" style="min-height: 44px">Usar um exemplo</button>
+              </div>
+              <p class="eyebrow">Passo 1 de 4</p>
+              <h2>Monte o seu simulado</h2>
+            </div>
+
+            <div class="pilha-s">
+              <p class="rotulo">Tipo de entrevista</p>
+              <div class="pilha-s" id="tipos"></div>
+            </div>
+
+            <div class="campo">
+              <div class="rotulo-linha">
+                <label for="vaga-texto">A vaga, em inglês</label>
+              </div>
+              <textarea class="entrada" id="vaga-texto" lang="en" placeholder="Cole aqui o texto da vaga"></textarea>
+              <div class="tags" id="palavras-vivas" aria-live="polite"></div>
+              <div class="linha-selo" style="margin-top: 6px">
+                <span class="pequeno">Ou use uma vaga fictícia:</span>
+                <span class="selo exemplo">exemplo</span>
+              </div>
+              <div class="chips" id="vagas-exemplo"></div>
+            </div>
+
+            <div class="campo">
+              <label for="data-real">Quando é a entrevista real</label>
+              <input class="entrada" type="date" id="data-real" />
+              <p class="pequeno mudo" id="data-dica">Sem data, todos os horários ficam abertos.</p>
+            </div>
+
+            <div class="pilha-s">
+              <p class="rotulo">O que mais preocupa</p>
+              <div class="chips" id="preocupacoes"></div>
+            </div>
+          </div>
+          <div class="acao-fixa">
+            <button class="btn bloco" type="button" id="btn-montar">Montar o roteiro</button>
+          </div>
+        </section>
+
+        <!-- 3. Roteiro -->
+        <section class="tela" id="tela-roteiro" hidden>
+          <div class="secao pilha-l">
+            <div class="cab-tela">
+              <div class="entre">
+                <button class="link-btn" type="button" data-voltar>Voltar</button>
+                <span class="selo real">montado por regras</span>
+              </div>
+              <p class="eyebrow">Passo 2 de 4</p>
+              <h2>Roteiro do seu simulado</h2>
+              <p id="rot-resumo"></p>
+            </div>
+            <div class="cartao plano pilha-s" id="rot-palavras"></div>
+            <div class="pilha-l" id="rot-blocos"></div>
+            <div class="cartao terra pilha-s" id="rot-sondagens" hidden></div>
+            <div class="cartao verde pilha-s">
+              <h3>Quer testar antes de marcar?</h3>
+              <p class="pequeno">Três perguntas deste roteiro, 90 segundos cada. Funciona agora e é grátis.</p>
+              <button class="btn fantasma bloco" type="button" id="btn-aquecer-1">Fazer o aquecimento</button>
+            </div>
+          </div>
+          <div class="acao-fixa">
+            <button class="btn bloco" type="button" id="btn-horario">Escolher horário</button>
+          </div>
+        </section>
+
+        <!-- 4. Horário e compra -->
+        <section class="tela" id="tela-horario" hidden>
+          <div class="secao pilha-l">
+            <div class="cab-tela">
+              <div class="entre">
+                <button class="link-btn" type="button" data-voltar>Voltar</button>
+                <span class="selo simulado">agenda simulada</span>
+              </div>
+              <p class="eyebrow">Passo 3 de 4</p>
+              <h2>Horário e compra</h2>
+            </div>
+
+            <div class="cartao plano fatos">
+              <div>
+                <span>Preço por sessão</span>
+                <span class="v">R$ 490 <span class="selo hipotese">hipótese</span></span>
+              </div>
+              <div>
+                <span>Duração</span>
+                <span class="v">45 min <span class="selo hipotese">hipótese</span></span>
+              </div>
+              <div>
+                <span>Limite de quem entrevista</span>
+                <span class="v">6 por semana <span class="selo hipotese">hipótese</span></span>
+              </div>
+            </div>
+
+            <div class="pilha">
+              <div class="pilha-s">
+                <h3>Horário de Brasília</h3>
+                <p class="pequeno" id="hor-regra"></p>
+              </div>
+              <div class="pilha" id="agenda"></div>
+              <div class="cartao terra pilha-s" id="hor-sem-vaga" hidden>
+                <h3>Não há horário antes da sua entrevista</h3>
+                <p class="pequeno">O aquecimento funciona agora, sem marcar nada.</p>
+                <button class="btn bloco" type="button" id="btn-aquecer-2">Fazer o aquecimento</button>
+              </div>
+            </div>
+
+            <div class="cartao pilha" id="pagamento" hidden>
+              <div class="entre">
+                <h3>Pagamento</h3>
+                <span class="selo simulado">simulado</span>
+              </div>
+              <div class="pilha-s">
+                <p><strong id="pag-quando"></strong></p>
+                <p class="pequeno" id="pag-folga"></p>
+              </div>
+              <div class="abas" role="tablist" aria-label="Forma de pagamento" id="pag-formas">
+                <button type="button" role="tab" aria-selected="true" data-forma="Pix">Pix</button>
+                <button type="button" role="tab" aria-selected="false" data-forma="Cartão">Cartão</button>
+              </div>
+              <div class="entre">
+                <span>Total</span>
+                <span class="fatos"><span class="v">R$ 490 <span class="selo hipotese">hipótese</span></span></span>
+              </div>
+              <p class="pequeno mudo">Nada é cobrado. Este protótipo não pede dado de pagamento.</p>
+            </div>
+          </div>
+          <div class="acao-fixa" id="acao-pagar" hidden>
+            <button class="btn bloco" type="button" id="btn-pagar">Simular pagamento</button>
+          </div>
+        </section>
+
+        <!-- 4b. Confirmação -->
+        <section class="tela" id="tela-confirmado" hidden>
+          <div class="secao pilha-l">
+            <div class="cab-tela">
+              <div class="linha-selo" style="min-height: 44px">
+                <p class="eyebrow">Passo 4 de 4</p>
+                <span class="selo simulado">sessão simulada</span>
+              </div>
+              <h2>Simulado marcado</h2>
+              <p>Pagamento simulado. Nada foi cobrado e não existe chamada de verdade.</p>
+            </div>
+            <div class="cartao fatos" id="conf-fatos"></div>
+            <div class="pilha-s">
+              <div class="linha-selo">
+                <h3>Ponha na agenda</h3>
+                <span class="selo real">arquivo real</span>
+              </div>
+              <p class="pequeno">O arquivo é gerado aqui, com o horário e o roteiro. Abre em qualquer agenda.</p>
+              <button class="btn fantasma bloco" type="button" id="btn-ics">Baixar o arquivo .ics</button>
+              <details class="ics-ver">
+                <summary>Ver o conteúdo do arquivo</summary>
+                <pre id="ics-previa"></pre>
+              </details>
+            </div>
+          </div>
+          <div class="acao-fixa">
+            <button class="btn bloco" type="button" id="btn-aquecer-3">Fazer o aquecimento agora</button>
+          </div>
+        </section>
+
+        <!-- 5. Aquecimento -->
+        <section class="tela" id="tela-aquecimento" hidden>
+          <div class="secao pilha-l">
+            <div class="cab-tela">
+              <div class="entre">
+                <button class="link-btn" type="button" data-voltar>Sair do aquecimento</button>
+                <span class="selo real">funciona de verdade</span>
+              </div>
+              <div class="entre">
+                <p class="eyebrow" id="aq-pos">Pergunta 1 de 3</p>
+                <p class="eyebrow" id="aq-fase">Leia e respire</p>
+              </div>
+              <div class="progresso" aria-hidden="true"><span id="aq-prog"></span></div>
+            </div>
+
+            <p class="fala" id="aq-fala" lang="en"></p>
+
+            <div class="pilha" id="aq-relogio-bloco">
+              <p class="relogio" id="aq-relogio" role="timer" aria-live="off">1:30</p>
+              <div class="progresso tempo" aria-hidden="true"><span id="aq-barra" style="width: 100%"></span></div>
+              <p class="pequeno" style="text-align: center" id="aq-dica">Responda em voz alta, em inglês. Nada é gravado.</p>
+            </div>
+
+            <div class="cartao pilha" id="aq-avaliar" hidden>
+              <div class="pilha-s">
+                <h3 id="aq-usado"></h3>
+                <p class="pequeno mudo">Marque as três. Só você vê.</p>
+              </div>
+              <div class="aval">
+                <p id="aq-l1">Respondi a pergunta que foi feita?</p>
+                <div class="trio" role="group" aria-labelledby="aq-l1" data-crit="respondi"></div>
+              </div>
+              <div class="aval">
+                <p id="aq-l2">Disse o que foi meu?</p>
+                <div class="trio" role="group" aria-labelledby="aq-l2" data-crit="meu"></div>
+              </div>
+              <div class="aval">
+                <p id="aq-l3">Dei evidência?</p>
+                <div class="trio" role="group" aria-labelledby="aq-l3" data-crit="evidencia"></div>
+              </div>
+            </div>
+          </div>
+          <div class="acao-fixa">
+            <button class="btn bloco" type="button" id="aq-comecar">Começar os 90 segundos</button>
+            <button class="btn fantasma bloco" type="button" id="aq-terminei" hidden>Terminei de responder</button>
+            <button class="btn bloco" type="button" id="aq-proxima" hidden>Próxima pergunta</button>
+          </div>
+        </section>
+
+        <!-- 5b. Resultado do aquecimento -->
+        <section class="tela" id="tela-resultado" hidden>
+          <div class="secao pilha-l">
+            <div class="cab-tela">
+              <p class="eyebrow" style="padding-top: 10px">Aquecimento feito</p>
+              <h2>O que levar para a sessão</h2>
+              <p id="res-resumo"></p>
+            </div>
+            <div class="cartao" id="res-criterios"></div>
+            <div class="cartao plano pilha-s" id="res-tempos"></div>
+            <div class="pilha-s">
+              <button class="btn bloco" type="button" id="res-principal"></button>
+              <button class="btn fantasma bloco" type="button" id="res-de-novo">Aquecer de novo</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Devolutiva de exemplo -->
+        <section class="tela" id="tela-devolutiva" hidden>
+          <div class="secao pilha">
+            <div class="cab-tela">
+              <div class="entre">
+                <button class="link-btn" type="button" data-voltar>Voltar</button>
+                <span class="selo exemplo">exemplo</span>
+              </div>
+              <h2>Devolutiva de exemplo</h2>
+              <p class="pequeno">É assim que chega depois da sessão. Candidato B, backend sênior, simulado comportamental para uma vaga fictícia na Acme Pay.</p>
+            </div>
+            <div class="abas" role="tablist" aria-label="Partes da devolutiva" id="dev-abas">
+              <button type="button" role="tab" aria-selected="true" data-aba="momentos">Momentos</button>
+              <button type="button" role="tab" aria-selected="false" data-aba="rubrica">Rubrica</button>
+              <button type="button" role="tab" aria-selected="false" data-aba="erros">3 erros</button>
+              <button type="button" role="tab" aria-selected="false" data-aba="passos">Passos</button>
+            </div>
+
+            <div class="pilha" id="aba-momentos">
+              <div class="mapa-caixa" aria-hidden="true">
+                <div class="mapa" id="dev-mapa"></div>
+                <div class="mapa-eixo"><span>0 min</span><span>45 min</span></div>
+              </div>
+              <p class="pequeno mudo">Toque num momento para abrir.</p>
+              <div class="pilha-s" id="dev-momentos"></div>
+            </div>
+
+            <div class="pilha" id="aba-rubrica" hidden>
+              <p class="pequeno">Cinco critérios, em palavras. Sem nota.</p>
+              <div class="cartao" id="dev-rubrica"></div>
+            </div>
+
+            <div class="pilha" id="aba-erros" hidden>
+              <p class="pequeno">Os três erros do método, com o momento da sessão que mostra cada um.</p>
+              <div class="pilha" id="dev-erros"></div>
+            </div>
+
+            <div class="pilha" id="aba-passos" hidden>
+              <p class="pequeno">Três coisas para fazer antes da entrevista real.</p>
+              <div class="cartao">
+                <ol class="passos" id="dev-passos"></ol>
+              </div>
+              <p class="pequeno mudo">Esta devolutiva não prevê o resultado da entrevista real. Ela mostra o que apareceu em 45 minutos.</p>
+            </div>
+          </div>
+          <div class="acao-fixa">
+            <button class="btn bloco" type="button" id="btn-ligacao">E depois da devolutiva?</button>
+          </div>
+        </section>
+
+        <!-- 7. Ligação -->
+        <section class="tela" id="tela-ligacao" hidden>
+          <div class="secao pilha-l">
+            <div class="cab-tela">
+              <div class="entre">
+                <button class="link-btn" type="button" data-voltar>Voltar</button>
+              </div>
+              <h2>O simulado mostra os buracos. A mentoria fecha.</h2>
+              <p>Uma sessão aponta onde a resposta quebra. Fechar isso é trabalho de método, com acompanhamento.</p>
+            </div>
+            <div class="cartao pilha-s">
+              <div class="entre">
+                <h3>Sob pressão</h3>
+                <span class="selo simulado">simulado</span>
+              </div>
+              <p class="pequeno">Treino grátis para o inglês que encurta quando a pergunta aperta. Sozinho, com cronômetro e interrupção.</p>
+              <button class="btn fantasma bloco" type="button" id="btn-sob-pressao">Treinar no Sob pressão</button>
+            </div>
+            <div class="cartao escuro pilha-s">
+              <div class="entre">
+                <h3>Mentoria Rebase</h3>
+                <span class="selo simulado">simulado</span>
+              </div>
+              <p class="pequeno">O que a devolutiva apontou vira a pauta: o Núcleo com o que foi seu e como você sabe, o posicionamento, o processo.</p>
+              <button class="btn bloco" type="button" id="btn-mentoria">Conhecer a mentoria</button>
+            </div>
+            <div class="pilha-s">
+              <button class="btn claro bloco" type="button" id="btn-marcar-2">Marcar um simulado</button>
+              <button class="link-btn" type="button" id="btn-recomecar" style="justify-self: center">Recomeçar</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="rodape">
+        <p>Protótipo da Rebase. Dados de exemplo.</p>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- Utilitários ---------- */
+        var $ = function (s, r) {
+          return (r || document).querySelector(s);
+        };
+        var $$ = function (s, r) {
+          return Array.prototype.slice.call((r || document).querySelectorAll(s));
+        };
+        function h(tag, a, filhos) {
+          var n = document.createElement(tag);
+          Object.keys(a || {}).forEach(function (k) {
+            var v = a[k];
+            if (k === "text") n.textContent = v;
+            else if (k === "on")
+              Object.keys(v).forEach(function (ev) {
+                n.addEventListener(ev, v[ev]);
+              });
+            else if (v === true) n.setAttribute(k, "");
+            else if (v !== false && v != null) n.setAttribute(k, v);
+          });
+          (filhos || []).forEach(function (c) {
+            if (c == null) return;
+            n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+          });
+          return n;
+        }
+        function limpar(n) {
+          while (n.firstChild) n.removeChild(n.firstChild);
+        }
+        function selo(tipo, texto) {
+          var nomes = { exemplo: "exemplo", hipotese: "hipótese", simulado: "simulado", real: "real" };
+          return h("span", { class: "selo " + tipo, text: texto || nomes[tipo] });
+        }
+        function avisar(t) {
+          if (window.aviso) window.aviso(t);
+        }
+        function pad(n) {
+          return (n < 10 ? "0" : "") + n;
+        }
+        var DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+        var MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+        function hoje0() {
+          var d = new Date();
+          return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        }
+        function maisDias(d, n) {
+          return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+        }
+        function iso(d) {
+          return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+        }
+        function deIso(s) {
+          var p = s.split("-").map(Number);
+          return new Date(p[0], p[1] - 1, p[2]);
+        }
+        function diaCurto(d) {
+          return DIAS[d.getDay()] + ", " + d.getDate() + " " + MESES[d.getMonth()];
+        }
+        function diasEntre(a, b) {
+          return Math.round((b.getTime() - a.getTime()) / 86400000);
+        }
+        function plural(n, um, varios) {
+          return n + " " + (n === 1 ? um : varios);
+        }
+        function mmss(s) {
+          return Math.floor(s / 60) + ":" + pad(s % 60);
+        }
+
+        /* ---------- Dados: tipos, blocos e banco de perguntas ---------- */
+        var TIPOS = {
+          comportamental: {
+            nome: "Comportamental",
+            desc: "Histórias, conflito e falha, com sondagem.",
+            blocos: [
+              { de: 0, ate: 3, nome: "Abertura", nota: "Quem entrevista se apresenta e explica o formato." },
+              { de: 3, ate: 8, nome: "Sua apresentação", nota: "Dois minutos seus, depois perguntas curtas." },
+              { de: 8, ate: 28, nome: "Histórias com sondagem", nota: "Cada história leva duas ou três perguntas em cima." },
+              { de: 28, ate: 38, nome: "Conflito e falha", nota: "Onde a pergunta aperta." },
+              { de: 38, ate: 43, nome: "Suas perguntas", nota: "Também conta para a devolutiva." },
+              { de: 43, ate: 45, nome: "Fecho", nota: "Primeira impressão, ainda na chamada." },
+            ],
+          },
+          sistema: {
+            nome: "Desenho de sistema",
+            desc: "Um problema aberto. Você desenha em voz alta.",
+            blocos: [
+              { de: 0, ate: 3, nome: "Abertura", nota: "Quem entrevista se apresenta e explica o formato." },
+              { de: 3, ate: 10, nome: "Problema e escopo", nota: "Você pergunta antes de desenhar." },
+              { de: 10, ate: 24, nome: "Desenho de alto nível", nota: "Componentes, dados e o caminho de um pedido." },
+              { de: 24, ate: 36, nome: "Gargalos", nota: "Onde quebra e como você saberia." },
+              { de: 36, ate: 41, nome: "Trocas e defesa", nota: "O que você abriu mão e por quê." },
+              { de: 41, ate: 45, nome: "Suas perguntas e fecho", nota: "Também conta para a devolutiva." },
+            ],
+          },
+          projeto: {
+            nome: "Defesa de projeto",
+            desc: "Um projeto do seu CV, decisão por decisão.",
+            blocos: [
+              { de: 0, ate: 3, nome: "Abertura", nota: "Quem entrevista se apresenta e explica o formato." },
+              { de: 3, ate: 10, nome: "O projeto em cinco minutos", nota: "Você apresenta, sem slide." },
+              { de: 10, ate: 24, nome: "Decisões e por quê", nota: "Cada escolha tem de ter uma alternativa descartada." },
+              { de: 24, ate: 34, nome: "Seu papel e evidência", nota: "O que foi seu e como você sabe." },
+              { de: 34, ate: 41, nome: "O que deu errado", nota: "Onde a pergunta aperta." },
+              { de: 41, ate: 45, nome: "Suas perguntas e fecho", nota: "Também conta para a devolutiva." },
+            ],
+          },
+        };
+
+        /* Cada pergunta: q (texto), b (bloco), tags (palavras da vaga que puxam), base (padrão do tipo), fixa (sempre entra), grupo (só uma do grupo entra). */
+        var BANCO = {
+          comportamental: [
+            { q: "Walk me through your background in two minutes.", b: 1, fixa: true },
+            { q: "The role asks for {stack}. Tell me about the hardest thing you did with it.", b: 1, tags: ["stack"] },
+            { q: "Tell me about a project you are proud of. What exactly was your part?", b: 2, base: true },
+            { q: "How do you know it worked? What changed after you shipped it?", b: 2, base: true },
+            { q: "Tell me about something you owned end to end. Who decided what to build?", b: 2, tags: ["ownership"] },
+            { q: "Tell me about a time the requirements were unclear. What did you do first?", b: 2, tags: ["ambiguity"] },
+            { q: "What is the largest system you have worked on? What was your piece of it?", b: 2, tags: ["scale"] },
+            { q: "Tell me about a technical decision you pushed for and the team resisted.", b: 2, tags: ["senior"] },
+            { q: "Tell me about someone you helped grow. What did you actually do?", b: 2, tags: ["mentoria"] },
+            { q: "How do you keep people informed when you work across time zones?", b: 2, tags: ["remoto"] },
+            { q: "Tell me about a time you shipped with far less time than you wanted.", b: 2, tags: ["startup"] },
+            { q: "Tell me about a legacy system you had to change without breaking it.", b: 2, tags: ["legado"] },
+            { q: "Tell me about a slow system you made faster. How did you measure it?", b: 2, tags: ["performance"] },
+            { q: "Tell me about a time you disagreed with a teammate. What did you say?", b: 3, base: true },
+            { q: "Tell me about something that failed because of a call you made.", b: 3, base: true },
+            { q: "Describe a time you fixed something that was not your job to fix.", b: 3, tags: ["ownership"] },
+            { q: "When did you last have to decide with half the information?", b: 3, tags: ["ambiguity"] },
+            { q: "Tell me about a time you said no to a product manager.", b: 3, tags: ["produto"] },
+            { q: "Walk me through the worst incident you were part of. What was your role?", b: 3, tags: ["confiab"] },
+            { q: "Tell me about a bug that cost money or trust. What did you change afterwards?", b: 3, tags: ["pagamentos"] },
+            { q: "Tell me about a code review where you and the author did not agree.", b: 3, tags: ["qualidade"] },
+            { q: "Tell me about a misunderstanding that happened in writing. How did you fix it?", b: 3, tags: ["remoto"] },
+            { q: "What questions do you have for me?", b: 4, fixa: true },
+          ],
+          sistema: [
+            { q: "Design a payment service that never charges a customer twice.", b: 1, grupo: "problema", tags: ["pagamentos"] },
+            { q: "Design the frontend architecture for a dashboard that thousands of customers use at the same time.", b: 1, grupo: "problema", tags: ["frontend"] },
+            { q: "Design a notification system that sends millions of messages a day.", b: 1, grupo: "problema", tags: ["filas"] },
+            { q: "Design a rate limiter for a public API.", b: 1, grupo: "problema", base: true },
+            { q: "What questions would you ask before drawing anything?", b: 1, fixa: true },
+            { q: "I will not give you numbers. What will you assume, and why?", b: 1, tags: ["ambiguity"] },
+            { q: "Walk me through the main components and how one request flows through them.", b: 2, fixa: true },
+            { q: "Would you build this with {stack}? What would make you pick something else?", b: 2, tags: ["stack"] },
+            { q: "How would you model the data? Which queries have to be fast?", b: 2, tags: ["dados"] },
+            { q: "Would you make this synchronous or event driven? Why?", b: 2, tags: ["filas"] },
+            { q: "What does the API look like? Show me two endpoints and their errors.", b: 2, tags: ["api"] },
+            { q: "Where does state live, and what happens when the network drops?", b: 2, tags: ["frontend"] },
+            { q: "Where does this design break first?", b: 3, base: true },
+            { q: "Traffic grows ten times overnight. What changes?", b: 3, tags: ["scale"] },
+            { q: "A dependency goes down for an hour. What does the user see?", b: 3, tags: ["confiab"] },
+            { q: "How do you make sure the same request is not processed twice?", b: 3, tags: ["pagamentos"] },
+            { q: "The slowest requests get twice as slow. Where do you look first?", b: 3, tags: ["performance"] },
+            { q: "How would you deploy this without downtime?", b: 3, tags: ["nuvem"] },
+            { q: "What did you trade away with this design?", b: 4, base: true },
+            { q: "You own this in production. What is the first alert you set up?", b: 4, tags: ["ownership"] },
+            { q: "A teammate proposes a much simpler design. How do you decide between the two?", b: 4, tags: ["senior"] },
+            { q: "You have to move from the old system to this one with users online. How?", b: 4, tags: ["legado"] },
+            { q: "You have two engineers and one month. What do you cut?", b: 4, tags: ["startup"] },
+            { q: "How would you test this before it takes real traffic?", b: 4, tags: ["qualidade"] },
+            { q: "What would you want to know about how our team designs systems?", b: 5, fixa: true },
+          ],
+          projeto: [
+            { q: "Pick one project from your CV and explain it to me in five minutes.", b: 1, fixa: true },
+            { q: "What was unclear when the project started? How did you decide what to build?", b: 1, tags: ["ambiguity"] },
+            { q: "Why did you build it that way? What was the alternative you rejected?", b: 2, base: true },
+            { q: "Why {stack} for this project? What did it cost you?", b: 2, tags: ["stack"] },
+            { q: "What load did it handle, and what would break at ten times that?", b: 2, tags: ["scale"] },
+            { q: "Walk me through the data model. Which part would you redo?", b: 2, tags: ["dados"] },
+            { q: "Which decision here would you defend in front of a staff engineer who disagrees?", b: 2, tags: ["senior"] },
+            { q: "What did you keep from the old system, and why not rewrite it?", b: 2, tags: ["legado"] },
+            { q: "Why asynchronous here? What did it make harder?", b: 2, tags: ["filas"] },
+            { q: "What runs where? What would you change in the infrastructure today?", b: 2, tags: ["nuvem"] },
+            { q: "Who consumes this API, and what did you promise them?", b: 2, tags: ["api"] },
+            { q: "How did you decide what runs on the client and what runs on the server?", b: 2, tags: ["frontend"] },
+            { q: "What exactly was yours, and what was the team's?", b: 3, base: true },
+            { q: "How do you know it worked? Where does that number come from?", b: 3, base: true },
+            { q: "Who made the final call on the architecture? If not you, what was your influence?", b: 3, tags: ["ownership"] },
+            { q: "You mention a performance gain. How did you measure before and after?", b: 3, tags: ["performance"] },
+            { q: "How did you explain this project to people who do not write code?", b: 3, tags: ["produto"] },
+            { q: "How was this work written down? Could someone in another time zone pick it up?", b: 3, tags: ["remoto"] },
+            { q: "Who else worked on this, and how did you split the work?", b: 3, tags: ["mentoria"] },
+            { q: "What went wrong, and what would you do differently today?", b: 4, base: true },
+            { q: "Tell me about the worst day this system had in production.", b: 4, tags: ["confiab"] },
+            { q: "How was this tested? What slipped through anyway?", b: 4, tags: ["qualidade"] },
+            { q: "What happens in this system when money is involved and something fails halfway?", b: 4, tags: ["pagamentos"] },
+            { q: "What did you ship knowing it was not good enough? Was that the right call?", b: 4, tags: ["startup"] },
+            { q: "What would you ask us before joining a project like this here?", b: 5, fixa: true },
+          ],
+        };
+
+        /* Palavras procuradas na vaga. A tela mostra o trecho exato que foi achado. */
+        var PALAVRAS = [
+          { id: "senior", rx: /\b(senior|sr\.?|staff|principal|tech lead|lead)\b/i },
+          { id: "ownership", rx: /\bown(s|ed|ing|ership)?\b|end[- ]to[- ]end|autonom\w*/i },
+          { id: "ambiguity", rx: /ambigu\w*|unclear|undefined|fast[- ]paced|from scratch/i },
+          { id: "scale", rx: /\bscal(e|es|ing|able|ability)\b|high[- ]traffic|millions?|high[- ]volume|throughput/i },
+          { id: "mentoria", rx: /mentor\w*|coach\w*/i },
+          { id: "remoto", rx: /time ?zones?|distributed team|remote[- ]first|written communication|\basync\b/i },
+          { id: "produto", rx: /stakeholders?|cross[- ]functional|product managers?|non[- ]technical/i },
+          { id: "confiab", rx: /reliab\w*|on[- ]call|incidents?|uptime|\bSL[OA]s?\b|observab\w*|monitoring/i },
+          { id: "dados", rx: /postgres(ql)?|mysql|databases?|\bsql\b|dynamodb|mongo(db)?|redis|data model/i },
+          { id: "nuvem", rx: /\baws\b|\bgcp\b|azure|kubernetes|\bk8s\b|terraform|docker|infrastructure/i },
+          { id: "api", rx: /\bapis?\b|\brest\b|graphql|grpc|microservices?/i },
+          { id: "frontend", rx: /\breact(\.js)?\b|next\.?js|front[- ]?end|\bvue\b|angular|design system/i },
+          { id: "filas", rx: /kafka|rabbitmq|\bsqs\b|event[- ]driven|queues?|streaming/i },
+          { id: "pagamentos", rx: /payments?|fintech|ledger|billing|transactions?/i },
+          { id: "performance", rx: /performance|latency|\bp99\b|optimi[sz]\w*/i },
+          { id: "qualidade", rx: /\btest(s|ing)?\b|\bci\/?cd\b|code reviews?/i },
+          { id: "legado", rx: /legacy|migrat\w*|refactor\w*|moderni[sz]\w*/i },
+          { id: "startup", rx: /startup|early[- ]stage|series [abc]\b|small team/i },
+        ];
+        var STACKS = [
+          ["Node.js", /\bnode(\.js|js)?\b/i],
+          ["TypeScript", /\btypescript\b/i],
+          ["Python", /\bpython\b/i],
+          ["Django", /\bdjango\b/i],
+          ["Go", /\bgolang\b|\bGo(?=\s*[,/)]|\s+(and|or)\b)/],
+          ["Java", /\bjava\b(?!script)/i],
+          ["Kotlin", /\bkotlin\b/i],
+          ["Ruby on Rails", /\bruby on rails\b|\brails\b/i],
+          ["Ruby", /\bruby\b/i],
+          ["Elixir", /\belixir\b/i],
+          ["C#", /c#|\.net\b/i],
+          ["PHP", /\bphp\b|\blaravel\b/i],
+          ["Rust", /\brust\b/i],
+          ["React", /\breact(\.js)?\b/i],
+        ];
+
+        var VAGAS = [
+          {
+            rotulo: "Acme Pay · backend",
+            texto:
+              "Senior Backend Engineer at Acme Pay (remote, LatAm friendly). We move money for small businesses. You will own our payment services end to end, from design to on-call. Stack: Node.js, TypeScript, PostgreSQL, AWS and Kafka. We need someone comfortable with ambiguity, who can scale systems that handle millions of transactions and explain trade-offs in writing to a distributed team across time zones.",
+          },
+          {
+            rotulo: "Northwind Labs · frontend",
+            texto:
+              "Senior Frontend Engineer at Northwind Labs (remote). We build analytics dashboards for logistics teams. You will lead our React and TypeScript design system, improve performance on data heavy screens, and work cross-functional with product managers and designers. Mentoring two mid-level engineers is part of the role. We value testing, code review and clear written communication.",
+          },
+          {
+            rotulo: "Empresa C · full stack",
+            texto:
+              "Full Stack Engineer at Empresa C (remote, early-stage startup). Small team of six. We are migrating a legacy Python and Django monolith to a set of APIs on GCP. You will build new services from scratch, talk to customers, and make decisions with unclear requirements. Experience with REST APIs, SQL and monitoring is a plus.",
+          },
+        ];
+
+        var PREOCUPACOES = [
+          { id: "ingles", rotulo: "Travar no inglês", sondagem: "Interrupção curta no meio da frase: \"Sorry, say that again in one sentence.\"" },
+          { id: "evidencia", rotulo: "Não ter número", sondagem: "\"How do you know?\" depois de cada resultado que você citar." },
+          { id: "decisao", rotulo: "Explicar por que escolhi", sondagem: "\"Why not the simpler option?\" depois de cada escolha." },
+          { id: "interrupcao", rotulo: "Ser interrompido", sondagem: "Pelo menos duas interrupções em cada história." },
+          { id: "meu", rotulo: "Dizer o que foi meu", sondagem: "\"What was your part?\" toda vez que você disser \"we\"." },
+          { id: "perguntas", rotulo: "As perguntas do fim", sondagem: "O bloco das suas perguntas inteiro, sem ajuda de quem entrevista." },
+        ];
+
+        /* ---------- Regras: ler a vaga e montar o roteiro ---------- */
+        function detectar(texto) {
+          var achados = [];
+          if (!texto) return achados;
+          PALAVRAS.forEach(function (p) {
+            var m = p.rx.exec(texto);
+            if (m) achados.push({ id: p.id, palavra: m[0].toLowerCase(), pos: m.index });
+          });
+          var stack = null;
+          STACKS.forEach(function (s) {
+            var m = s[1].exec(texto);
+            if (m && (!stack || m.index < stack.pos)) stack = { id: "stack", palavra: s[0], pos: m.index };
+          });
+          if (stack) achados.push(stack);
+          achados.sort(function (a, b) {
+            return a.pos - b.pos;
+          });
+          return achados;
+        }
+
+        /* Que palavra pesa mais em cada tipo de sessão. O que não está na lista entra depois, na ordem da vaga. */
+        var PRIORIDADE = {
+          comportamental: ["ownership", "ambiguity", "scale", "senior", "remoto", "produto", "mentoria", "startup", "confiab", "legado", "pagamentos", "qualidade", "performance", "stack"],
+          sistema: ["scale", "pagamentos", "filas", "dados", "confiab", "api", "performance", "frontend", "nuvem", "ambiguity", "ownership", "senior", "stack", "legado", "startup", "qualidade"],
+          projeto: ["ownership", "scale", "stack", "ambiguity", "senior", "dados", "filas", "confiab", "performance", "legado", "produto", "remoto", "qualidade", "pagamentos"],
+        };
+        function porPeso(tipo, achados) {
+          var ordem = PRIORIDADE[tipo] || [];
+          function peso(a) {
+            var i = ordem.indexOf(a.id);
+            return i < 0 ? ordem.length : i;
+          }
+          return achados.slice().sort(function (a, b) {
+            return peso(a) - peso(b) || a.pos - b.pos;
+          });
+        }
+
+        function montarRoteiro(tipo, texto, preoc) {
+          var achados = detectar(texto);
+          var pesados = porPeso(tipo, achados);
+          var porId = {};
+          achados.forEach(function (a) {
+            porId[a.id] = a;
+          });
+          var banco = BANCO[tipo].map(function (p, i) {
+            var tags = p.tags || [];
+            return {
+              q: p.q.replace("{stack}", porId.stack ? porId.stack.palavra : ""),
+              b: p.b,
+              tags: tags,
+              base: !!p.base,
+              fixa: !!p.fixa,
+              grupo: p.grupo || null,
+              ordem: i,
+              puxou: tags
+                .filter(function (t) {
+                  return porId[t];
+                })
+                .map(function (t) {
+                  return porId[t].palavra;
+                }),
+            };
+          });
+          var escolhidas = [];
+          var porBloco = {};
+          function cabe(p) {
+            if (escolhidas.indexOf(p) >= 0) return false;
+            if (
+              p.grupo &&
+              escolhidas.some(function (e) {
+                return e.grupo === p.grupo;
+              })
+            )
+              return false;
+            return true;
+          }
+          function por(p) {
+            escolhidas.push(p);
+            porBloco[p.b] = (porBloco[p.b] || 0) + 1;
+          }
+          /* 1. De cada grupo entra uma: a puxada pela vaga, senão a padrão. */
+          var grupos = [];
+          banco.forEach(function (p) {
+            if (p.grupo && grupos.indexOf(p.grupo) < 0) grupos.push(p.grupo);
+          });
+          grupos.forEach(function (g) {
+            var doGrupo = banco.filter(function (p) {
+              return p.grupo === g;
+            });
+            var melhor =
+              doGrupo.filter(function (p) {
+                return p.puxou.length;
+              })[0] ||
+              doGrupo.filter(function (p) {
+                return p.base;
+              })[0];
+            if (melhor) por(melhor);
+          });
+          /* 2. As fixas do tipo. */
+          banco.forEach(function (p) {
+            if (p.fixa && cabe(p)) por(p);
+          });
+          /* 3. As puxadas pela vaga: uma por palavra, da que pesa mais no tipo para a que pesa menos, até caber. */
+          var teto = Math.min(5, 8 - escolhidas.length - 1);
+          var puxadas = 0;
+          var mudou = true;
+          while (puxadas < teto && mudou) {
+            mudou = false;
+            pesados.forEach(function (a) {
+              if (puxadas >= teto) return;
+              var c = banco.filter(function (p) {
+                return !p.base && !p.fixa && !p.grupo && p.tags.indexOf(a.id) >= 0 && cabe(p) && (porBloco[p.b] || 0) < 3;
+              })[0];
+              if (c) {
+                por(c);
+                puxadas++;
+                mudou = true;
+              }
+            });
+          }
+          /* 4. Completa com as padrão do tipo: 6 sem palavra achada, 7 com uma ou duas, 8 com três ou mais. */
+          var alvo = puxadas === 0 ? 6 : puxadas <= 2 ? 7 : 8;
+          banco.forEach(function (p) {
+            if (p.base && !p.grupo && escolhidas.length < alvo && cabe(p)) por(p);
+          });
+          escolhidas.sort(function (a, b) {
+            return a.b - b.b || a.ordem - b.ordem;
+          });
+          return {
+            tipo: tipo,
+            achados: achados,
+            perguntas: escolhidas,
+            puxadas: puxadas,
+            sondagens: PREOCUPACOES.filter(function (p) {
+              return preoc.indexOf(p.id) >= 0;
+            }),
+          };
+        }
+
+        function escolherAquecimento(r) {
+          var livres = r.perguntas.filter(function (p) {
+            return !p.fixa && !p.grupo;
+          });
+          var puxadas = livres.filter(function (p) {
+            return p.puxou.length;
+          });
+          var fora = [];
+          function tenta(lista, umPorBloco) {
+            lista.forEach(function (p) {
+              if (fora.length >= 3 || fora.indexOf(p) >= 0) return;
+              if (
+                umPorBloco &&
+                fora.some(function (o) {
+                  return o.b === p.b;
+                })
+              )
+                return;
+              fora.push(p);
+            });
+          }
+          tenta(puxadas, true);
+          tenta(puxadas, false);
+          tenta(livres, false);
+          tenta(
+            r.perguntas.filter(function (p) {
+              return !p.grupo;
+            }),
+            false
+          );
+          tenta(r.perguntas, false);
+          return fora.sort(function (a, b) {
+            return a.b - b.b || a.ordem - b.ordem;
+          });
+        }
+
+        /* ---------- Estado e navegação ---------- */
+        function novoEstado() {
+          return { tipo: "comportamental", preoc: [], roteiro: null, agenda: null, slot: null, forma: "Pix", pago: false, aquec: null };
+        }
+        var E = novoEstado();
+        var pilha = [];
+        var atual = "tela-entrada";
+
+        function ir(id, semHistorico) {
+          pararRelogio();
+          if (id !== atual && !semHistorico) pilha.push(atual);
+          $$(".tela").forEach(function (t) {
+            t.hidden = t.id !== id;
+          });
+          if (id !== atual)
+            $$(".aviso").forEach(function (a) {
+              a.remove();
+            });
+          atual = id;
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }
+        function voltar() {
+          ir(pilha.pop() || "tela-entrada", true);
+        }
+        $$("[data-voltar]").forEach(function (b) {
+          b.addEventListener("click", voltar);
+        });
+        $("#marca").addEventListener("click", function (e) {
+          e.preventDefault();
+          pilha = [];
+          ir("tela-entrada", true);
+        });
+
+        /* ---------- 1. Entrada ---------- */
+        $("#btn-marcar").addEventListener("click", function () {
+          ir("tela-montar");
+        });
+        $("#btn-marcar-2").addEventListener("click", function () {
+          ir("tela-montar");
+        });
+        $("#btn-ver-devolutiva").addEventListener("click", function () {
+          abrirDevolutiva();
+        });
+
+        /* ---------- 2. Montar ---------- */
+        var campoVaga = $("#vaga-texto");
+        var campoData = $("#data-real");
+        campoData.min = iso(hoje0());
+
+        function desenharTipos() {
+          var caixa = $("#tipos");
+          limpar(caixa);
+          Object.keys(TIPOS).forEach(function (id) {
+            var t = TIPOS[id];
+            caixa.appendChild(
+              h(
+                "button",
+                {
+                  class: "opcao",
+                  type: "button",
+                  "aria-pressed": String(E.tipo === id),
+                  "data-tipo": id,
+                  on: {
+                    click: function () {
+                      E.tipo = id;
+                      desenharTipos();
+                    },
+                  },
+                },
+                [h("span", { class: "bola", "aria-hidden": "true" }), h("span", { class: "txt" }, [h("b", { text: t.nome }), h("span", { text: t.desc })])]
+              )
+            );
+          });
+        }
+        function desenharVagas() {
+          var caixa = $("#vagas-exemplo");
+          limpar(caixa);
+          VAGAS.forEach(function (v) {
+            caixa.appendChild(
+              h("button", {
+                class: "chip",
+                type: "button",
+                text: v.rotulo,
+                "aria-pressed": String(campoVaga.value === v.texto),
+                on: {
+                  click: function () {
+                    campoVaga.value = v.texto;
+                    desenharVagas();
+                    desenharPalavrasVivas();
+                  },
+                },
+              })
+            );
+          });
+        }
+        function desenharPalavrasVivas() {
+          var caixa = $("#palavras-vivas");
+          limpar(caixa);
+          var texto = campoVaga.value.trim();
+          if (!texto) return;
+          var achados = detectar(texto);
+          if (!achados.length) {
+            caixa.appendChild(h("span", { class: "de", text: "Nenhuma palavra conhecida ainda. O roteiro sai só pelo tipo." }));
+            return;
+          }
+          caixa.appendChild(h("span", { class: "de", text: "Li na vaga:" }));
+          achados.forEach(function (a) {
+            caixa.appendChild(h("span", { class: "tag", lang: "en", text: a.palavra }));
+          });
+        }
+        campoVaga.addEventListener("input", function () {
+          desenharVagas();
+          desenharPalavrasVivas();
+        });
+        function desenharPreocupacoes() {
+          var caixa = $("#preocupacoes");
+          limpar(caixa);
+          PREOCUPACOES.forEach(function (p) {
+            caixa.appendChild(
+              h("button", {
+                class: "chip",
+                type: "button",
+                text: p.rotulo,
+                "aria-pressed": String(E.preoc.indexOf(p.id) >= 0),
+                on: {
+                  click: function () {
+                    var i = E.preoc.indexOf(p.id);
+                    if (i >= 0) E.preoc.splice(i, 1);
+                    else E.preoc.push(p.id);
+                    desenharPreocupacoes();
+                  },
+                },
+              })
+            );
+          });
+        }
+        function dicaDaData() {
+          var dica = $("#data-dica");
+          if (!campoData.value) {
+            dica.textContent = "Sem data, todos os horários ficam abertos.";
+            return;
+          }
+          var n = diasEntre(hoje0(), deIso(campoData.value));
+          if (n < 0) dica.textContent = "Essa data já passou.";
+          else if (n === 0) dica.textContent = "É hoje. Não dá tempo de marcar, mas o aquecimento funciona agora.";
+          else dica.textContent = diaCurto(deIso(campoData.value)) + ". " + (n === 1 ? "Falta 1 dia." : "Faltam " + n + " dias.");
+        }
+        campoData.addEventListener("input", dicaDaData);
+        campoData.addEventListener("change", dicaDaData);
+
+        $("#btn-exemplo").addEventListener("click", function () {
+          E.tipo = "comportamental";
+          E.preoc = ["ingles", "decisao"];
+          campoVaga.value = VAGAS[0].texto;
+          campoData.value = iso(maisDias(hoje0(), 7));
+          desenharMontar();
+          avisar("Exemplo preenchido. Pode editar.");
+        });
+        function desenharMontar() {
+          desenharTipos();
+          desenharVagas();
+          desenharPalavrasVivas();
+          desenharPreocupacoes();
+          dicaDaData();
+        }
+
+        $("#btn-montar").addEventListener("click", function () {
+          if (campoData.value && diasEntre(hoje0(), deIso(campoData.value)) < 0) {
+            avisar("A data da entrevista já passou. Ajuste ou apague.");
+            campoData.focus();
+            return;
+          }
+          E.roteiro = montarRoteiro(E.tipo, campoVaga.value.trim(), E.preoc);
+          E.dataReal = campoData.value ? deIso(campoData.value) : null;
+          E.slot = null;
+          E.pago = false;
+          E.aquec = null;
+          desenharRoteiro();
+          ir("tela-roteiro");
+        });
+
+        /* ---------- 3. Roteiro ---------- */
+        function linhaPuxou(p) {
+          var linha = h("div", { class: "tags" });
+          if (p.puxou.length) {
+            linha.appendChild(h("span", { class: "de", text: "da vaga:" }));
+            p.puxou.forEach(function (w) {
+              linha.appendChild(h("span", { class: "tag", lang: "en", text: w }));
+            });
+          } else {
+            linha.appendChild(h("span", { class: "de", text: "padrão do tipo" }));
+          }
+          return linha;
+        }
+        function desenharRoteiro() {
+          var r = E.roteiro;
+          var t = TIPOS[r.tipo];
+          var resumo = $("#rot-resumo");
+          limpar(resumo);
+          resumo.appendChild(h("strong", { text: t.nome }));
+          resumo.appendChild(document.createTextNode(": " + r.perguntas.length + " perguntas prováveis em 45 minutos "));
+          resumo.appendChild(selo("hipotese"));
+          if (E.dataReal) {
+            var n = diasEntre(hoje0(), E.dataReal);
+            resumo.appendChild(h("br"));
+            resumo.appendChild(document.createTextNode("Entrevista real: " + diaCurto(E.dataReal) + (n === 0 ? ", hoje." : n === 1 ? ", em 1 dia." : ", em " + n + " dias.")));
+          }
+
+          var pal = $("#rot-palavras");
+          limpar(pal);
+          var daVaga = r.perguntas.filter(function (p) {
+            return p.puxou.length;
+          }).length;
+          if (r.achados.length) {
+            pal.appendChild(h("p", { class: "rotulo", text: "Palavras que li na vaga" }));
+            var tags = h("div", { class: "tags" });
+            r.achados.forEach(function (a) {
+              tags.appendChild(h("span", { class: "tag", lang: "en", text: a.palavra }));
+            });
+            pal.appendChild(tags);
+            pal.appendChild(
+              h("p", {
+                class: "pequeno",
+                text: plural(daVaga, "pergunta veio", "perguntas vieram") + " dessas palavras. O resto é o padrão do tipo.",
+              })
+            );
+          } else {
+            pal.appendChild(h("p", { class: "rotulo", text: "Sem palavra da vaga" }));
+            pal.appendChild(h("p", { class: "pequeno", text: "Não achei palavra conhecida no texto da vaga. O roteiro saiu só pelo tipo. Volte e cole a vaga para ele ficar seu." }));
+          }
+
+          var blocos = $("#rot-blocos");
+          limpar(blocos);
+          t.blocos.forEach(function (b, i) {
+            var caixa = h("div", { class: "bloco" }, [
+              h("div", { class: "bloco-cab" }, [h("span", { class: "bloco-min", text: b.de + " a " + b.ate + " min" }), h("h3", { text: b.nome }), h("p", { class: "pequeno mudo", text: b.nota })]),
+            ]);
+            r.perguntas
+              .filter(function (p) {
+                return p.b === i;
+              })
+              .forEach(function (p) {
+                caixa.appendChild(h("div", { class: "perg" }, [h("p", { class: "perg-q", lang: "en", text: p.q }), linhaPuxou(p)]));
+              });
+            blocos.appendChild(caixa);
+          });
+
+          var sond = $("#rot-sondagens");
+          limpar(sond);
+          sond.hidden = !r.sondagens.length;
+          if (r.sondagens.length) {
+            sond.appendChild(h("h3", { text: "Onde quem entrevista vai apertar" }));
+            sond.appendChild(h("p", { class: "pequeno", text: "Pelo que você disse que preocupa:" }));
+            var ul = h("ul", { class: "lista marcada" });
+            r.sondagens.forEach(function (s) {
+              ul.appendChild(h("li", { class: "pequeno", text: s.sondagem }));
+            });
+            sond.appendChild(ul);
+          }
+        }
+        $("#btn-horario").addEventListener("click", function () {
+          desenharAgenda();
+          ir("tela-horario");
+        });
+
+        /* ---------- 4. Horário e compra ---------- */
+        var HORAS = ["08:00", "12:30", "18:30", "20:00"];
+        function gerarAgenda() {
+          var dias = [];
+          var d = hoje0();
+          while (dias.length < 6) {
+            d = maisDias(d, 1);
+            if (d.getDay() === 0 || d.getDay() === 6) continue;
+            var k = dias.length;
+            dias.push({
+              data: d,
+              slots: HORAS.map(function (hora, j) {
+                return { hora: hora, ocupado: (k * 3 + j * 5) % 7 < 2 };
+              }),
+            });
+          }
+          return dias;
+        }
+        function desenharAgenda() {
+          if (!E.agenda) E.agenda = gerarAgenda();
+          var caixa = $("#agenda");
+          limpar(caixa);
+          var abertos = 0;
+          E.agenda.forEach(function (dia) {
+            var depois = E.dataReal && dia.data.getTime() >= E.dataReal.getTime();
+            var nome = h("p", { class: "dia-nome" }, [diaCurto(dia.data)]);
+            var bloco = h("div", { class: "dia" }, [nome]);
+            if (depois) {
+              nome.appendChild(h("span", { text: " · fechado" }));
+            } else {
+              var grade = h("div", { class: "slots" });
+              dia.slots.forEach(function (s) {
+                var marcado = E.slot && E.slot.data.getTime() === dia.data.getTime() && E.slot.hora === s.hora;
+                if (s.ocupado) {
+                  grade.appendChild(h("button", { class: "slot fechado", type: "button", disabled: true, "aria-label": s.hora + ", ocupado" }, [h("b", { text: s.hora }), h("small", { text: "ocupado" })]));
+                } else {
+                  abertos++;
+                  grade.appendChild(
+                    h("button", {
+                      class: "slot",
+                      type: "button",
+                      text: s.hora,
+                      "aria-pressed": String(!!marcado),
+                      "aria-label": diaCurto(dia.data) + " às " + s.hora,
+                      on: {
+                        click: function () {
+                          E.slot = { data: dia.data, hora: s.hora };
+                          desenharAgenda();
+                          $("#pagamento").scrollIntoView({ block: "center", behavior: "smooth" });
+                        },
+                      },
+                    })
+                  );
+                }
+              });
+              bloco.appendChild(grade);
+            }
+            caixa.appendChild(bloco);
+          });
+          $("#hor-regra").textContent = E.dataReal
+            ? "Sua entrevista real é " + diaCurto(E.dataReal) + ". Só abrem os dias antes dela."
+            : "Você não informou a data da entrevista real. Todos os dias ficam abertos.";
+          $("#hor-sem-vaga").hidden = abertos > 0;
+          if (E.slot && E.dataReal && E.slot.data.getTime() >= E.dataReal.getTime()) E.slot = null;
+          var temSlot = !!E.slot;
+          $("#pagamento").hidden = !temSlot;
+          $("#acao-pagar").hidden = !temSlot;
+          if (temSlot) {
+            $("#pag-quando").textContent = TIPOS[E.roteiro.tipo].nome + " · " + diaCurto(E.slot.data) + " às " + E.slot.hora;
+            var folga = $("#pag-folga");
+            if (E.dataReal) {
+              var n = diasEntre(E.slot.data, E.dataReal);
+              folga.textContent = (n === 1 ? "Fica 1 dia" : "Ficam " + n + " dias") + " entre o simulado e a entrevista real para corrigir o que aparecer.";
+              folga.hidden = false;
+            } else {
+              folga.hidden = true;
+            }
+          }
+        }
+        $$("#pag-formas button").forEach(function (b) {
+          b.addEventListener("click", function () {
+            E.forma = b.getAttribute("data-forma");
+            $$("#pag-formas button").forEach(function (o) {
+              o.setAttribute("aria-selected", String(o === b));
+            });
+          });
+        });
+        $("#btn-pagar").addEventListener("click", function () {
+          if (!E.slot) return;
+          E.pago = true;
+          desenharConfirmacao();
+          pilha = [];
+          ir("tela-confirmado", true);
+          avisar("Pagamento simulado. Nada foi cobrado.");
+        });
+
+        /* ---------- 4b. Confirmação e arquivo .ics ---------- */
+        function fato(rotulo, valor, seloNo) {
+          return h("div", {}, [h("span", { text: rotulo }), h("span", { class: "v" }, [valor, seloNo || null])]);
+        }
+        function desenharConfirmacao() {
+          var caixa = $("#conf-fatos");
+          limpar(caixa);
+          caixa.appendChild(fato("Quando", diaCurto(E.slot.data) + ", " + E.slot.hora));
+          caixa.appendChild(fato("Fuso", "Brasília"));
+          caixa.appendChild(fato("Tipo", TIPOS[E.roteiro.tipo].nome));
+          caixa.appendChild(fato("Duração", "45 min", selo("hipotese")));
+          caixa.appendChild(fato("Com", "Entrevistadora A", selo("exemplo")));
+          caixa.appendChild(fato("Pago com", E.forma, selo("simulado")));
+          $("#ics-previa").textContent = montarIcs().replace(/\r\n/g, "\n");
+        }
+        function escIcs(s) {
+          return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+        }
+        /* Quebra de linha do iCalendar: no máximo 75 octetos por linha, continuação começa com espaço. */
+        function dobrar(linha) {
+          var enc = new TextEncoder();
+          var partes = [];
+          var atualL = "";
+          var bytes = 0;
+          Array.from(linha).forEach(function (ch) {
+            var n = enc.encode(ch).length;
+            if (bytes + n > 74) {
+              partes.push(atualL);
+              atualL = " ";
+              bytes = 1;
+            }
+            atualL += ch;
+            bytes += n;
+          });
+          partes.push(atualL);
+          return partes.join("\r\n");
+        }
+        function utcIcs(d) {
+          return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + "T" + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + pad(d.getUTCSeconds()) + "Z";
+        }
+        function montarIcs() {
+          var s = E.slot;
+          var hm = s.hora.split(":").map(Number);
+          /* Brasília é UTC-3 o ano inteiro. */
+          var ini = new Date(Date.UTC(s.data.getFullYear(), s.data.getMonth(), s.data.getDate(), hm[0] + 3, hm[1]));
+          var fim = new Date(ini.getTime() + 45 * 60000);
+          var t = TIPOS[E.roteiro.tipo];
+          var desc = ["Exemplo gerado por um protótipo da Rebase. Nenhuma sessão foi marcada de verdade.", "Tipo: " + t.nome + ". Horário de Brasília: " + s.hora + ".", "", "Perguntas prováveis:"]
+            .concat(
+              E.roteiro.perguntas.map(function (p, i) {
+                return i + 1 + ". " + p.q;
+              })
+            )
+            .join("\n");
+          var linhas = [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "PRODID:-//Rebase//Simulado ao vivo (prototipo)//PT-BR",
+            "CALSCALE:GREGORIAN",
+            "METHOD:PUBLISH",
+            "BEGIN:VEVENT",
+            "UID:simulado-" + utcIcs(ini) + "-" + E.roteiro.tipo + "@prototipo.rebase.invalid",
+            "DTSTAMP:" + utcIcs(new Date()),
+            "DTSTART:" + utcIcs(ini),
+            "DTEND:" + utcIcs(fim),
+            "SUMMARY:" + escIcs("Simulado ao vivo (exemplo): " + t.nome),
+            "DESCRIPTION:" + escIcs(desc),
+            "BEGIN:VALARM",
+            "ACTION:DISPLAY",
+            "DESCRIPTION:" + escIcs("Simulado ao vivo em 30 minutos"),
+            "TRIGGER:-PT30M",
+            "END:VALARM",
+            "END:VEVENT",
+            "END:VCALENDAR",
+          ];
+          return linhas.map(dobrar).join("\r\n") + "\r\n";
+        }
+        $("#btn-ics").addEventListener("click", function () {
+          var blob = new Blob([montarIcs()], { type: "text/calendar;charset=utf-8" });
+          var url = URL.createObjectURL(blob);
+          var a = h("a", { href: url, download: "simulado-ao-vivo.ics" });
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () {
+            URL.revokeObjectURL(url);
+          }, 2000);
+          avisar("Arquivo simulado-ao-vivo.ics gerado.");
+        });
+
+        /* ---------- 5. Aquecimento ---------- */
+        var LIMITE = 90;
+        var CRITERIOS = [
+          { id: "respondi", nome: "Respondi a pergunta", dica: "Comece pela resposta, em uma frase. O contexto vem depois, se pedirem." },
+          { id: "meu", nome: "Disse o que foi meu", dica: "Troque \"we\" por \"I\" onde a decisão ou o trabalho foi seu. Uma frase basta: \"My part was...\"" },
+          { id: "evidencia", nome: "Dei evidência", dica: "Feche cada história com como você sabe: um número, um antes e depois, ou quem confirmou." },
+        ];
+        var OPCOES = [
+          { v: 2, rotulo: "Sim" },
+          { v: 1, rotulo: "Em parte" },
+          { v: 0, rotulo: "Não" },
+        ];
+        var relogio = { id: null, inicio: 0 };
+
+        function pararRelogio() {
+          if (relogio.id) clearInterval(relogio.id);
+          relogio.id = null;
+        }
+        function comecarAquecimento() {
+          if (!E.roteiro) E.roteiro = montarRoteiro(E.tipo, campoVaga.value.trim(), E.preoc);
+          E.aquec = { perguntas: escolherAquecimento(E.roteiro), i: 0, respostas: [] };
+          desenharPergunta();
+          ir("tela-aquecimento");
+        }
+        ["#btn-aquecer-1", "#btn-aquecer-2", "#btn-aquecer-3"].forEach(function (s) {
+          $(s).addEventListener("click", comecarAquecimento);
+        });
+        $("#res-de-novo").addEventListener("click", function () {
+          pilha.pop();
+          comecarAquecimento();
+        });
+
+        function mostrarTempo(resta) {
+          $("#aq-relogio").textContent = mmss(resta);
+          $("#aq-barra").style.width = (resta / LIMITE) * 100 + "%";
+        }
+        function desenharPergunta() {
+          pararRelogio();
+          var a = E.aquec;
+          var p = a.perguntas[a.i];
+          $("#aq-pos").textContent = "Pergunta " + (a.i + 1) + " de " + a.perguntas.length;
+          $("#aq-fase").textContent = "Leia e respire";
+          $("#aq-prog").style.width = (a.i / a.perguntas.length) * 100 + "%";
+          $("#aq-fala").textContent = p.q;
+          $("#aq-relogio").classList.remove("fim");
+          mostrarTempo(LIMITE);
+          $("#aq-dica").textContent = "Responda em voz alta, em inglês. Nada é gravado.";
+          $("#aq-relogio-bloco").hidden = false;
+          $("#aq-avaliar").hidden = true;
+          $("#aq-comecar").hidden = false;
+          $("#aq-terminei").hidden = true;
+          $("#aq-proxima").hidden = true;
+        }
+        $("#aq-comecar").addEventListener("click", function () {
+          relogio.inicio = Date.now();
+          $("#aq-fase").textContent = "Respondendo";
+          $("#aq-comecar").hidden = true;
+          $("#aq-terminei").hidden = false;
+          pararRelogio();
+          relogio.id = setInterval(tique, 200);
+          tique();
+        });
+        function tique() {
+          var passou = (Date.now() - relogio.inicio) / 1000;
+          var resta = Math.max(0, Math.ceil(LIMITE - passou));
+          mostrarTempo(resta);
+          if (passou >= LIMITE) fimDaResposta(true);
+        }
+        $("#aq-terminei").addEventListener("click", function () {
+          fimDaResposta(false);
+        });
+        function fimDaResposta(estourou) {
+          if (!relogio.id) return;
+          pararRelogio();
+          var usado = estourou ? LIMITE : Math.min(LIMITE, Math.max(1, Math.round((Date.now() - relogio.inicio) / 1000)));
+          var a = E.aquec;
+          a.respostas[a.i] = { usado: usado, estourou: estourou, notas: {} };
+          $("#aq-fase").textContent = "Autoavaliação";
+          $("#aq-relogio-bloco").hidden = true;
+          $("#aq-terminei").hidden = true;
+          $("#aq-usado").textContent = estourou ? "Tempo. Você usou os 90 segundos." : "Você respondeu em " + mmss(usado) + ".";
+          $("#aq-avaliar").hidden = false;
+          desenharTrios();
+          $("#aq-avaliar").scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+        function desenharTrios() {
+          var a = E.aquec;
+          var notas = a.respostas[a.i].notas;
+          $$("#aq-avaliar .trio").forEach(function (trio) {
+            var crit = trio.getAttribute("data-crit");
+            limpar(trio);
+            OPCOES.forEach(function (o) {
+              trio.appendChild(
+                h("button", {
+                  type: "button",
+                  text: o.rotulo,
+                  "aria-pressed": String(notas[crit] === o.v),
+                  on: {
+                    click: function () {
+                      notas[crit] = o.v;
+                      desenharTrios();
+                    },
+                  },
+                })
+              );
+            });
+          });
+          var completo = CRITERIOS.every(function (c) {
+            return notas[c.id] != null;
+          });
+          var prox = $("#aq-proxima");
+          prox.hidden = !completo;
+          prox.textContent = a.i + 1 < a.perguntas.length ? "Próxima pergunta" : "Ver o resultado";
+        }
+        $("#aq-proxima").addEventListener("click", function () {
+          var a = E.aquec;
+          if (a.i + 1 < a.perguntas.length) {
+            a.i++;
+            desenharPergunta();
+            window.scrollTo({ top: 0, behavior: "instant" });
+          } else {
+            desenharResultado();
+            ir("tela-resultado");
+          }
+        });
+
+        /* ---------- 5b. Resultado ---------- */
+        function estadoDe(soma) {
+          return soma >= 5 ? "firme" : soma >= 3 ? "irregular" : "fraco";
+        }
+        function desenharResultado() {
+          var a = E.aquec;
+          var caixa = $("#res-criterios");
+          limpar(caixa);
+          var piores = [];
+          var menor = 99;
+          CRITERIOS.forEach(function (c) {
+            var soma = 0;
+            var marcas = h("div", { class: "marcas" });
+            a.respostas.forEach(function (r, i) {
+              soma += r.notas[c.id];
+              var rot = OPCOES.filter(function (o) {
+                return o.v === r.notas[c.id];
+              })[0].rotulo.toLowerCase();
+              marcas.appendChild(h("span", { text: "P" + (i + 1) + " " + rot }));
+            });
+            var est = estadoDe(soma);
+            if (soma < menor) {
+              menor = soma;
+              piores = [c];
+            } else if (soma === menor) piores.push(c);
+            var bloco = h("div", { class: "crit" }, [h("div", { class: "entre" }, [h("h3", { text: c.nome }), h("span", { class: "estado " + est, text: est })]), marcas]);
+            if (est !== "firme") bloco.appendChild(h("p", { class: "pequeno", text: c.dica }));
+            caixa.appendChild(bloco);
+          });
+          var tudoFirme = menor >= 5;
+          $("#res-resumo").textContent = tudoFirme
+            ? "Pelas suas marcas, os três pontos saíram firmes. Na sessão, peça para quem entrevista interromper mais."
+            : "Pelas suas marcas, peça para quem entrevista apertar em: " +
+              piores
+                .map(function (c) {
+                  return c.nome.toLowerCase();
+                })
+                .join(" e ") +
+              ".";
+
+          var tempos = $("#res-tempos");
+          limpar(tempos);
+          tempos.appendChild(h("p", { class: "rotulo", text: "As três perguntas e o seu tempo" }));
+          var ul = h("ul", { class: "lista" });
+          a.perguntas.forEach(function (p, i) {
+            var r = a.respostas[i];
+            ul.appendChild(
+              h("li", { class: "pequeno" }, [
+                h("strong", { text: "P" + (i + 1) + " · " + mmss(r.usado) + (r.estourou ? " · tempo esgotado" : "") }),
+                h("br"),
+                h("span", { lang: "en", text: p.q }),
+              ])
+            );
+          });
+          tempos.appendChild(ul);
+          tempos.appendChild(h("p", { class: "pequeno mudo", text: "É autoavaliação, não nota. Serve para chegar na sessão sabendo o que pedir." }));
+
+          $("#res-principal").textContent = E.pago ? "Ver como chega a devolutiva" : "Escolher horário";
+        }
+        $("#res-principal").addEventListener("click", function () {
+          if (E.pago) abrirDevolutiva();
+          else {
+            desenharAgenda();
+            ir("tela-horario");
+          }
+        });
+
+        /* ---------- 6. Devolutiva de exemplo (dado fictício) ---------- */
+        var MOMENTOS = [
+          {
+            t: "02:10",
+            min: 2.2,
+            titulo: "Apresentação longa demais",
+            estado: "fraco",
+            q: "Walk me through your background in two minutes.",
+            resp: "Falou por quatro minutos e meio. Listou empresa por empresa e a stack de cada uma. Não citou nenhum resultado.",
+            obs: "Cortei aos 4:30. Em dois minutos eu ainda não sabia o que você faz bem. Abra pelo resultado mais forte e deixe a lista de ferramentas para quando eu perguntar.",
+          },
+          {
+            t: "08:40",
+            min: 8.7,
+            titulo: "O \"we\" escondeu o seu papel",
+            estado: "irregular",
+            q: "Tell me about a project you owned end to end.",
+            resp: "Contou a migração do serviço de cobrança. Disse \"we\" do começo ao fim. O papel dele só apareceu na terceira sondagem.",
+            obs: "Perguntei três vezes \"what was your part?\". Só na terceira saiu que você desenhou a fila de reprocessamento. Isso é a primeira frase da história, não a última.",
+          },
+          {
+            t: "14:20",
+            min: 14.3,
+            titulo: "Decisão sem motivo",
+            estado: "fraco",
+            q: "Why a queue and not a synchronous retry?",
+            resp: "Respondeu \"it was the best practice\". Travou, pediu para repetir a pergunta e mudou de assunto.",
+            obs: "Você tinha o motivo: o pico de fim de mês derrubava o banco. Só contou depois que insisti. Quem entrevista quer ouvir a alternativa que você descartou e por quê.",
+          },
+          {
+            t: "19:05",
+            min: 19.1,
+            titulo: "Número com origem",
+            estado: "firme",
+            q: "How do you know it worked?",
+            resp: "Disse que o reprocessamento manual caiu de 40 casos por semana para 3, e que o número vem do painel de filas que ele mesmo montou.",
+            obs: "Melhor momento da sessão. Teve o número, de onde ele vem e o que era seu. Use esse formato nas outras histórias.",
+          },
+          {
+            t: "26:30",
+            min: 26.5,
+            titulo: "O inglês encurtou",
+            estado: "fraco",
+            q: "Tell me about a time you disagreed with a product manager. What exactly did you say?",
+            resp: "Começou bem. Quando veio a sondagem, as frases ficaram pela metade e a resposta virou generalidade: \"communication is important\".",
+            obs: "O conteúdo você tem. Faltou a história ensaiada em voz alta, com alguém interrompendo. Sob pressão, o inglês encurtou e a história sumiu.",
+          },
+          {
+            t: "33:15",
+            min: 33.25,
+            titulo: "Resposta direta",
+            estado: "firme",
+            q: "What would you do differently today?",
+            resp: "Respondeu em menos de um minuto: testaria a fila com carga real antes de ligar, e explicou o que isso teria evitado.",
+            obs: "Clara, curta, sem se defender. Quando a pergunta é fechada, a sua resposta sai firme.",
+          },
+          {
+            t: "40:00",
+            min: 40,
+            titulo: "Perguntas genéricas",
+            estado: "fraco",
+            q: "What questions do you have for me?",
+            resp: "Perguntou sobre a stack e sobre benefícios. Não perguntou nada sobre o time nem sobre o trabalho.",
+            obs: "Pergunte como o time decide, o que está quebrando hoje, como é a primeira entrega. Isso mostra que você já está pensando no trabalho.",
+          },
+        ];
+        var RUBRICA = [
+          { nome: "Clareza da resposta", estado: "irregular", porque: "Firme em pergunta fechada, perdida em pergunta aberta.", momentos: [0, 5] },
+          { nome: "O que foi seu", estado: "irregular", porque: "Aparece, mas só depois de três sondagens.", momentos: [1] },
+          { nome: "Evidência", estado: "firme", porque: "Número, origem do número e o que era seu.", momentos: [3] },
+          { nome: "Reação à interrupção", estado: "fraco", porque: "Na interrupção, a resposta encurta ou muda de assunto.", momentos: [2, 4] },
+          { nome: "Perguntas que você fez", estado: "fraco", porque: "Sobre stack e benefícios. Nada sobre o trabalho.", momentos: [6] },
+        ];
+        var ERROS = [
+          { nome: "Impacto invisível", oque: "Lista de ferramenta sem resultado.", aqui: "Na apresentação: quatro minutos de stack e nenhum resultado.", momento: 0 },
+          { nome: "Decisão sem defesa", oque: "Não sabe explicar por que escolheu.", aqui: "A fila era a escolha certa, mas o motivo só saiu na insistência.", momento: 2 },
+          { nome: "Inglês sob pressão", oque: "Trava quando a pergunta aperta.", aqui: "Na sondagem sobre a discordância, as frases ficaram pela metade.", momento: 4 },
+        ];
+        var PASSOS = [
+          { t: "Reescreva a abertura de dois minutos", d: "Comece pelo resultado da fila de reprocessamento. Grave, cronometre e corte até caber." },
+          { t: "Uma linha por decisão", d: "Para três decisões do projeto, escreva: escolhi X em vez de Y porque Z. Leia em voz alta, em inglês." },
+          { t: "Ensaie a discordância com interrupção", d: "Conte a história para alguém que interrompe duas vezes. E leve três perguntas sobre o trabalho para o fim." },
+        ];
+        var dev = { aba: "momentos", aberto: -1, pronto: false };
+
+        function botaoMomento(i) {
+          return h("button", {
+            class: "ver-momento",
+            type: "button",
+            text: "Ver " + MOMENTOS[i].t,
+            "aria-label": "Ver o momento " + MOMENTOS[i].t + ": " + MOMENTOS[i].titulo,
+            on: {
+              click: function () {
+                abrirAba("momentos");
+                abrirMomento(i, true);
+              },
+            },
+          });
+        }
+        function desenharMomentos() {
+          var mapa = $("#dev-mapa");
+          limpar(mapa);
+          MOMENTOS.forEach(function (m, i) {
+            mapa.appendChild(h("i", { class: m.estado + (i === dev.aberto ? " atual" : ""), style: "left:" + (m.min / 45) * 100 + "%" }));
+          });
+          var caixa = $("#dev-momentos");
+          limpar(caixa);
+          MOMENTOS.forEach(function (m, i) {
+            var aberto = i === dev.aberto;
+            var item = h("div", { class: "momento" + (aberto ? " aberto" : ""), id: "momento-" + i });
+            item.appendChild(
+              h(
+                "button",
+                {
+                  class: "momento-cab",
+                  type: "button",
+                  "aria-expanded": String(aberto),
+                  on: {
+                    click: function () {
+                      abrirMomento(aberto ? -1 : i, false);
+                    },
+                  },
+                },
+                [h("span", { class: "hora", text: m.t }), h("span", { class: "tit", text: m.titulo }), h("span", { class: "estado " + m.estado, text: m.estado })]
+              )
+            );
+            if (aberto) {
+              item.appendChild(
+                h("div", { class: "momento-corpo" }, [
+                  h("p", { class: "fala p", lang: "en", text: m.q }),
+                  h("div", { class: "pilha-s" }, [h("p", { class: "rotulo", text: "O que o Candidato B respondeu" }), h("p", { class: "pequeno", text: m.resp })]),
+                  h("div", { class: "pilha-s" }, [h("p", { class: "rotulo", text: "Observação de quem entrevistou" }), h("p", { class: "pequeno obs", text: m.obs })]),
+                ])
+              );
+            }
+            caixa.appendChild(item);
+          });
+        }
+        function abrirMomento(i, rolar) {
+          dev.aberto = i;
+          desenharMomentos();
+          if (rolar && i >= 0) {
+            var alvo = $("#momento-" + i);
+            var y = alvo.getBoundingClientRect().top + window.scrollY - 96;
+            window.scrollTo({ top: Math.max(0, y), behavior: "instant" });
+          }
+        }
+        function abrirAba(aba) {
+          dev.aba = aba;
+          $$("#dev-abas button").forEach(function (b) {
+            b.setAttribute("aria-selected", String(b.getAttribute("data-aba") === aba));
+          });
+          ["momentos", "rubrica", "erros", "passos"].forEach(function (a) {
+            $("#aba-" + a).hidden = a !== aba;
+          });
+        }
+        $$("#dev-abas button").forEach(function (b) {
+          b.addEventListener("click", function () {
+            abrirAba(b.getAttribute("data-aba"));
+          });
+        });
+        function desenharDevolutiva() {
+          desenharMomentos();
+          var rub = $("#dev-rubrica");
+          limpar(rub);
+          RUBRICA.forEach(function (c) {
+            var links = h("div", { class: "linha quebra", style: "gap: 4px 16px" });
+            c.momentos.forEach(function (i) {
+              links.appendChild(botaoMomento(i));
+            });
+            rub.appendChild(h("div", { class: "crit" }, [h("div", { class: "entre" }, [h("h3", { text: c.nome }), h("span", { class: "estado " + c.estado, text: c.estado })]), h("p", { class: "pequeno", text: c.porque }), links]));
+          });
+          var erros = $("#dev-erros");
+          limpar(erros);
+          ERROS.forEach(function (e, i) {
+            erros.appendChild(
+              h("div", { class: "cartao pilha-s" }, [
+                h("p", { class: "eyebrow", text: "Erro " + (i + 1) + " de 3" }),
+                h("h3", { text: e.nome }),
+                h("p", { class: "pequeno mudo", text: e.oque }),
+                h("p", { class: "pequeno obs", text: e.aqui }),
+                botaoMomento(e.momento),
+              ])
+            );
+          });
+          var passos = $("#dev-passos");
+          limpar(passos);
+          PASSOS.forEach(function (p) {
+            passos.appendChild(h("li", {}, [h("div", {}, [h("h3", { text: p.t }), h("p", { class: "pequeno", text: p.d })])]));
+          });
+          dev.pronto = true;
+        }
+        function abrirDevolutiva() {
+          if (!dev.pronto) desenharDevolutiva();
+          abrirAba("momentos");
+          if (dev.aberto < 0) abrirMomento(0, false);
+          ir("tela-devolutiva");
+        }
+        $("#btn-ligacao").addEventListener("click", function () {
+          ir("tela-ligacao");
+        });
+
+        /* ---------- 7. Ligação ---------- */
+        $("#btn-sob-pressao").addEventListener("click", function () {
+          avisar("Simulado: aqui abriria o treino Sob pressão.");
+        });
+        $("#btn-mentoria").addEventListener("click", function () {
+          avisar("Simulado: aqui abriria a página da mentoria.");
+        });
+        $("#btn-recomecar").addEventListener("click", function () {
+          pararRelogio();
+          E = novoEstado();
+          campoVaga.value = "";
+          campoData.value = "";
+          dev.aberto = -1;
+          pilha = [];
+          desenharMontar();
+          ir("tela-entrada", true);
+          avisar("Tudo limpo.");
+        });
+
+        desenharMontar();
+      })();
+    </script>
+  </body>
+</html>

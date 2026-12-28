@@ -1,0 +1,1373 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light" />
+    <title>Sob pressão · protótipo Rebase</title>
+    <meta name="description" content="Treino de defender decisão em inglês, com cronômetro e interrupção. Protótipo com dados de exemplo." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Sob pressão · protótipo Rebase" />
+    <meta property="og:description" content="Treino de defender decisão em inglês, com cronômetro e interrupção. Protótipo com dados de exemplo." />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="../_base/base.css" />
+    <style>
+      .app {
+        display: flex;
+        flex-direction: column;
+      }
+      main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      .tela {
+        flex: 1;
+      }
+      .alvo {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+      }
+      .link-btn {
+        color: var(--green-text); /* verde escuro: passa de 4,5:1 também sobre cartão terra */
+      }
+      .topo {
+        padding-block: 2px;
+      }
+      .topo .marca {
+        min-height: 44px;
+      }
+      .chip {
+        min-height: 44px;
+        padding: 8px 14px;
+        text-align: left;
+      }
+      .btn svg,
+      .barra-baixo svg {
+        flex: none;
+      }
+
+      /* Balão do entrevistador */
+      .balao-bloco {
+        display: grid;
+        gap: 6px;
+        justify-items: start;
+      }
+      .balao {
+        background: var(--ink);
+        color: #edeae2;
+        border-radius: 18px 18px 18px 4px;
+        padding: 16px 18px;
+        font-size: 1.22rem;
+        line-height: 1.35;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+      }
+      .balao.menor {
+        font-size: 1rem;
+        padding: 12px 15px;
+        line-height: 1.4;
+      }
+      .balao.interrupcao {
+        background: var(--terra-text);
+        color: #f7f4ed;
+        font-size: 1.22rem;
+        padding: 14px 18px;
+      }
+      .entra {
+        animation: entra 0.28s ease-out;
+      }
+      @keyframes entra {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* Relógio */
+      .tela-resposta {
+        display: flex;
+        flex-direction: column;
+      }
+      .tela-resposta > .secao {
+        flex: 1;
+        align-content: start;
+      }
+      .rotulo.terra {
+        color: var(--terra-text);
+      }
+      .barra-baixo {
+        background: var(--card);
+      }
+      .passos li > div {
+        display: grid;
+        gap: 4px;
+      }
+      .aviso {
+        width: max-content; /* sem isto o aviso do kit quebra em coluna estreita */
+      }
+      .relogio {
+        font-family: var(--mono);
+        font-size: 5.25rem;
+        font-weight: 600;
+        letter-spacing: -0.04em;
+        line-height: 1;
+        color: var(--ink);
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+      }
+      .estado-mic {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-align: center;
+        min-height: 22px;
+      }
+      .ponto {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--terra);
+        flex: none;
+        animation: pulso 1.2s ease-in-out infinite;
+      }
+      @keyframes pulso {
+        50% {
+          opacity: 0.25;
+        }
+      }
+
+      /* Player da própria resposta */
+      .player {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 14px;
+        align-items: center;
+      }
+      .player .btn {
+        min-width: 112px;
+      }
+      .player .tempo {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 6px;
+      }
+
+      /* Rubrica */
+      .niveis {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
+        gap: 6px;
+      }
+      .niveis button {
+        min-height: 46px;
+        padding: 6px 2px;
+        border-radius: 8px;
+        border: 1px solid var(--hairline-strong);
+        background: var(--card);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+      .niveis button[aria-pressed="true"] {
+        font-weight: 600;
+      }
+      .niveis button[aria-pressed="true"][data-n="2"] {
+        background: var(--green);
+        border-color: var(--green);
+        color: var(--on-green);
+      }
+      .niveis button[aria-pressed="true"][data-n="1"] {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--bg);
+      }
+      .niveis button[aria-pressed="true"][data-n="0"] {
+        background: var(--terra-text);
+        border-color: var(--terra-text);
+        color: var(--bg);
+      }
+      .dizer {
+        border-left: 2px solid var(--green-line);
+        padding-left: 12px;
+        display: grid;
+        gap: 4px;
+      }
+      .dizer p:not(.rotulo) {
+        color: var(--ink);
+        font-size: 0.97rem;
+        line-height: 1.4;
+      }
+      .item-falta {
+        outline: 2px solid var(--terra);
+        outline-offset: 2px;
+      }
+
+      /* Histórico */
+      .marcas {
+        display: flex;
+        gap: 5px;
+      }
+      .marcas span {
+        width: 14px;
+        height: 14px;
+        border-radius: 4px;
+        border: 1.5px solid var(--ink);
+      }
+      .marcas .n2 {
+        background: var(--green);
+        border-color: var(--green);
+      }
+      .marcas .n1 {
+        background: linear-gradient(90deg, var(--ink) 50%, transparent 50%);
+      }
+      .marcas .n0 {
+        border-color: var(--terra);
+      }
+      .marcas .nx {
+        border-style: dotted;
+        border-color: var(--stone);
+      }
+      .legenda {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+      }
+      .legenda span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      /* Ao vivo */
+      .preco {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .preco .selo {
+        align-self: center;
+      }
+      .fatos li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--hairline);
+      }
+      .barra-baixo button {
+        grid-auto-flow: row;
+        align-content: center;
+      }
+    </style>
+    <script>
+      window.PROTOTIPO = {
+        nome: "Sob pressão",
+        real: [
+          "6 cenários em inglês, 2 por tipo de pressão (backend, frontend e dados).",
+          "Cronômetro de 60 segundos, com uma interrupção do entrevistador aos 25.",
+          "Gravação da sua resposta, só na memória deste navegador, quando ele libera o microfone. Sem microfone, o treino segue só com o relógio.",
+          "Leitura da pergunta em voz alta, quando o aparelho tem voz em inglês instalada.",
+          "Rubrica de 5 itens preenchida por você. Não há IA avaliando a resposta.",
+          "Histórico dos treinos neste navegador (localStorage), com Recomeçar.",
+        ],
+        simulado: [
+          "Reservar lugar no Sob pressão ao vivo: não reserva nada e não envia nada.",
+          "Pagamento: não existe. Nada é cobrado.",
+        ],
+        hipoteses: [
+          "R$ 147 por mês.",
+          "2 encontros ao vivo por mês, de 75 minutos cada.",
+          "Grupo de até 8 pessoas.",
+          "Cada pessoa passa por 1 cenário por encontro.",
+          "O treino no celular fica grátis.",
+        ],
+      };
+    </script>
+    <script src="../_base/base.js" defer></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topo">
+        <a class="marca" href="#" id="marca" aria-label="Rebase, voltar ao início do treino">
+          <svg viewBox="209 224 255 359" aria-hidden="true"><path fill="#2E7D5B" d="M209 224H299L464 389V419L299 583H209L389 404Z" /></svg>
+          rebase<span class="cursor"></span>
+        </a>
+        <span class="eyebrow">Sob pressão</span>
+      </header>
+
+      <main>
+        <!-- 1. Entrada -->
+        <div class="tela" id="tela-entrada">
+          <section class="secao pilha">
+            <p class="eyebrow">Erro 3 · inglês sob pressão</p>
+            <h1>Defenda sua decisão em inglês quando a pergunta aperta.</h1>
+            <p class="lead">O problema não é vocabulário. É sustentar a decisão quando alguém discorda, em inglês, sem tempo de pensar.</p>
+            <button class="btn bloco" type="button" id="btn-treinar">Treinar agora (2 minutos)</button>
+            <p class="pequeno mudo">Um cenário, 60 segundos em voz alta, uma interrupção. Depois você se ouve e se avalia.</p>
+          </section>
+
+          <section class="secao pilha">
+            <p class="eyebrow">Escolha a pressão</p>
+            <div class="chips" id="chips-tipo" role="group" aria-label="Tipo de pressão"></div>
+            <div class="balao-bloco">
+              <div class="linha">
+                <span class="rotulo">O que você vai ouvir</span>
+                <span class="selo exemplo">exemplo</span>
+              </div>
+              <p class="balao menor" lang="en" id="amostra"></p>
+            </div>
+          </section>
+
+          <section class="secao pilha">
+            <div class="cartao plano pilha-s">
+              <div class="entre">
+                <h3>O treino no celular fica grátis</h3>
+                <span class="selo hipotese">hipótese</span>
+              </div>
+              <p class="pequeno">Aqui você treina sozinho e se avalia. No Sob pressão ao vivo, quem já contratou devs brasileiros faz a pergunta seguinte.</p>
+              <div><button class="link-btn alvo" type="button" data-ir="aovivo">Ver a proposta do ao vivo</button></div>
+            </div>
+            <p class="pequeno mudo">Não é curso de inglês. É treino de defesa de decisão técnica, em inglês.</p>
+          </section>
+        </div>
+
+        <!-- 2. Cenário -->
+        <div class="tela" id="tela-cenario" hidden>
+          <section class="secao pilha">
+            <div class="entre">
+              <p class="eyebrow" id="cen-posicao"></p>
+              <span class="selo exemplo">exemplo</span>
+            </div>
+            <h2 id="cen-tipo"></h2>
+            <div class="cartao plano pilha-s">
+              <p class="rotulo">Contexto</p>
+              <p id="cen-contexto"></p>
+            </div>
+            <div class="balao-bloco">
+              <p class="rotulo">Entrevistador</p>
+              <p class="balao" lang="en" id="cen-fala"></p>
+            </div>
+            <button class="btn claro bloco" type="button" id="btn-ouvir" hidden>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M16.5 8.5a5 5 0 0 1 0 7" /></svg>
+              <span id="btn-ouvir-texto">Ouvir a pergunta</span>
+            </button>
+            <button class="btn bloco" type="button" id="btn-responder">Responder</button>
+            <p class="pequeno mudo">60 segundos, em voz alta. No meio, o entrevistador interrompe. O navegador vai pedir o microfone para você se ouvir depois: a gravação fica só na memória dele e não é enviada.</p>
+            <div class="entre">
+              <button class="link-btn alvo" type="button" id="btn-trocar">Trocar cenário</button>
+              <button class="link-btn alvo" type="button" data-ir="entrada">Voltar</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- 3. Resposta sob relógio -->
+        <div class="tela tela-resposta" id="tela-resposta" hidden>
+          <section class="secao pilha">
+            <p class="eyebrow" style="text-align: center">Responda em voz alta</p>
+            <p class="relogio" id="relogio" role="timer" aria-label="Tempo restante">1:00</p>
+            <div class="progresso" aria-hidden="true"><span id="relogio-barra" style="width: 100%"></span></div>
+            <p class="estado-mic pequeno" id="estado-mic" aria-live="polite"></p>
+            <div class="cartao terra pilha-s" id="mic-pedindo" hidden>
+              <p class="pequeno">Permita o microfone para se ouvir depois. O relógio só começa depois da sua escolha.</p>
+              <button class="btn claro bloco" type="button" id="btn-sem-mic">Seguir sem microfone</button>
+            </div>
+            <div class="balao-bloco">
+              <p class="rotulo">Entrevistador</p>
+              <p class="balao" lang="en" id="resp-fala"></p>
+            </div>
+            <div class="balao-bloco" id="resp-interrupcao" aria-live="assertive" hidden>
+              <p class="rotulo terra">Interrompeu aos 25 segundos</p>
+              <p class="balao interrupcao" lang="en" id="resp-followup"></p>
+            </div>
+          </section>
+          <div class="acao-fixa">
+            <button class="btn fantasma bloco" type="button" id="btn-terminei">Terminei</button>
+          </div>
+        </div>
+
+        <!-- 4. Ouvir e avaliar -->
+        <div class="tela" id="tela-avaliar" hidden>
+          <section class="secao pilha">
+            <p class="eyebrow">Ouvir e avaliar</p>
+            <h2 id="avaliar-titulo">Ouça e marque o que você fez.</h2>
+            <div class="cartao pilha-s" id="player" hidden>
+              <div class="player">
+                <button class="btn" type="button" id="btn-play">Ouvir</button>
+                <div>
+                  <div class="progresso" aria-hidden="true"><span id="play-barra"></span></div>
+                  <div class="tempo mono mudo"><span id="play-agora">0:00</span><span id="play-total">0:00</span></div>
+                </div>
+              </div>
+              <p class="pequeno mudo">Só na memória deste navegador. Some quando você começa outro treino.</p>
+            </div>
+            <div class="cartao plano" id="player-espera" hidden><p class="pequeno">Preparando a sua gravação.</p></div>
+            <div class="cartao terra" id="sem-gravacao" hidden>
+              <p class="pequeno">Sem gravação desta vez. Avalie pelo que você lembra de ter dito.</p>
+            </div>
+            <p class="pequeno mudo">Quem avalia aqui é você, pela rubrica. Ninguém mais ouve a resposta.</p>
+          </section>
+
+          <section class="secao pilha">
+            <div class="entre">
+              <div class="linha">
+                <p class="eyebrow">Rubrica</p>
+                <span class="selo exemplo" id="selo-rubrica-exemplo" hidden>exemplo</span>
+              </div>
+              <button class="link-btn alvo" type="button" id="btn-exemplo">Usar um exemplo</button>
+            </div>
+            <div class="pilha" id="rubrica"></div>
+            <button class="btn bloco" type="button" id="btn-resultado">Ver resultado</button>
+          </section>
+        </div>
+
+        <!-- 5. Resultado -->
+        <div class="tela" id="tela-resultado" hidden>
+          <section class="secao pilha">
+            <p class="eyebrow">Resultado · sem nota</p>
+            <h2>O que treinar na próxima</h2>
+            <div class="pilha" id="res-lista"></div>
+            <button class="btn bloco" type="button" id="btn-outro">Outro cenário</button>
+          </section>
+
+          <section class="secao pilha">
+            <div class="cartao plano pilha-s">
+              <h3>Você se avaliou sozinho.</h3>
+              <p class="pequeno">No Sob pressão ao vivo, outra pessoa preenche esta rubrica e quem já contratou faz a pergunta seguinte.</p>
+              <div><button class="link-btn alvo" type="button" data-ir="aovivo">Ver a proposta do ao vivo</button></div>
+            </div>
+          </section>
+
+          <section class="secao pilha">
+            <div class="entre">
+              <h3 id="hist-titulo">Seus treinos neste navegador</h3>
+              <button class="link-btn alvo" type="button" id="btn-recomecar">Recomeçar</button>
+            </div>
+            <ul class="lista" id="hist-lista"></ul>
+            <div class="legenda pequeno mudo" aria-hidden="true">
+              <span><span class="marcas"><span class="n2"></span></span>fiz</span>
+              <span><span class="marcas"><span class="n1"></span></span>mais ou menos</span>
+              <span><span class="marcas"><span class="n0"></span></span>não fiz</span>
+            </div>
+            <p class="pequeno mudo">Fica só neste aparelho. Recomeçar apaga tudo.</p>
+          </section>
+        </div>
+
+        <!-- 6. Sob pressão ao vivo -->
+        <div class="tela" id="tela-aovivo" hidden>
+          <section class="secao pilha">
+            <p class="eyebrow">O produto pago · proposta</p>
+            <h1>Sob pressão ao vivo</h1>
+            <p class="lead">Grupo pequeno, conduzido por quem já contratou e liderou devs brasileiros em times internacionais. A pergunta seguinte vem de quem já esteve do lado que contrata.</p>
+            <div class="cartao pilha">
+              <div class="preco">
+                <p class="numero">R$ 147</p>
+                <span>por mês</span>
+                <span class="selo hipotese">hipótese</span>
+              </div>
+              <ul class="lista fatos">
+                <li><span><strong>2</strong> encontros ao vivo por mês</span><span class="selo hipotese">hipótese</span></li>
+                <li><span><strong>75</strong> minutos por encontro</span><span class="selo hipotese">hipótese</span></li>
+                <li><span>Grupo de até <strong>8</strong> pessoas</span><span class="selo hipotese">hipótese</span></li>
+                <li><span><strong>1</strong> cenário por pessoa, por encontro</span><span class="selo hipotese">hipótese</span></li>
+                <li><span>Treino no celular: <strong>grátis</strong></span><span class="selo hipotese">hipótese</span></li>
+              </ul>
+              <div class="js-reserva pilha-s"></div>
+            </div>
+          </section>
+
+          <section class="secao pilha">
+            <h2>Como é um encontro</h2>
+            <ol class="passos">
+              <li>
+                <div>
+                  <h3>Você leva uma decisão do seu Núcleo</h3>
+                  <p class="pequeno">Um fato confirmado: o que foi seu e como você sabe. O cenário sai dele, não de um banco de perguntas.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>Chega a sua vez</h3>
+                  <p class="pequeno">Quem conduz faz a pergunta em inglês e aperta: discorda, pede o número, interrompe.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>O grupo preenche a rubrica</h3>
+                  <p class="pequeno">Os mesmos 5 itens do treino, marcados por outra pessoa, enquanto você responde.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>Você refaz a resposta</h3>
+                  <p class="pequeno">Mesma pergunta, segunda tentativa, olhando para o que a rubrica mostrou.</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+
+          <section class="secao pilha">
+            <h2>O que o treino no celular não tem</h2>
+            <div class="cartao plano pilha-s">
+              <h3>Alguém que contratou fazendo a pergunta seguinte</h3>
+              <p class="pequeno">No celular a interrupção é fixa. Ao vivo, ela nasce do que você acabou de dizer.</p>
+            </div>
+            <div class="cartao plano pilha-s">
+              <h3>Cenário tirado do seu Núcleo</h3>
+              <p class="pequeno">Você defende o que fez de verdade, não um caso de exemplo.</p>
+            </div>
+            <div class="cartao plano pilha-s">
+              <h3>Rubrica preenchida por outra pessoa</h3>
+              <p class="pequeno">Sozinho, é fácil marcar "Fiz". Outra pessoa marca o que ouviu.</p>
+            </div>
+          </section>
+
+          <section class="secao pilha">
+            <h2>Para quem é</h2>
+            <ul class="lista marcada">
+              <li>Dev pleno ou sênior que já faz entrevista em inglês e perde o fio quando a pergunta aperta.</li>
+              <li>Quem tem decisões técnicas próprias para defender e quer ouvir a objeção antes da entrevista.</li>
+            </ul>
+            <h2>Para quem não é</h2>
+            <ul class="lista marcada fora">
+              <li>Quem quer aprender inglês do zero.</li>
+              <li>Quem procura aula de gramática ou conversação geral.</li>
+              <li>Quem quer resposta pronta para decorar.</li>
+            </ul>
+          </section>
+
+          <section class="secao pilha">
+            <div class="js-reserva pilha-s"></div>
+            <div class="cartao escuro pilha-s">
+              <h3>Na mentoria da Rebase</h3>
+              <p>Isso é feito com o seu caso: as perguntas saem do seu Núcleo e do CV que você mandou para a vaga. É o princípio do método: sustentar em entrevista tudo o que está no CV.</p>
+            </div>
+            <div><button class="link-btn alvo" type="button" data-ir="entrada">Voltar ao treino grátis</button></div>
+          </section>
+        </div>
+      </main>
+
+      <nav class="barra-baixo" id="barra-baixo" aria-label="Seções">
+        <button type="button" data-aba="treino" aria-current="page">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5" /><path d="M12 9.5v4l2.5 2M9.5 3h5" /></svg>
+          Treino
+        </button>
+        <button type="button" data-aba="aovivo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3.2" /><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5" /><circle cx="17" cy="8" r="2.4" /><path d="M17.5 13.2c2 .4 3.2 1.9 3.6 4.3" /></svg>
+          Ao vivo
+        </button>
+      </nav>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- Conteúdo ---------- */
+
+        var TIPOS = {
+          discorda: { nome: "Discordam da sua decisão", amostra: "We did the opposite last year and it saved us. Why was your call the right one?" },
+          numero: { nome: "Pedem o número", amostra: "From what to what, and how did you measure it?" },
+          interrompe: { nome: "Interrompem e mudam a pergunta", amostra: "Sorry to interrupt. Skip the context." },
+        };
+        var ORDEM_TIPOS = ["discorda", "numero", "interrompe"];
+
+        /* Todos os cenários são fictícios. Ordem alterna os tipos. */
+        var CENARIOS = [
+          {
+            id: "monolito",
+            tipo: "discorda",
+            area: "Backend",
+            curto: "Monolito para serviços",
+            contexto: "Você contou que dividiu um monolito em serviços.",
+            fala: "You said you moved from a monolith to services. We did the opposite last year and it saved us. Why was your call the right one?",
+            interrupcao: "And the trade-off?",
+          },
+          {
+            id: "latencia",
+            tipo: "numero",
+            area: "Backend",
+            curto: "Latência da API",
+            contexto: 'No seu CV está escrito "reduced latency" na API de checkout.',
+            fala: "You wrote 'reduced latency'. From what to what, and how did you measure it?",
+            interrupcao: "Is that p50 or p99?",
+          },
+          {
+            id: "streaming",
+            tipo: "interrompe",
+            area: "Dados",
+            curto: "Lote para streaming",
+            contexto: "Você está no meio da explicação de por que trocou a carga em lote por streaming.",
+            fala: "Sorry to interrupt. Skip the context. What would you do differently today?",
+            interrupcao: "Okay. And who pushed back at the time?",
+          },
+          {
+            id: "ssr",
+            tipo: "discorda",
+            area: "Frontend",
+            curto: "SPA para renderização no servidor",
+            contexto: "Você contou que migrou o app de SPA para renderização no servidor.",
+            fala: "You moved the whole app to server-side rendering. I would have kept the SPA and fixed the bundle. Why wasn't that enough?",
+            interrupcao: "What did you give up to get there?",
+          },
+          {
+            id: "pipeline",
+            tipo: "numero",
+            area: "Dados",
+            curto: "Pipeline mais confiável",
+            contexto: 'Você disse que o pipeline novo deixou os dados "more reliable".',
+            fala: "You said the new pipeline made the data 'more reliable'. How many failed loads before, how many after, and who was counting?",
+            interrupcao: "Over what period?",
+          },
+          {
+            id: "designsystem",
+            tipo: "interrompe",
+            area: "Frontend",
+            curto: "Design system do time",
+            contexto: "Você está contando como o time chegou ao design system.",
+            fala: "Let me stop you there. I don't need the history. Which part of it was actually yours?",
+            interrupcao: "Different question: would you build it again, or adopt an existing one?",
+          },
+        ];
+
+        var RUBRICA = [
+          {
+            titulo: "Respondi a pergunta feita, na primeira frase.",
+            detalhe: "A resposta veio antes do contexto.",
+            dizer: ["The short answer is...", "Yes. And here is why."],
+            proxima: "Abra com a resposta. O contexto vem depois, se pedirem.",
+          },
+          {
+            titulo: "Dei o motivo da decisão, não a história.",
+            detalhe: "O critério que pesou, não a ordem em que as coisas aconteceram.",
+            dizer: ["The main reason was...", "What made the difference was..."],
+            proxima: "Diga em uma frase o critério que pesou. Corte a cronologia.",
+          },
+          {
+            titulo: "Citei a alternativa e o que abri mão.",
+            detalhe: "Dei nome à outra opção e ao custo da minha escolha.",
+            dizer: ["We considered X, but...", "The price we paid was..."],
+            proxima: "Dê nome à outra opção e diga o que a sua escolha custou.",
+          },
+          {
+            titulo: "Dei um número ou um fato que posso sustentar.",
+            detalhe: "Algo que eu sei de onde veio e repetiria se perguntassem de novo.",
+            dizer: ["I don't have the exact number; the order of magnitude was...", "We measured it with..."],
+            proxima: "Sem o número exato, dê a ordem de grandeza e diga como mediu.",
+          },
+          {
+            titulo: "Mantive o ritmo quando fui interrompido.",
+            detalhe: "Respondi o follow-up sem recomeçar a resposta do zero.",
+            dizer: ["Sure. In one sentence: ...", "Fair question. Let me answer that first."],
+            proxima: "Responda a interrupção em uma frase e retome de onde parou.",
+          },
+        ];
+        var NIVEIS = ["Não fiz", "Mais ou menos", "Fiz"];
+        var TOTAL_S = 60;
+        var INTERRUPCAO_S = 25;
+        var EXEMPLO_RUBRICA = [2, 1, 0, 0, 1];
+
+        /* ---------- Estado ---------- */
+
+        var CHAVE = "rebase-sob-pressao-v1";
+        var dados = lerDados();
+        var estado = {
+          tela: "entrada",
+          ultimaTreino: "entrada",
+          tipo: "discorda",
+          indice: 0,
+          rubrica: [null, null, null, null, null],
+          rubricaExemplo: false,
+          interrompido: false,
+          gravacao: null, // { url, dur }
+          esperandoGravacao: false,
+          vez: 0,
+          rodando: false,
+          inicio: 0,
+          tique: null,
+          gravador: null,
+          fluxo: null,
+        };
+        var audio = new Audio();
+        var vozEn = null;
+        var falando = false;
+
+        function lerDados() {
+          var d = {};
+          try {
+            d = JSON.parse(localStorage.getItem(CHAVE)) || {};
+          } catch (e) {
+            d = {};
+          }
+          if (!Array.isArray(d.historico)) d.historico = [];
+          d.reservado = !!d.reservado;
+          return d;
+        }
+        function salvarDados() {
+          try {
+            localStorage.setItem(CHAVE, JSON.stringify(dados));
+          } catch (e) {
+            /* sem localStorage: fica só na memória */
+          }
+        }
+
+        /* ---------- Utilidades ---------- */
+
+        function $(id) {
+          return document.getElementById(id);
+        }
+        function el(tag, attrs, filhos) {
+          var n = document.createElement(tag);
+          Object.keys(attrs || {}).forEach(function (k) {
+            if (k === "text") n.textContent = attrs[k];
+            else n.setAttribute(k, attrs[k]);
+          });
+          (filhos || []).forEach(function (f) {
+            if (f) n.appendChild(f);
+          });
+          return n;
+        }
+        function limpar(n) {
+          while (n.firstChild) n.removeChild(n.firstChild);
+        }
+        function avisar(t) {
+          if (window.aviso) window.aviso(t);
+        }
+        function mmss(s) {
+          s = Math.max(0, Math.round(s));
+          return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+        }
+        function cenario() {
+          return CENARIOS[estado.indice];
+        }
+
+        /* ---------- Navegação ---------- */
+
+        var TELAS = ["entrada", "cenario", "resposta", "avaliar", "resultado", "aovivo"];
+
+        function ir(tela) {
+          if (estado.tela === "resposta" && tela !== "avaliar") cancelarResposta();
+          if (estado.tela === "cenario") pararFala();
+          if (estado.tela === "avaliar") audio.pause();
+          estado.tela = tela;
+          if (tela !== "aovivo") estado.ultimaTreino = tela === "resposta" ? "cenario" : tela;
+          TELAS.forEach(function (t) {
+            $("tela-" + t).hidden = t !== tela;
+          });
+          $("barra-baixo").hidden = tela === "resposta";
+          document.querySelectorAll("#barra-baixo button").forEach(function (b) {
+            var ativa = (b.getAttribute("data-aba") === "aovivo") === (tela === "aovivo");
+            if (ativa) b.setAttribute("aria-current", "page");
+            else b.removeAttribute("aria-current");
+          });
+          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        }
+
+        document.querySelectorAll("[data-ir]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            ir(b.getAttribute("data-ir"));
+          });
+        });
+        document.querySelectorAll("#barra-baixo button").forEach(function (b) {
+          b.addEventListener("click", function () {
+            if (b.getAttribute("data-aba") === "aovivo") ir("aovivo");
+            else if (estado.tela === "aovivo") ir(estado.ultimaTreino);
+            else ir("entrada");
+          });
+        });
+        $("marca").addEventListener("click", function (e) {
+          e.preventDefault();
+          ir("entrada");
+        });
+
+        /* ---------- 1. Entrada ---------- */
+
+        function montarChips() {
+          var caixa = $("chips-tipo");
+          limpar(caixa);
+          ORDEM_TIPOS.forEach(function (t) {
+            var b = el("button", { class: "chip", type: "button", "aria-pressed": String(estado.tipo === t), text: TIPOS[t].nome });
+            b.addEventListener("click", function () {
+              estado.tipo = t;
+              montarChips();
+            });
+            caixa.appendChild(b);
+          });
+          $("amostra").textContent = TIPOS[estado.tipo].amostra;
+        }
+
+        $("btn-treinar").addEventListener("click", function () {
+          var feitos = dados.historico.map(function (h) {
+            return h.id;
+          });
+          var doTipo = CENARIOS.map(function (c, i) {
+            return { c: c, i: i };
+          }).filter(function (x) {
+            return x.c.tipo === estado.tipo;
+          });
+          var novo = doTipo.filter(function (x) {
+            return feitos.indexOf(x.c.id) === -1;
+          })[0];
+          estado.indice = (novo || doTipo[0]).i;
+          abrirCenario();
+        });
+
+        /* ---------- 2. Cenário ---------- */
+
+        function abrirCenario() {
+          var c = cenario();
+          estado.tipo = c.tipo;
+          montarChips();
+          $("cen-posicao").textContent = "Cenário " + (estado.indice + 1) + " de " + CENARIOS.length + " · " + c.area;
+          $("cen-tipo").textContent = TIPOS[c.tipo].nome;
+          $("cen-contexto").textContent = c.contexto;
+          $("cen-fala").textContent = c.fala;
+          ir("cenario");
+        }
+
+        function proximoCenario() {
+          estado.indice = (estado.indice + 1) % CENARIOS.length;
+          abrirCenario();
+        }
+        $("btn-trocar").addEventListener("click", proximoCenario);
+
+        /* Voz do navegador: só vozes instaladas no aparelho (localService), para o texto não sair daqui. */
+        function acharVoz() {
+          var vs = [];
+          try {
+            vs = window.speechSynthesis.getVoices() || [];
+          } catch (e) {
+            vs = [];
+          }
+          var locais = vs.filter(function (v) {
+            return v.localService && /^en([-_]|$)/i.test(v.lang);
+          });
+          vozEn =
+            locais.filter(function (v) {
+              return /^en[-_]US/i.test(v.lang);
+            })[0] ||
+            locais[0] ||
+            null;
+          $("btn-ouvir").hidden = !vozEn;
+        }
+        function pararFala() {
+          if (!("speechSynthesis" in window)) return;
+          try {
+            window.speechSynthesis.cancel();
+          } catch (e) {
+            /* nada */
+          }
+          falando = false;
+          $("btn-ouvir-texto").textContent = "Ouvir a pergunta";
+        }
+        if ("speechSynthesis" in window && "SpeechSynthesisUtterance" in window) {
+          acharVoz();
+          if (window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener("voiceschanged", acharVoz);
+          $("btn-ouvir").addEventListener("click", function () {
+            if (falando) {
+              pararFala();
+              return;
+            }
+            if (!vozEn) return;
+            var u = new SpeechSynthesisUtterance(cenario().fala);
+            u.voice = vozEn;
+            u.lang = vozEn.lang;
+            u.rate = 0.95;
+            u.onend = u.onerror = function () {
+              falando = false;
+              $("btn-ouvir-texto").textContent = "Ouvir a pergunta";
+            };
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(u);
+            falando = true;
+            $("btn-ouvir-texto").textContent = "Parar";
+          });
+        }
+
+        /* ---------- 3. Resposta sob relógio ---------- */
+
+        function soltarGravacao() {
+          audio.pause();
+          if (estado.gravacao) {
+            audio.removeAttribute("src");
+            try {
+              URL.revokeObjectURL(estado.gravacao.url);
+            } catch (e) {
+              /* nada */
+            }
+          }
+          estado.gravacao = null;
+          estado.esperandoGravacao = false;
+        }
+        function pararFluxo(fluxo) {
+          if (!fluxo) return;
+          fluxo.getTracks().forEach(function (t) {
+            t.stop();
+          });
+        }
+        function pintarRelogio(decorrido) {
+          var resta = Math.max(0, TOTAL_S - decorrido);
+          $("relogio").textContent = mmss(Math.ceil(resta));
+          $("relogio-barra").style.width = (resta / TOTAL_S) * 100 + "%";
+        }
+        function estadoMic(texto, gravando) {
+          var p = $("estado-mic");
+          limpar(p);
+          if (gravando) p.appendChild(el("span", { class: "ponto", "aria-hidden": "true" }));
+          p.appendChild(el("span", { text: texto }));
+        }
+
+        $("btn-responder").addEventListener("click", function () {
+          var c = cenario();
+          var vez = ++estado.vez;
+          soltarGravacao();
+          estado.rubrica = [null, null, null, null, null];
+          estado.rubricaExemplo = false;
+          estado.interrompido = false;
+          estado.rodando = false;
+          $("resp-fala").textContent = c.fala;
+          $("resp-followup").textContent = c.interrupcao;
+          $("resp-interrupcao").hidden = true;
+          $("mic-pedindo").hidden = true;
+          estadoMic("", false);
+          pintarRelogio(0);
+          ir("resposta");
+
+          var temApi = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+          if (!temApi) {
+            comecar(null, vez);
+            return;
+          }
+          /* Se a permissão demorar, mostra a saída "Seguir sem microfone". O relógio só começa depois. */
+          var espera = setTimeout(function () {
+            if (vez === estado.vez && !estado.rodando) $("mic-pedindo").hidden = false;
+          }, 500);
+          var pedido;
+          try {
+            pedido = navigator.mediaDevices.getUserMedia({ audio: true });
+          } catch (e) {
+            pedido = Promise.reject(e);
+          }
+          pedido.then(
+            function (fluxo) {
+              clearTimeout(espera);
+              if (vez !== estado.vez || estado.rodando || estado.tela !== "resposta") {
+                pararFluxo(fluxo); // chegou tarde: não grava
+                return;
+              }
+              comecar(fluxo, vez);
+            },
+            function () {
+              clearTimeout(espera);
+              comecar(null, vez);
+            }
+          );
+        });
+
+        $("btn-sem-mic").addEventListener("click", function () {
+          comecar(null, estado.vez);
+        });
+
+        function comecar(fluxo, vez) {
+          if (vez !== estado.vez || estado.rodando || estado.tela !== "resposta") {
+            pararFluxo(fluxo);
+            return;
+          }
+          $("mic-pedindo").hidden = true;
+          estado.gravador = null;
+          estado.fluxo = null;
+          if (fluxo) {
+            try {
+              var pedacos = [];
+              var g = new MediaRecorder(fluxo);
+              g.ondataavailable = function (e) {
+                if (e.data && e.data.size) pedacos.push(e.data);
+              };
+              g.pedacos = pedacos;
+              g.start();
+              estado.gravador = g;
+              estado.fluxo = fluxo;
+            } catch (e) {
+              pararFluxo(fluxo);
+              estado.gravador = null;
+            }
+          }
+          if (estado.gravador) estadoMic("Gravando, só na memória deste navegador.", true);
+          else estadoMic("Sem microfone: responda em voz alta mesmo assim.", false);
+
+          estado.rodando = true;
+          estado.inicio = performance.now();
+          estado.tique = setInterval(tique, 200);
+          tique();
+        }
+
+        function tique() {
+          var decorrido = (performance.now() - estado.inicio) / 1000;
+          pintarRelogio(decorrido);
+          if (!estado.interrompido && decorrido >= INTERRUPCAO_S) {
+            estado.interrompido = true;
+            var bloco = $("resp-interrupcao");
+            bloco.hidden = false;
+            bloco.classList.remove("entra");
+            void bloco.offsetWidth;
+            bloco.classList.add("entra");
+            bloco.scrollIntoView({ block: "center", behavior: "smooth" });
+            if (navigator.vibrate) {
+              try {
+                navigator.vibrate(80);
+              } catch (e) {
+                /* nada */
+              }
+            }
+          }
+          if (decorrido >= TOTAL_S) terminar();
+        }
+
+        function pararRelogio() {
+          clearInterval(estado.tique);
+          estado.tique = null;
+          estado.rodando = false;
+        }
+
+        /* Sai da tela sem avaliar: descarta tudo. */
+        function cancelarResposta() {
+          estado.vez++;
+          pararRelogio();
+          var g = estado.gravador;
+          estado.gravador = null;
+          if (g) {
+            g.onstop = null;
+            try {
+              if (g.state !== "inactive") g.stop();
+            } catch (e) {
+              /* nada */
+            }
+          }
+          pararFluxo(estado.fluxo);
+          estado.fluxo = null;
+        }
+
+        function terminar() {
+          if (estado.tela !== "resposta") return;
+          var rodava = estado.rodando;
+          var dur = rodava ? Math.min(TOTAL_S, (performance.now() - estado.inicio) / 1000) : 0;
+          estado.vez++; // um pedido de microfone ainda pendente passa a ser ignorado
+          pararRelogio();
+          var g = estado.gravador;
+          var fluxo = estado.fluxo;
+          estado.gravador = null;
+          estado.fluxo = null;
+          if (g && g.state !== "inactive") {
+            estado.esperandoGravacao = true;
+            g.onstop = function () {
+              pararFluxo(fluxo);
+              estado.esperandoGravacao = false;
+              var blob = new Blob(g.pedacos, { type: g.mimeType || "audio/webm" });
+              if (blob.size > 0 && dur >= 1) estado.gravacao = { url: URL.createObjectURL(blob), dur: dur, bytes: blob.size };
+              montarPlayer();
+            };
+            try {
+              g.stop();
+            } catch (e) {
+              pararFluxo(fluxo);
+              estado.esperandoGravacao = false;
+            }
+          } else {
+            pararFluxo(fluxo);
+          }
+          abrirAvaliar();
+        }
+        $("btn-terminei").addEventListener("click", terminar);
+
+        /* ---------- 4. Ouvir e avaliar ---------- */
+
+        function montarPlayer() {
+          var tem = !!estado.gravacao;
+          $("player").hidden = !tem;
+          $("player-espera").hidden = tem || !estado.esperandoGravacao;
+          $("sem-gravacao").hidden = tem || estado.esperandoGravacao;
+          $("avaliar-titulo").textContent = tem || estado.esperandoGravacao ? "Ouça e marque o que você fez." : "Marque o que você fez.";
+          if (!tem) return;
+          audio.src = estado.gravacao.url;
+          $("btn-play").textContent = "Ouvir";
+          $("play-barra").style.width = "0%";
+          $("play-agora").textContent = "0:00";
+          $("play-total").textContent = mmss(estado.gravacao.dur);
+        }
+        $("btn-play").addEventListener("click", function () {
+          if (!estado.gravacao) return;
+          if (audio.paused) {
+            var p = audio.play();
+            if (p && p.catch)
+              p.catch(function () {
+                avisar("Este navegador não conseguiu tocar a gravação.");
+              });
+          } else audio.pause();
+        });
+        audio.addEventListener("play", function () {
+          $("btn-play").textContent = "Pausar";
+        });
+        audio.addEventListener("pause", function () {
+          $("btn-play").textContent = audio.ended ? "Ouvir de novo" : "Ouvir";
+        });
+        audio.addEventListener("ended", function () {
+          $("btn-play").textContent = "Ouvir de novo";
+          $("play-barra").style.width = "100%";
+        });
+        audio.addEventListener("timeupdate", function () {
+          if (!estado.gravacao) return;
+          var t = audio.currentTime || 0;
+          $("play-barra").style.width = Math.min(100, (t / estado.gravacao.dur) * 100) + "%";
+          $("play-agora").textContent = mmss(Math.min(t, estado.gravacao.dur));
+        });
+
+        function itemVale(i) {
+          return i !== 4 || estado.interrompido;
+        }
+
+        function montarRubrica() {
+          var caixa = $("rubrica");
+          limpar(caixa);
+          $("selo-rubrica-exemplo").hidden = !estado.rubricaExemplo;
+          RUBRICA.forEach(function (item, i) {
+            var cartao = el("div", { class: "cartao plano pilha-s", "data-item": String(i) }, [
+              el("p", { class: "eyebrow", text: i + 1 + " de " + RUBRICA.length }),
+              el("h3", { text: item.titulo }),
+            ]);
+            if (!itemVale(i)) {
+              cartao.appendChild(el("p", { class: "pequeno", text: "Você terminou antes dos 25 segundos e a interrupção não entrou. Este item fica de fora desta vez." }));
+              caixa.appendChild(cartao);
+              return;
+            }
+            cartao.appendChild(el("p", { class: "pequeno mudo", text: item.detalhe }));
+            var niveis = el("div", { class: "niveis", role: "group", "aria-label": item.titulo });
+            NIVEIS.forEach(function (nome, n) {
+              var b = el("button", { type: "button", "data-n": String(n), "aria-pressed": String(estado.rubrica[i] === n), text: nome });
+              b.addEventListener("click", function () {
+                estado.rubrica[i] = n;
+                estado.rubricaExemplo = false;
+                montarRubrica();
+              });
+              niveis.appendChild(b);
+            });
+            cartao.appendChild(niveis);
+            var dizer = el("div", { class: "dizer" }, [el("p", { class: "rotulo", text: "Jeito de dizer" })]);
+            item.dizer.forEach(function (f) {
+              dizer.appendChild(el("p", { lang: "en", text: f }));
+            });
+            cartao.appendChild(dizer);
+            caixa.appendChild(cartao);
+          });
+        }
+
+        function abrirAvaliar() {
+          montarPlayer();
+          montarRubrica();
+          ir("avaliar");
+        }
+
+        $("btn-exemplo").addEventListener("click", function () {
+          estado.rubrica = EXEMPLO_RUBRICA.map(function (v, i) {
+            return itemVale(i) ? v : null;
+          });
+          estado.rubricaExemplo = true;
+          montarRubrica();
+          avisar("Rubrica preenchida com um exemplo. Toque para trocar.");
+        });
+
+        $("btn-resultado").addEventListener("click", function () {
+          var falta = -1;
+          estado.rubrica.forEach(function (v, i) {
+            if (falta === -1 && itemVale(i) && v === null) falta = i;
+          });
+          if (falta !== -1) {
+            var alvo = document.querySelector('#rubrica [data-item="' + falta + '"]');
+            alvo.classList.add("item-falta");
+            alvo.scrollIntoView({ block: "center", behavior: "smooth" });
+            setTimeout(function () {
+              alvo.classList.remove("item-falta");
+            }, 2200);
+            avisar("Falta marcar o item " + (falta + 1) + ".");
+            return;
+          }
+          var c = cenario();
+          dados.historico.push({
+            id: c.id,
+            quando: Date.now(),
+            marcas: estado.rubrica.slice(),
+            gravou: !!estado.gravacao,
+            exemplo: estado.rubricaExemplo,
+          });
+          salvarDados();
+          abrirResultado();
+        });
+
+        /* ---------- 5. Resultado ---------- */
+
+        function cartaoTreinar(i, classe) {
+          var item = RUBRICA[i];
+          return el("div", { class: "cartao " + classe + " pilha-s" }, [
+            el("h3", { text: item.titulo }),
+            el("p", { class: "pequeno", text: item.proxima }),
+            el("div", { class: "dizer" }, [el("p", { lang: "en", text: item.dizer[0] })]),
+          ]);
+        }
+
+        function abrirResultado() {
+          var lista = $("res-lista");
+          limpar(lista);
+          var nao = [];
+          var meio = [];
+          estado.rubrica.forEach(function (v, i) {
+            if (v === 0) nao.push(i);
+            if (v === 1) meio.push(i);
+          });
+          if (estado.rubricaExemplo) lista.appendChild(el("div", {}, [el("span", { class: "selo exemplo", text: "exemplo" })]));
+          if (nao.length) {
+            lista.appendChild(el("p", { text: nao.length === 1 ? 'Você marcou "Não fiz" em 1 item. Na próxima resposta, treine só ele.' : 'Você marcou "Não fiz" em ' + nao.length + " itens. Na próxima resposta, comece pelo primeiro." }));
+            nao.forEach(function (i) {
+              lista.appendChild(cartaoTreinar(i, "terra"));
+            });
+            if (meio.length) {
+              var ul = el("ul", { class: "lista marcada pequeno" });
+              meio.forEach(function (i) {
+                ul.appendChild(el("li", { text: RUBRICA[i].titulo }));
+              });
+              lista.appendChild(el("div", { class: "pilha-s" }, [el("p", { class: "rotulo", text: "Ficou no meio" }), ul]));
+            }
+          } else if (meio.length) {
+            lista.appendChild(el("p", { text: 'Nada marcado como "Não fiz". Firme o que ficou no meio:' }));
+            meio.forEach(function (i) {
+              lista.appendChild(cartaoTreinar(i, "plano"));
+            });
+          } else {
+            lista.appendChild(
+              el("div", { class: "cartao verde pilha-s" }, [
+                el("h3", { text: 'Você marcou "Fiz" em tudo.' }),
+                el("p", { class: "pequeno", text: "Troque o tipo de pressão. Ou ouça a gravação de novo, procurando o ponto em que a resposta demorou a chegar." }),
+              ])
+            );
+          }
+          montarHistorico();
+          ir("resultado");
+        }
+
+        function montarHistorico() {
+          var ul = $("hist-lista");
+          limpar(ul);
+          var n = dados.historico.length;
+          $("hist-titulo").textContent = n === 1 ? "1 treino neste navegador" : n + " treinos neste navegador";
+          dados.historico
+            .slice()
+            .reverse()
+            .forEach(function (h) {
+              var c = CENARIOS.filter(function (x) {
+                return x.id === h.id;
+              })[0];
+              if (!c) return;
+              var hora = new Date(h.quando).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+              var conta = [0, 0, 0];
+              var marcas = el("div", { class: "marcas", role: "img" });
+              h.marcas.forEach(function (v) {
+                if (v !== null) conta[v]++;
+                marcas.appendChild(el("span", { class: v === null ? "nx" : "n" + v }));
+              });
+              marcas.setAttribute("aria-label", "Fiz " + conta[2] + ", mais ou menos " + conta[1] + ", não fiz " + conta[0]);
+              var linha = el("div", { class: "entre" }, [el("strong", { text: c.curto }), el("span", { class: "mono mudo", text: hora })]);
+              var sub = el("p", { class: "pequeno mudo", text: TIPOS[c.tipo].nome + " · " + c.area + (h.gravou ? " · com gravação" : " · sem gravação") });
+              var pe = el("div", { class: "linha" }, [marcas]);
+              if (h.exemplo) pe.appendChild(el("span", { class: "selo exemplo", text: "exemplo" }));
+              ul.appendChild(el("li", { class: "cartao plano pilha-s" }, [linha, sub, pe]));
+            });
+        }
+
+        $("btn-outro").addEventListener("click", function () {
+          soltarGravacao();
+          proximoCenario();
+        });
+
+        $("btn-recomecar").addEventListener("click", function () {
+          soltarGravacao();
+          dados = { historico: [], reservado: false };
+          try {
+            localStorage.removeItem(CHAVE);
+          } catch (e) {
+            /* nada */
+          }
+          estado.tipo = "discorda";
+          estado.indice = 0;
+          estado.rubrica = [null, null, null, null, null];
+          estado.rubricaExemplo = false;
+          montarChips();
+          montarReserva();
+          ir("entrada");
+          avisar("Histórico apagado. Começando do zero.");
+        });
+
+        /* ---------- 6. Ao vivo: reserva simulada ---------- */
+
+        function montarReserva() {
+          document.querySelectorAll(".js-reserva").forEach(function (caixa) {
+            limpar(caixa);
+            if (!dados.reservado) {
+              var b = el("button", { class: "btn bloco", type: "button", text: "Reservar lugar" });
+              b.addEventListener("click", function () {
+                dados.reservado = true;
+                salvarDados();
+                montarReserva();
+                avisar("Reserva simulada. Nada foi cobrado nem enviado.");
+              });
+              caixa.appendChild(b);
+              caixa.appendChild(
+                el("p", { class: "pequeno mudo" }, [el("span", { class: "selo simulado", text: "simulado" }), document.createTextNode(" Não reserva nem cobra nada.")])
+              );
+            } else {
+              var desfazer = el("button", { class: "link-btn alvo", type: "button", text: "Desfazer" });
+              desfazer.addEventListener("click", function () {
+                dados.reservado = false;
+                salvarDados();
+                montarReserva();
+              });
+              caixa.appendChild(
+                el("div", { class: "cartao terra pilha-s" }, [
+                  el("div", { class: "entre" }, [el("h3", { text: "Lugar reservado" }), el("span", { class: "selo simulado", text: "simulado" })]),
+                  el("p", { class: "pequeno", text: "Isto é uma encenação: nenhum lugar foi reservado, nada foi cobrado e nenhum dado saiu deste navegador." }),
+                  el("div", {}, [desfazer]),
+                ])
+              );
+            }
+          });
+        }
+
+        /* ---------- Início ---------- */
+
+        montarChips();
+        montarReserva();
+        window.addEventListener("pagehide", function () {
+          cancelarResposta();
+          pararFala();
+        });
+
+        /* Só para o roteiro de captura conferir o estado (não muda nada). */
+        window.__sobPressao = {
+          estado: estado,
+          audio: audio,
+          dados: function () {
+            return dados;
+          },
+        };
+      })();
+    </script>
+  </body>
+</html>

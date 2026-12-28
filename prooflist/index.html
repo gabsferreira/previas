@@ -1,0 +1,1524 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prooflist: interview-backed shortlists of senior engineers in Brazil</title>
+<meta name="description" content="Prooflist prepares senior software engineers in Brazil for remote roles and sends hiring companies a short list. Each candidate comes with a proof sheet: every résumé claim, the follow-up question we asked, and what held up. One flat fee, only if you hire.">
+
+<!-- PROTÓTIPO: a meta robots abaixo e a faixa "Protótipo" no topo do body saem na publicação.
+     Em produção: sem noindex, sem nosnippet, sem max-snippet restritivo. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+
+<!-- Domínio placeholder (prooflist.example é reservado para exemplo). Trocar na publicação. -->
+<link rel="canonical" href="https://prooflist.example/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Prooflist">
+<meta property="og:title" content="Prooflist: interview-backed shortlists of senior engineers in Brazil">
+<meta property="og:description" content="A short list of senior software engineers in Brazil. Each one comes with a proof sheet: what they claim, what we asked, what held up. One flat fee, only if you hire.">
+<meta property="og:url" content="https://prooflist.example/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23fff'/%3E%3Crect x='4' y='6' width='24' height='7' rx='1' fill='%23FFE15A'/%3E%3Cpath d='M7 9.6l1.8 1.8L12 8' fill='none' stroke='%230B1220' stroke-width='1.8'/%3E%3Cpath d='M15 9.5h10M7 17h18M7 23.5h12' stroke='%230B1220' stroke-width='2'/%3E%3C/svg%3E">
+
+<!-- JSON-LD 1 de 3. Uso confirmado em fonte oficial do Google: Organization e WebSite.
+     Só o que está visível na página. Sem sameAs, legalName, address, foundingDate: não existem. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://prooflist.example/#organization",
+      "name": "Prooflist",
+      "url": "https://prooflist.example/",
+      "description": "Prooflist prepares senior software engineers in Brazil for remote roles on international teams, then sends hiring companies a short list. Each candidate comes with a proof sheet: what they claim, what we asked, what held up.",
+      "logo": "https://prooflist.example/logo.png",
+      "email": "hello@prooflist.example"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://prooflist.example/#website",
+      "name": "Prooflist",
+      "url": "https://prooflist.example/"
+    }
+  ]
+}
+</script>
+
+<!-- JSON-LD 2 de 3. HIPÓTESE: Service não tem recurso de busca documentado no Google (é só vocabulário do schema.org).
+     Incluído a pedido; sem offers e sem preço. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "@id": "https://prooflist.example/#service",
+  "name": "Prooflist",
+  "serviceType": "Interview-backed shortlists of senior software engineers",
+  "provider": { "@id": "https://prooflist.example/#organization" },
+  "areaServed": "Companies outside Brazil hiring software engineers who work remotely from Brazil",
+  "audience": {
+    "@type": "BusinessAudience",
+    "name": "Companies hiring remote software engineers"
+  },
+  "description": "A short list of senior software engineers who live in Brazil, prepared for remote roles on international teams. Each candidate comes with a proof sheet: every résumé claim, the follow-up question asked in a live interview, and what held up. One flat fee per hire, paid only if the company hires."
+}
+</script>
+
+<!-- JSON-LD 3 de 3. HIPÓTESE: o resultado rico de FAQ do Google foi desligado em 2026-05-07; isto é só vocabulário.
+     Espelha exatamente as perguntas e respostas visíveis na seção #faq.
+     Gerado a partir do HTML por capturas/gerar-faq-jsonld.mjs (rode de novo se mudar o texto do FAQ). -->
+<!--FAQ-JSONLD-INICIO-->
+<script type="application/ld+json" id="faq-jsonld">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": "https://prooflist.example/#faq",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is Prooflist?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Prooflist is a service that prepares senior software engineers who live in Brazil for remote roles on international teams and sends hiring companies a short list of them. Each candidate comes with a proof sheet that shows every résumé claim, the follow-up question we asked in interview, and what held up. The company pays one flat fee, once, only if it hires."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is a proof sheet?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A proof sheet is a one-page record for one candidate. For each claim on the résumé it shows the claim, the follow-up question we asked, the answer in short, and a status: held up, partly, or not confirmed. Lines that were not confirmed stay on the sheet."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much does it cost to hire through Prooflist?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "One flat fee per hire, set by the seniority of the role and paid only if you hire. Interviewing the candidates on the list is free. There is no monthly markup and no buyout fee. The amounts have not been set yet."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do you guarantee a hire or a time to hire?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. We don’t promise that you will hire anyone, and we don’t promise a date. If we don’t have people for your role, we say so. If the list doesn’t fit, you owe nothing."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How is Prooflist different from a recruiting agency?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A contingency recruiter typically charges 15 to 25% of first-year salary and sends résumés with a summary. Prooflist charges one flat fee and sends fewer people. Each one is prepared beforehand and comes with a proof sheet, so you can see what was asked and what held up before you spend an interview on them."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How is it different from a talent platform or staff augmentation?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "On a talent platform or with a staffing firm, the engineer usually works for the platform and you pay a monthly rate, with its margin inside, for as long as they work with you. With Prooflist you pay once, on hire, and they’re your engineer from day one. Nobody sits between you and your engineer."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can a US or European company hire an engineer who lives in Brazil?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Companies usually do it in one of two ways: an independent contractor agreement, or an employer of record that employs the engineer in Brazil on the company’s behalf. Which one fits depends on your case. This is not legal advice, and Prooflist does not run payroll."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What time zone are Brazilian engineers in?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Most engineers in Brazil work on Brasília time, which is UTC−3 all year, with no daylight saving time. That is 1 to 2 hours ahead of US Eastern, 4 to 5 hours ahead of US Pacific, 3 to 4 hours behind the UK, and 4 to 5 hours behind Central Europe, depending on the season."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do you assess English?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The follow-up interview is held in English, and the proof sheet carries the interviewer’s notes on how the candidate handled interruption and disagreement. We don’t assign a level or a score. You judge it yourself in your own interview."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is a proof sheet a background check?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. A proof sheet records what a candidate defended in a live interview. We don’t check identity, employment dates, degrees, criminal records or references. If you need a background check, run one separately."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do candidates pay Prooflist?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The hiring company pays, once, on hire. Candidates do not pay to be on a prooflist, and nothing comes out of their salary. Some candidates have taken a paid career program run by the same team, and when that is the case the proof sheet says so. This is a draft policy, pending decision."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which roles do you cover?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Mid-level to staff software engineers: backend, frontend, full stack, data and DevOps. If we don’t have people for a role, we say so."
+      }
+    }
+  ]
+}
+</script>
+<!--FAQ-JSONLD-FIM-->
+
+<style>
+:root{
+  --ink:#0B1220; --paper:#FFFFFF; --mist:#F3F5F9; --line:#D9DEE8;
+  --text:#2B3445; --text2:#566074;
+  --cobalt:#2340E8; --cobalt-h:#1A31BF; --hl:#FFE15A;
+  --d-text:#E8ECF4; --d-text2:#A9B4C7;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r:4px;
+  --header-h:60px;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--header-h) + 20px)}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;font:400 17px/1.6 var(--sans);color:var(--text);background:var(--paper);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:600;color:var(--ink);line-height:1.14;margin:0;letter-spacing:-0.01em;text-wrap:balance}
+p,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+p{text-wrap:pretty}
+a{color:var(--cobalt);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{color:var(--cobalt-h)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cobalt);outline-offset:2px}
+mark{background:var(--hl);color:var(--ink);padding:0 .14em;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+/* O fundo do marca-texto fica atrás de todo o texto do bloco, para não cortar as descendentes da linha de cima */
+.hl{isolation:isolate}
+.hl mark{position:relative;z-index:-1}
+.hl mark > span{position:relative}
+dfn{font-style:normal;font-weight:600;color:var(--ink)}
+strong{font-weight:600;color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;background:var(--paper);color:var(--ink);padding:10px 14px;border:1px solid var(--ink);border-radius:var(--r);z-index:100}
+.skip:focus{top:8px}
+
+.wrap{max-width:1144px;margin:0 auto;padding:0 20px}
+.sec{padding:64px 0}
+.sec--mist{background:var(--mist)}
+.sec--dark{background:var(--ink);color:var(--d-text)}
+.sec--dark h2,.sec--dark h3{color:#fff}
+.sec--dark :focus-visible{outline-color:#fff}
+.sec__head{max-width:760px;margin-bottom:32px}
+h2{font-size:30px}
+h3{font-size:21px;line-height:1.2}
+.answer{margin-top:16px;font-size:19px;line-height:1.55;max-width:680px}
+.measure{max-width:680px}
+.label{font:600 13px/1.4 var(--sans);color:var(--text2);letter-spacing:0}
+.small{font-size:15px;line-height:1.5;color:var(--text2)}
+.stack > * + *{margin-top:16px}
+
+/* Etiquetas de estado (nunca só cor: sempre a palavra) */
+.st{display:inline-block;font:600 13px/1.3 var(--sans);padding:3px 8px;border-radius:var(--r);white-space:nowrap;border:1px solid transparent}
+.st--held{background:var(--hl);border-color:var(--hl);color:var(--ink)}
+.st--partly{background:var(--paper);border-color:var(--ink);color:var(--ink)}
+.st--not{background:var(--paper);border:1px dashed var(--text2);color:var(--text2)}
+/* Etiqueta de placeholder */
+.ph{display:inline-block;font:600 13px/1.3 var(--sans);color:var(--cobalt-h);background:var(--paper);border:1px dashed var(--cobalt);border-radius:var(--r);padding:2px 7px;vertical-align:baseline;letter-spacing:0}
+
+/* Botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:var(--r);font:600 16px/1.2 var(--sans);text-decoration:none;border:1px solid transparent;cursor:pointer;text-align:center}
+.btn--primary{background:var(--cobalt);color:#fff}
+.btn--primary:hover{background:var(--cobalt-h);color:#fff}
+.btn--ghost{border-color:var(--ink);color:var(--ink);background:var(--paper)}
+.btn--ghost:hover{background:var(--mist);color:var(--ink)}
+.btn--sm{min-height:44px;padding:0 12px;font-size:14.5px;white-space:nowrap}
+@media (max-width:359px){
+  .btn--sm{white-space:normal;line-height:1.15;padding:0 10px}
+}
+
+/* Faixa de protótipo (em português, para uso interno) */
+.proto{background:var(--ink);color:var(--d-text);font:400 12px/1.35 var(--sans)}
+.proto .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding-top:4px;padding-bottom:4px}
+.proto button{flex:none;background:transparent;color:#fff;border:1px solid var(--d-text2);border-radius:var(--r);font:600 12px/1 var(--sans);min-height:32px;padding:0 10px;cursor:pointer}
+.proto button:hover{border-color:#fff}
+.proto :focus-visible{outline-color:#fff}
+.proto-sheet{border:1px solid var(--ink);border-radius:var(--r);padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:var(--text);background:var(--paper)}
+.proto-sheet::backdrop{background:rgba(11,18,32,.6)}
+.proto-sheet__in{padding:20px}
+.proto-sheet h2{font-size:26px}
+.proto-sheet h3{font:600 13px/1.4 var(--sans);color:var(--text2);letter-spacing:0;margin-top:16px}
+.proto-sheet ul{margin-top:6px;font-size:15px;line-height:1.4}
+.proto-sheet li{padding:5px 0 5px 18px;position:relative;border-top:1px solid var(--line)}
+.proto-sheet li::before{content:"";position:absolute;left:2px;top:13px;width:6px;height:6px;background:var(--ink);border-radius:1px}
+.proto-sheet__top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+
+/* Cabeçalho */
+.site-header{position:sticky;top:0;z-index:40;background:var(--paper);border-bottom:1px solid var(--line)}
+.site-header .wrap{display:flex;align-items:center;gap:8px;height:var(--header-h);position:relative}
+.logo{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font:600 22px/1 var(--serif);letter-spacing:-0.015em;margin-right:auto;padding:8px 0}
+.logo:hover{color:var(--ink)}
+.logo svg{width:28px;height:20px;flex:none}
+.logo span{position:relative;top:-1px}
+.nav-toggle{min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--paper);border-radius:var(--r);font:600 15px/1 var(--sans);color:var(--ink);cursor:pointer}
+.nav-toggle[aria-expanded="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.nav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--paper);border-bottom:1px solid var(--ink);padding:4px 20px 20px}
+.nav.is-open{display:block}
+.nav a{display:block;padding:14px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font:600 20px/1.2 var(--serif)}
+.nav a:hover{color:var(--cobalt)}
+
+/* Hero */
+.hero{padding:40px 0 56px}
+.hero__grid{display:grid;gap:40px}
+.hero h1{font-size:37px;line-height:1.08;letter-spacing:-0.02em;margin-top:12px}
+.hero__p{margin-top:20px;font-size:18px;line-height:1.55;max-width:600px}
+.hero__cta{margin-top:24px;display:grid;gap:10px}
+.facts{margin-top:28px;padding-top:20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 22px;font:600 15px/1.3 var(--sans);color:var(--ink)}
+.facts li{display:inline-flex;align-items:center;gap:8px}
+.tick{flex:none;width:18px;height:18px;border-radius:3px;background:var(--hl);display:inline-flex;align-items:center;justify-content:center}
+.tick svg{width:12px;height:12px}
+
+.excerpt{border:1px solid var(--ink);border-radius:var(--r);background:var(--paper);box-shadow:6px 6px 0 var(--mist)}
+.excerpt__head{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.excerpt li{padding:16px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.excerpt__claim{font:600 19px/1.4 var(--serif);color:var(--ink)}
+.excerpt__claim--not{text-decoration:underline dashed var(--text2) 1px;text-underline-offset:5px}
+.excerpt figcaption{padding:12px 16px;font-size:14px;line-height:1.45;color:var(--text2)}
+
+/* Definições */
+.defs{display:grid;gap:40px}
+.defs p{margin-top:14px}
+.marks{margin-top:48px;padding-top:28px;border-top:1px solid var(--line)}
+.marks dl{margin-top:16px;display:grid;gap:20px}
+.marks dd{margin-top:8px;font-size:16px;line-height:1.5}
+.marks__note{margin-top:24px}
+
+/* Problema */
+.points{display:grid;gap:0}
+.points li{padding:20px 0;border-top:1px solid var(--line)}
+.points h3{font-size:21px}
+.points p{margin-top:8px}
+.closing{margin-top:32px;padding-top:28px;border-top:1px solid var(--ink);font:600 24px/1.3 var(--serif);color:var(--ink);letter-spacing:-0.01em;max-width:760px}
+
+/* Proof sheet */
+.sheet{background:var(--paper);border:1px solid var(--ink);border-radius:var(--r);overflow:hidden}
+.sheet__head{padding:20px;border-bottom:1px solid var(--ink);display:grid;gap:14px}
+.sheet__kicker{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.sheet__name{font-size:28px}
+.sheet__meta{margin-top:4px;color:var(--text2);font-size:16px;line-height:1.45}
+.sheet__tally{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sheet__tally .label{flex-basis:100%}
+.expand{justify-self:start;min-height:44px;padding:0 14px;background:var(--paper);border:1px solid var(--ink);border-radius:var(--r);font:600 15px/1 var(--sans);color:var(--ink);cursor:pointer}
+.expand:hover{background:var(--mist)}
+
+.claim{border-bottom:1px solid var(--line)}
+.claim summary{display:grid;grid-template-columns:26px 1fr 22px;gap:8px 8px;align-items:start;padding:18px 20px;cursor:pointer;list-style:none}
+.claim summary::-webkit-details-marker{display:none}
+.claim summary:hover{background:var(--mist)}
+.claim summary:focus-visible{outline-offset:-2px}
+.claim__n{font:600 13px/1 var(--sans);color:var(--text2);padding-top:7px}
+.claim__text{font:600 19px/1.32 var(--serif);color:var(--ink);letter-spacing:-0.005em}
+.claim__st{grid-column:2;grid-row:2;justify-self:start}
+.claim__icon{grid-column:3;grid-row:1;position:relative;width:22px;height:22px;margin-top:2px;border:1px solid var(--ink);border-radius:var(--r)}
+.claim__icon::before,.claim__icon::after{content:"";position:absolute;left:50%;top:50%;background:var(--ink)}
+.claim__icon::before{width:10px;height:1.5px;margin:-0.75px 0 0 -5px}
+.claim__icon::after{width:1.5px;height:10px;margin:-5px 0 0 -0.75px}
+.claim[open] .claim__icon::after{display:none}
+.claim[open] summary{padding-bottom:12px}
+.claim__body{padding:4px 20px 22px 54px;display:grid;gap:16px}
+.claim__body dt{font:600 13px/1.4 var(--sans);color:var(--text2)}
+.claim__body dt .st{font-size:13px}
+.claim__body dd{margin-top:6px;font-size:16.5px;line-height:1.55}
+.claim__q{font:italic 400 18px/1.45 var(--serif);color:var(--ink)}
+
+.sheet__notes{display:grid;border-bottom:1px solid var(--line)}
+.note{padding:20px}
+.note + .note{border-top:1px solid var(--line)}
+.note h4{font-size:19px}
+.note .label{display:block;margin-top:4px}
+.note p{margin-top:10px;font-size:16.5px;line-height:1.55}
+.sheet__foot{padding:14px 20px;background:var(--mist);font-size:14.5px;line-height:1.5;color:var(--text2)}
+.sheet-after{margin-top:28px;font:600 24px/1.3 var(--serif);color:var(--ink);letter-spacing:-0.01em}
+
+/* Passos */
+.steps{display:grid;gap:0;counter-reset:step}
+.steps li{counter-increment:step;display:grid;grid-template-columns:44px 1fr;gap:4px 8px;padding:22px 0;border-top:1px solid var(--line)}
+.steps li::before{content:counter(step);font:600 34px/1 var(--serif);color:var(--ink);grid-row:1 / span 2}
+.steps h3{font-size:21px;padding-top:5px}
+.steps p{grid-column:2;margin-top:4px}
+.promise{margin-top:8px;padding:20px;border:1px solid var(--ink);border-radius:var(--r);font:600 20px/1.35 var(--serif);color:var(--ink);background:var(--paper)}
+
+/* Preparação */
+.cards{display:grid;gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:22px 20px}
+.card .label{display:block;margin-bottom:6px}
+.card h3{font-size:23px}
+.card p{margin-top:10px;font-size:16.5px;line-height:1.55}
+.byline{margin-top:28px;font:600 20px/1.35 var(--serif);color:var(--ink);max-width:680px}
+
+/* Fuso */
+.tz-grid{display:grid;gap:36px}
+.tz{border:1px solid var(--ink);border-radius:var(--r);background:var(--paper);padding:20px}
+.field{display:grid;gap:6px}
+.field label,.field .label{font:600 14px/1.4 var(--sans);color:var(--ink)}
+.field .opt{font-weight:400;color:var(--text2)}
+.select{position:relative}
+.select::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;margin-top:-7px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:rotate(45deg);pointer-events:none}
+select,input[type=text],input[type=email],textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--text2);border-radius:var(--r);background:var(--paper);font:400 16px/1.4 var(--sans);color:var(--ink)}
+select{appearance:none;-webkit-appearance:none;padding-right:40px}
+textarea{min-height:112px;resize:vertical}
+select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--cobalt);outline-offset:1px;border-color:var(--cobalt)}
+.tz__out{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.tz__big{font:600 22px/1.25 var(--serif);color:var(--ink)}
+.tz__big b{font-weight:600;font-size:44px;line-height:1;letter-spacing:-0.02em;margin-right:6px}
+.tz__line{margin-top:8px;font-size:16px;line-height:1.5}
+.ruler{margin-top:22px;display:grid;gap:10px}
+.ruler__row .label{display:block;margin-bottom:4px}
+.track{position:relative;height:22px;background:var(--mist);border-radius:2px}
+.track i{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.bar{position:absolute;top:3px;bottom:3px;border-radius:2px}
+.bar--br{background:var(--ink)}
+.bar--team{background:var(--paper);border:1.5px solid var(--ink)}
+.bar--both{background:var(--hl);border:1px solid var(--ink)}
+.axis{display:flex;justify-content:space-between;font:400 12px/1 var(--sans);color:var(--text2);margin-top:2px}
+.tz__foot{margin-top:16px}
+
+.tbl{width:100%;border-collapse:collapse;font-size:15.5px;line-height:1.4}
+.tbl caption{text-align:left;font:600 13px/1.4 var(--sans);color:var(--text2);padding-bottom:10px}
+.tbl th,.tbl td{text-align:left;vertical-align:top;padding:11px 12px 11px 0;border-bottom:1px solid var(--line)}
+.tbl thead th{font:600 13px/1.35 var(--sans);color:var(--text2);border-bottom-color:var(--ink);vertical-align:bottom}
+.tbl tbody th{font-weight:600;color:var(--ink)}
+.tbl th:last-child,.tbl td:last-child{padding-right:0}
+
+/* Preço */
+.price-grid{display:grid;gap:36px}
+.ticks{display:grid;gap:0}
+.ticks li{display:grid;grid-template-columns:18px 1fr;gap:12px;align-items:start;padding:13px 0;border-top:1px solid var(--line)}
+.ticks li:last-child{border-bottom:1px solid var(--line)}
+.ticks .tick{margin-top:4px}
+.ticks span.sub{display:block;font-size:15px;color:var(--text2);line-height:1.5;margin-top:2px}
+.pricebox{background:var(--paper);border:1px solid var(--ink);border-radius:var(--r);padding:20px}
+.pricebox .tbl{font-size:17px}
+.pricebox .tbl td{text-align:right;white-space:nowrap}
+.pricebox .tbl thead th:last-child{text-align:right}
+.amount{font:600 22px/1.2 var(--serif);color:var(--ink);margin-right:8px}
+.guarantee{margin-top:16px;padding:16px 20px;border:1px dashed var(--cobalt);border-radius:var(--r);background:var(--paper)}
+.guarantee h3{font-size:19px}
+.guarantee p{margin-top:6px;font-size:16px;line-height:1.5}
+
+/* Comparação */
+.seg-label{display:block;margin-bottom:8px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink);border-radius:var(--r);overflow:hidden;margin-bottom:16px}
+.seg button{min-height:46px;padding:4px 6px;border:0;border-left:1px solid var(--ink);background:var(--paper);font:600 14.5px/1.15 var(--sans);color:var(--ink);cursor:pointer}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.seg button:focus-visible{outline-offset:-3px}
+.seg button[aria-pressed="true"]:focus-visible{outline-color:#fff}
+
+.cmp{display:flex;flex-direction:column;width:100%;font-size:15.5px;line-height:1.45;border-top:1px solid var(--ink)}
+.cmp thead,.cmp tbody{display:block}
+.cmp tbody{position:relative}
+.cmp tbody::before{content:"";position:absolute;top:0;bottom:0;right:0;width:50%;background:var(--mist)}
+.cmp tr{display:grid;grid-template-columns:1fr 1fr;position:relative}
+.cmp th,.cmp td{text-align:left;vertical-align:top;padding:0;font-weight:400}
+.cmp thead{position:sticky;top:var(--header-h);z-index:5}
+.cmp thead td{display:none}
+.cmp thead tr{border-bottom:1px solid var(--ink)}
+.cmp thead th{font:600 17px/1.2 var(--serif);color:var(--ink);padding:12px 12px 12px 0;background:var(--paper);display:flex;align-items:flex-end}
+.cmp thead th.c-pl{background:var(--mist);padding-left:12px}
+.cmp tbody th{grid-column:1;grid-row:1;font:600 13px/1.4 var(--sans);color:var(--text2);padding:14px 12px 4px 0}
+.cmp tbody td{grid-column:1;grid-row:2;padding:0 12px 16px 0}
+.cmp tbody td.c-pl{grid-column:2;padding-left:12px;color:var(--ink)}
+.cmp tbody tr{border-bottom:1px solid var(--line)}
+@media (max-width:899px){
+  .cmp[data-show="rec"] .c-plat,.cmp[data-show="rec"] .c-eor,
+  .cmp[data-show="plat"] .c-rec,.cmp[data-show="plat"] .c-eor,
+  .cmp[data-show="eor"] .c-rec,.cmp[data-show="eor"] .c-plat{display:none}
+}
+.cmp caption{order:3;display:block;text-align:left;padding-top:14px;font-size:15px;line-height:1.5;color:var(--text2)}
+.instead{margin-top:28px;padding-top:24px;border-top:1px solid var(--ink)}
+.instead h3{font-size:21px}
+.instead ul{margin-top:10px;display:grid;gap:8px}
+.instead li{padding-left:18px;position:relative}
+.instead li::before{content:"";position:absolute;left:2px;top:.68em;width:6px;height:6px;background:var(--ink);border-radius:1px}
+
+/* O que não é */
+.nots{display:grid;gap:0}
+.nots li{padding:18px 0;border-top:1px solid #2A3550}
+.nots li:last-child{border-bottom:1px solid #2A3550}
+.nots strong{display:block;font:600 21px/1.25 var(--serif);color:#fff;letter-spacing:-0.005em}
+.nots span{display:block;margin-top:4px;color:var(--d-text2);font-size:16.5px;line-height:1.5}
+
+/* Quem paga e quem está por trás */
+.duo{display:grid;gap:56px}
+.duo h2{font-size:28px}
+.duo .ph{margin-top:14px}
+.policy{margin-top:18px;display:grid;gap:0}
+.policy li{padding:13px 0 13px 18px;border-top:1px solid var(--line);position:relative}
+.policy li::before{content:"";position:absolute;left:2px;top:1.45em;width:6px;height:6px;background:var(--ink);border-radius:1px}
+.phbox{margin-top:18px;padding:18px 20px;border:1px dashed var(--cobalt);border-radius:var(--r);background:var(--paper);font-size:16px;line-height:1.5;color:var(--text)}
+.phbox .ph{margin:0 0 8px;border-style:solid}
+
+/* FAQ */
+.faq{display:grid;gap:0}
+.qa{padding:22px 0;border-top:1px solid var(--line)}
+.qa h3{font-size:21px}
+.qa p{margin-top:8px}
+
+/* Contato */
+.contact-grid{display:grid;gap:32px}
+.form{background:var(--paper);border:1px solid var(--ink);border-radius:var(--r);padding:20px;display:grid;gap:16px}
+.form .btn{width:100%}
+.form__ok{padding:14px 16px;border:1px solid var(--ink);border-radius:var(--r);background:var(--hl);color:var(--ink);font-size:16px;line-height:1.45}
+.form__ok strong{display:block}
+.form__ok[hidden]{display:none}
+.mail{margin-top:20px;font-size:16px}
+.mail b{font-weight:600;color:var(--ink)}
+
+/* Rodapé */
+.site-footer{background:var(--ink);color:var(--d-text2);padding:44px 0 48px;font-size:15px}
+.site-footer .logo{color:#fff}
+.site-footer nav ul{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:20px}
+.site-footer a:not(.logo){color:var(--d-text);display:inline-block;padding:8px 0}
+.site-footer a:not(.logo):hover{color:#fff}
+.site-footer :focus-visible{outline-color:#fff}
+.site-footer p{margin-top:22px;padding-top:20px;border-top:1px solid #2A3550}
+
+/* A partir de 600px: botões lado a lado, grades de duas colunas simples */
+@media (min-width:600px){
+  .hero__cta{display:flex;flex-wrap:wrap;gap:12px}
+  .cards{grid-template-columns:repeat(3,1fr)}
+  .marks dl{grid-template-columns:repeat(3,1fr);gap:28px}
+  .sheet__notes{grid-template-columns:1fr 1fr}
+  .note + .note{border-top:0;border-left:1px solid var(--line)}
+  .form .btn{width:auto;justify-self:start;min-width:160px}
+}
+
+/* Desktop */
+@media (min-width:900px){
+  body{font-size:18px}
+  .wrap{padding:0 32px}
+  .sec{padding:104px 0}
+  .sec__head{margin-bottom:48px}
+  h2{font-size:42px;line-height:1.1;letter-spacing:-0.018em}
+  .answer{font-size:21px;margin-top:20px}
+
+  .nav-toggle{display:none}
+  .nav{display:block;position:static;border:0;padding:0;background:transparent;margin-right:20px}
+  .nav ul{display:flex;gap:26px}
+  .nav a{padding:10px 0;border:0;font:500 15.5px/1 var(--sans)}
+  .logo{font-size:24px}
+  .btn--sm{padding:0 16px;font-size:15px}
+
+  .hero{padding:88px 0 104px}
+  .hero__grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:64px;align-items:center}
+  .hero h1{font-size:60px;line-height:1.04;margin-top:16px}
+  .hero__p{font-size:20px;margin-top:28px}
+  .hero__cta{margin-top:32px}
+  .facts{margin-top:40px;gap:10px 28px}
+  .excerpt{box-shadow:10px 10px 0 var(--mist)}
+  .excerpt li{padding:20px;grid-template-columns:1fr auto;align-items:start;gap:16px}
+  .excerpt__head{padding:14px 20px}
+  .excerpt figcaption{padding:14px 20px}
+  .excerpt__claim{font-size:20px}
+
+  .defs{grid-template-columns:1fr 1fr;gap:72px}
+  .defs p{font-size:19px;margin-top:20px}
+  .marks{margin-top:72px;padding-top:36px}
+  .marks dl{gap:48px}
+
+  .points{grid-template-columns:repeat(3,1fr);gap:48px}
+  .points li{padding:24px 0 0;border-top:1px solid var(--ink)}
+  .points h3{font-size:24px}
+  .points p{margin-top:12px}
+  .closing{margin-top:64px;padding-top:0;border-top:0;font-size:34px;line-height:1.2;max-width:900px}
+
+  .sheet__head{padding:28px 32px;grid-template-columns:1fr auto;align-items:end;gap:20px 32px}
+  .sheet__kicker{grid-column:1 / -1}
+  .sheet__name{font-size:36px}
+  .sheet__tally{grid-column:1}
+  .sheet__tally .label{flex-basis:auto;margin-right:6px}
+  .expand{grid-column:2;grid-row:2 / span 2;align-self:end;justify-self:end}
+  .claim summary{grid-template-columns:36px 1fr auto 22px;gap:20px;padding:22px 32px;align-items:center}
+  .claim__n{padding-top:0}
+  .claim__text{font-size:22px}
+  .claim__st{grid-column:3;grid-row:1}
+  .claim__icon{grid-column:4;margin-top:0}
+  .claim__body{padding:8px 32px 32px 88px;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px 56px;align-items:start}
+  .claim__body > div:first-child{grid-row:1 / span 2}
+  .claim__body dd{font-size:17px}
+  .claim__q{font-size:20px}
+  .note{padding:28px 32px}
+  .note h4{font-size:22px}
+  .note p{font-size:17px}
+  .sheet__foot{padding:16px 32px;font-size:15px}
+  .sheet-after{font-size:30px;margin-top:40px}
+
+  .steps{grid-template-columns:repeat(4,1fr);gap:40px}
+  .steps li{display:block;padding:24px 0 0;border-top:1px solid var(--ink)}
+  .steps li::before{display:block;font-size:48px;margin-bottom:20px}
+  .steps h3{font-size:23px;padding-top:0}
+  .steps p{margin-top:12px;font-size:17px;line-height:1.55}
+  .promise{margin-top:56px;padding:28px 32px;font-size:26px}
+
+  .cards{gap:24px}
+  .card{padding:32px 28px}
+  .card h3{font-size:28px}
+  .card p{font-size:17px;margin-top:14px}
+  .byline{margin-top:40px;font-size:24px;max-width:760px}
+
+  .tz-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:start}
+  .tz-grid .sec__head{margin-bottom:36px}
+  .tz{padding:32px}
+  .tz__big b{font-size:60px}
+  .tz__big{font-size:24px}
+
+  .price-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:start}
+  .price-grid .sec__head{margin-bottom:32px}
+  .pricebox{padding:32px}
+  .amount{font-size:26px}
+
+  .seg-label,.seg{display:none}
+  .cmp{display:table;border-collapse:collapse;table-layout:fixed;font-size:16px;line-height:1.5;border-top:0}
+  .cmp thead{display:table-header-group;position:static}
+  .cmp tbody{display:table-row-group;position:static}
+  .cmp tbody::before{display:none}
+  .cmp tr{display:table-row;position:static}
+  .cmp thead td{display:table-cell;width:168px;border-bottom:1px solid var(--ink)}
+  .cmp thead th,.cmp tbody th,.cmp tbody td{display:table-cell}
+  .cmp thead tr{border-bottom:0}
+  .cmp thead th{font-size:20px;line-height:1.2;padding:20px;vertical-align:bottom;background:transparent;border-bottom:1px solid var(--ink)}
+  .cmp thead th.c-pl{padding-left:20px;border-top:3px solid var(--ink);background:var(--mist)}
+  .cmp tbody th{padding:20px 20px 20px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .cmp tbody td{padding:20px;border-bottom:1px solid var(--line)}
+  .cmp tbody td.c-pl{padding-left:20px;background:var(--mist)}
+  .cmp tbody tr{border-bottom:0}
+  .cmp caption{display:table-caption;caption-side:bottom;padding-top:20px;font-size:15.5px}
+  .instead{margin-top:48px;padding-top:32px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px}
+  .instead h3{font-size:26px}
+  .instead ul{margin-top:4px}
+
+  .not-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:72px;align-items:start}
+  .not-grid .sec__head{margin-bottom:0}
+  .nots li{padding:22px 0}
+  .nots strong{font-size:24px}
+
+  .duo{grid-template-columns:1fr 1fr;gap:88px}
+  .duo h2{font-size:34px}
+
+  .faq{grid-template-columns:1fr 1fr;column-gap:72px}
+  .qa{padding:28px 0}
+  .qa h3{font-size:23px}
+  .qa p{font-size:17px;margin-top:10px}
+
+  .contact-grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:88px;align-items:start}
+  .form{padding:32px}
+
+  .site-footer{padding:64px 0}
+  .site-footer .wrap{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 40px}
+  .site-footer nav ul{margin-top:0}
+  .site-footer p{grid-column:1 / -1}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- PROTÓTIPO: esta faixa (e a folha "Real ou simulado?") sai na publicação, junto com a meta robots noindex. -->
+<div class="proto" lang="pt-BR">
+  <div class="wrap">
+    <span>Protótipo · link não listado · modelo, valores e garantia são placeholder</span>
+    <button type="button" id="proto-open" aria-haspopup="dialog">Real ou simulado?</button>
+  </div>
+</div>
+<dialog class="proto-sheet" id="proto-sheet" lang="pt-BR" aria-labelledby="proto-title">
+  <div class="proto-sheet__in">
+    <div class="proto-sheet__top">
+      <h2 id="proto-title">Real ou simulado?</h2>
+      <button type="button" class="btn btn--ghost btn--sm" id="proto-close">Fechar</button>
+    </div>
+    <h3>Real</h3>
+    <ul>
+      <li>Texto da página</li>
+      <li>Tabela de comparação com alternância de coluna</li>
+      <li>Proof sheet de exemplo interativa (candidato fictício)</li>
+      <li>Calculadora de fuso (usa a data de hoje)</li>
+      <li>HTML semântico e dados estruturados</li>
+    </ul>
+    <h3>Simulado</h3>
+    <ul>
+      <li>Formulário de contato (não envia nada)</li>
+      <li>E-mail e domínio (hello@prooflist.example, prooflist.example)</li>
+    </ul>
+    <h3>Placeholder / hipótese, pendente de decisão dos sócios</h3>
+    <ul>
+      <li>Modelo de cobrança (taxa fixa por contratação)</li>
+      <li>Valores da taxa</li>
+      <li>Janela de garantia</li>
+      <li>Tamanho da lista</li>
+      <li>Bloco “quem está por trás”</li>
+      <li>Política de divulgação (quem paga, opt-in do candidato)</li>
+    </ul>
+  </div>
+</dialog>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Prooflist, back to top">
+      <svg viewBox="0 0 28 20" aria-hidden="true" focusable="false"><rect x="0" y="0" width="28" height="8" rx="1.5" fill="#FFE15A"/><path d="M3 4.2l2.2 2.2L9 2.4" fill="none" stroke="#0B1220" stroke-width="1.8"/><path d="M12.5 4H25" stroke="#0B1220" stroke-width="2"/><path d="M3 11h22M3 18h15" stroke="currentColor" stroke-width="2"/></svg>
+      <span>prooflist</span>
+    </a>
+    <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="nav" id="site-nav" aria-label="Sections">
+      <ul>
+        <li><a href="#how-it-works">How it works</a></li>
+        <li><a href="#proof-sheet">Proof sheet</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#compare">Compare</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn--primary btn--sm" href="#contact">Ask for a sample</a>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- 1. Hero -->
+<section class="hero" id="top" aria-labelledby="h-hero">
+  <div class="wrap hero__grid">
+    <div>
+      <p class="label">For companies hiring remote software engineers</p>
+      <h1 id="h-hero" class="hl">Every line on the résumé has already <mark><span>survived a follow-up question.</span></mark></h1>
+      <p class="hero__p">Prooflist prepares senior software engineers in Brazil for remote roles on international teams, then sends you a short list. Each candidate comes with a proof sheet: what they claim, what we asked, what held up. One flat fee, only if you hire.</p>
+      <div class="hero__cta">
+        <a class="btn btn--primary" href="#contact">Ask for a sample proof sheet</a>
+        <a class="btn btn--ghost" href="#how-it-works">See how it works</a>
+      </div>
+      <ul class="facts" aria-label="Key facts">
+        <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.2l2.6 2.6L10 3.2" fill="none" stroke="#0B1220" stroke-width="1.8"/></svg></span>Free to interview</li>
+        <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.2l2.6 2.6L10 3.2" fill="none" stroke="#0B1220" stroke-width="1.8"/></svg></span>You hire directly</li>
+        <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.2l2.6 2.6L10 3.2" fill="none" stroke="#0B1220" stroke-width="1.8"/></svg></span>Brasília time, UTC−3</li>
+      </ul>
+    </div>
+
+    <figure class="excerpt">
+      <div class="excerpt__head">
+        <span class="label">Résumé line</span>
+        <span class="label">After the follow-up</span>
+      </div>
+      <ul>
+        <li>
+          <span class="excerpt__claim hl"><mark><span>Cut p95 latency of the checkout API by about 40%.</span></mark></span>
+          <span><span class="st st--held">Held up</span></span>
+        </li>
+        <li>
+          <span class="excerpt__claim hl">Led the <mark><span>migration from a monolith to services.</span></mark></span>
+          <span><span class="st st--partly">Partly</span></span>
+        </li>
+        <li>
+          <span class="excerpt__claim excerpt__claim--not">Built systems serving millions of users.</span>
+          <span><span class="st st--not">Not confirmed</span></span>
+        </li>
+      </ul>
+      <figcaption>Three lines from <a href="#proof-sheet">the sample proof sheet</a> below. Illustrative example. Not a real candidate.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 2. Definições -->
+<section class="sec sec--mist" id="what-is-a-prooflist" aria-labelledby="h-def">
+  <div class="wrap">
+    <div class="defs">
+      <div>
+        <h2 id="h-def">What is a prooflist?</h2>
+        <p>A <dfn>prooflist</dfn> is a shortlist of candidates in which every résumé claim has been questioned in a live interview and marked as held up, partly held up, or not confirmed. You read what the candidate wrote, the follow-up question we asked, and what was still standing after it. Nothing is removed to make a candidate look better.</p>
+      </div>
+      <div>
+        <h2 id="h-def2">What is a proof sheet?</h2>
+        <p>A <dfn>proof sheet</dfn> is the one-page record that comes with each candidate on a prooflist. For every claim on the résumé it shows four things: the claim, the follow-up question, the answer in short, and the status. It also carries the interviewer’s notes on English and the candidate’s working hours.</p>
+      </div>
+    </div>
+    <div class="marks">
+      <h3 id="h-marks">The three marks on a proof sheet</h3>
+      <dl aria-labelledby="h-marks">
+        <div>
+          <dt><span class="st st--held">Held up</span></dt>
+          <dd>The candidate explained the claim in detail, under follow-up questions, without contradicting themselves.</dd>
+        </div>
+        <div>
+          <dt><span class="st st--partly">Partly</span></dt>
+          <dd>Part of the claim stood. The sheet says which part, and what belonged to someone else.</dd>
+        </div>
+        <div>
+          <dt><span class="st st--not">Not confirmed</span></dt>
+          <dd>The candidate could not back the claim in the interview. It stays on the sheet and does not count.</dd>
+        </div>
+      </dl>
+      <p class="small marks__note measure">“Held up” means defended in interview. It is not a background check, and we don’t present it as one.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3. O problema -->
+<section class="sec" id="problem" aria-labelledby="h-problem">
+  <div class="wrap">
+    <div class="sec__head">
+      <h2 id="h-problem">You don’t need more résumés.</h2>
+      <p class="answer">You need fewer of them, and a reason to believe each one before your engineers spend an hour on it.</p>
+    </div>
+    <ul class="points">
+      <li>
+        <h3>Résumés are easy to inflate, and now easy to generate.</h3>
+        <p>A polished page tells you little about who did the work. Anyone can produce one in minutes.</p>
+      </li>
+      <li>
+        <h3>The first screen often can’t tell.</h3>
+        <p>A screener who has never managed engineers can match keywords. They can’t tell a decision someone made from a decision someone sat next to.</p>
+      </li>
+      <li>
+        <h3>Your team pays for it.</h3>
+        <p>Your engineers’ time goes into interviews that end at the first follow-up question.</p>
+      </li>
+    </ul>
+    <p class="closing hl">We send few people. Each one you can <mark><span>read in two minutes</span></mark> and decide.</p>
+  </div>
+</section>
+
+<!-- 4. Proof sheet de exemplo -->
+<section class="sec sec--mist" id="proof-sheet" aria-labelledby="h-sheet">
+  <div class="wrap">
+    <div class="sec__head">
+      <h2 id="h-sheet">What does a proof sheet look like?</h2>
+      <p class="answer">Like this. One candidate, one page: each line from the résumé, the question we asked about it, and what was left after the answer. Open a line to read it.</p>
+    </div>
+
+    <article class="sheet" aria-labelledby="h-cand">
+      <header class="sheet__head">
+        <div class="sheet__kicker">
+          <span class="label">Proof sheet</span>
+          <span class="ph">Illustrative example. Not a real candidate.</span>
+        </div>
+        <div>
+          <h3 class="sheet__name" id="h-cand">Candidate A</h3>
+          <p class="sheet__meta">Senior Backend Engineer · São Paulo, Brazil (UTC−3)</p>
+        </div>
+        <p class="sheet__tally">
+          <span class="label">6 résumé lines questioned:</span>
+          <span class="st st--held">3 held up</span>
+          <span class="st st--partly">2 partly</span>
+          <span class="st st--not">1 not confirmed</span>
+        </p>
+        <button type="button" class="expand" id="expand-all" aria-controls="claims">Expand all</button>
+      </header>
+
+      <div id="claims">
+        <details class="claim" open>
+          <summary>
+            <span class="claim__n">01</span>
+            <span class="claim__text">Cut p95 latency of the checkout API by about 40%.</span>
+            <span class="claim__st"><span class="st st--held">Held up</span></span>
+            <span class="claim__icon" aria-hidden="true"></span>
+          </summary>
+          <dl class="claim__body">
+            <div>
+              <dt>We asked</dt>
+              <dd class="claim__q">How did you measure it, from what to what, and what did you change?</dd>
+            </div>
+            <div>
+              <dt><span class="st st--held">What held up</span></dt>
+              <dd>The p95 went from roughly 820 ms to roughly 490 ms. The candidate read both numbers from the team’s latency dashboard, comparing four weeks before the release with four weeks after. Two changes did it: a per-item pricing query replaced by one batched query, and a read-through cache for shipping quotes. The candidate wrote both changes and the rollout plan, and explained why the cache was limited to quotes.</dd>
+            </div>
+          </dl>
+        </details>
+
+        <details class="claim">
+          <summary>
+            <span class="claim__n">02</span>
+            <span class="claim__text">Designed the idempotency layer for payment webhooks.</span>
+            <span class="claim__st"><span class="st st--held">Held up</span></span>
+            <span class="claim__icon" aria-hidden="true"></span>
+          </summary>
+          <dl class="claim__body">
+            <div>
+              <dt>We asked</dt>
+              <dd class="claim__q">What happens when the same webhook arrives twice, or arrives while the first one is still being processed?</dd>
+            </div>
+            <div>
+              <dt><span class="st st--held">What held up</span></dt>
+              <dd>Explained the design without notes: an idempotency key taken from the provider’s event ID, a unique constraint in the database, and a row lock for the case where the first delivery is still in flight. Named the option they rejected, a cache lock with an expiry, and why: a lock that expires mid-processing lets a duplicate through. Described one production replay that the layer caught.</dd>
+            </div>
+          </dl>
+        </details>
+
+        <details class="claim">
+          <summary>
+            <span class="claim__n">03</span>
+            <span class="claim__text">Led the migration from a monolith to services.</span>
+            <span class="claim__st"><span class="st st--partly">Partly</span></span>
+            <span class="claim__icon" aria-hidden="true"></span>
+          </summary>
+          <dl class="claim__body">
+            <div>
+              <dt>We asked</dt>
+              <dd class="claim__q">Who decided to migrate, which services did you build yourself, and how did you move traffic over?</dd>
+            </div>
+            <div>
+              <dt><span class="st st--held">What held up</span></dt>
+              <dd>Built two of the services, orders and notifications, and wrote the cutover plan: dual writes, a job comparing both sides, then traffic moved over in steps. Could explain what the comparison job caught and what they would do differently.</dd>
+            </div>
+            <div>
+              <dt><span class="st st--not">Not confirmed</span></dt>
+              <dd>The decision to migrate and the order of the work came from a staff engineer on the team. “Led” overstates it. Read this line as “built two services and planned the cutover”.</dd>
+            </div>
+          </dl>
+        </details>
+
+        <details class="claim">
+          <summary>
+            <span class="claim__n">04</span>
+            <span class="claim__text">Ran incident reviews for the payments team.</span>
+            <span class="claim__st"><span class="st st--held">Held up</span></span>
+            <span class="claim__icon" aria-hidden="true"></span>
+          </summary>
+          <dl class="claim__body">
+            <div>
+              <dt>We asked</dt>
+              <dd class="claim__q">Walk us through one incident you ran the review for. What did the review change?</dd>
+            </div>
+            <div>
+              <dt><span class="st st--held">What held up</span></dt>
+              <dd>Described a double-charge incident end to end: how a reconciliation alert caught it, how it was contained, and the review the candidate chaired. Two actions came out of it and both shipped: an alert on duplicate captures and a runbook step for provider replays. Was clear about what was not theirs: a teammate wrote the fix.</dd>
+            </div>
+          </dl>
+        </details>
+
+        <details class="claim">
+          <summary>
+            <span class="claim__n">05</span>
+            <span class="claim__text">Mentored junior engineers on the team.</span>
+            <span class="claim__st"><span class="st st--partly">Partly</span></span>
+            <span class="claim__icon" aria-hidden="true"></span>
+          </summary>
+          <dl class="claim__body">
+            <div>
+              <dt>We asked</dt>
+              <dd class="claim__q">Who, how often, and what changed in their work because of it?</dd>
+            </div>
+            <div>
+              <dt><span class="st st--held">What held up</span></dt>
+              <dd>Weekly pairing with one junior engineer for about six months, with a concrete example: a refund bug they fixed together by writing the failing test first, a habit that engineer kept.</dd>
+            </div>
+            <div>
+              <dt><span class="st st--not">Not confirmed</span></dt>
+              <dd>“Engineers”, in the plural. The second person was a summer intern who got code review from the candidate, not regular mentoring.</dd>
+            </div>
+          </dl>
+        </details>
+
+        <details class="claim">
+          <summary>
+            <span class="claim__n">06</span>
+            <span class="claim__text">Built systems serving millions of users.</span>
+            <span class="claim__st"><span class="st st--not">Not confirmed</span></span>
+            <span class="claim__icon" aria-hidden="true"></span>
+          </summary>
+          <dl class="claim__body">
+            <div>
+              <dt>We asked</dt>
+              <dd class="claim__q">Which system, how many requests at peak, and how do you know?</dd>
+            </div>
+            <div>
+              <dt><span class="st st--not">Not confirmed</span></dt>
+              <dd>The candidate could not give peak traffic, data size, or the source of the number. It appears to be the company’s total user base, not a load the candidate designed for. We don’t count this line. It stays on the sheet so you can ask about it yourself.</dd>
+            </div>
+          </dl>
+        </details>
+      </div>
+
+      <div class="sheet__notes">
+        <section class="note" aria-labelledby="h-eng">
+          <h4 id="h-eng">English, under pressure</h4>
+          <span class="label">Interviewer’s note. No score.</span>
+          <p>We interrupted twice in the middle of an answer and disagreed once, on the cache design. The candidate paused, restated the question, and carried on. They pushed back on our objection with a reason instead of giving in. Vocabulary got thinner when the topic moved from systems to people: shorter sentences, still clear.</p>
+        </section>
+        <section class="note" aria-labelledby="h-hours">
+          <h4 id="h-hours">Working hours</h4>
+          <span class="label">As stated by the candidate</span>
+          <p>Based in São Paulo, on Brasília time (UTC−3). Usual day: 9:00 to 18:00. Can take meetings until 19:00 twice a week. <a href="#time-zones">See the overlap with your time zone.</a></p>
+        </section>
+      </div>
+      <p class="sheet__foot">Where a candidate has taken the paid career program run by our team, the proof sheet says so here. <span class="ph">Draft policy</span></p>
+    </article>
+
+    <p class="sheet-after">We leave the unconfirmed lines in. That’s the point.</p>
+  </div>
+</section>
+
+<!-- 5. Como funciona -->
+<section class="sec" id="how-it-works" aria-labelledby="h-how">
+  <div class="wrap">
+    <div class="sec__head">
+      <h2 id="h-how">How does Prooflist work?</h2>
+      <p class="answer">In four steps. You brief us once, we prepare and question the candidates, and you interview a short list with your own process.</p>
+    </div>
+    <ol class="steps">
+      <li>
+        <h3>You tell us the role</h3>
+        <p>A short call: the stack, the level, the must-haves, and how you interview. We write it down and send it back for you to correct.</p>
+      </li>
+      <li>
+        <h3>We go to engineers we already know</h3>
+        <p>We start from a network of senior engineers in Brazil we work with directly. If we don’t have people for your role, we tell you. We don’t send volume to fill a list.</p>
+      </li>
+      <li>
+        <h3>We prepare and question them</h3>
+        <p>Each engineer builds a fact file of their own work. We run the follow-up interview in English, claim by claim, and write the proof sheet.</p>
+      </li>
+      <li>
+        <h3>You get a short list</h3>
+        <p>Up to [5] candidates <span class="ph">placeholder</span>, each with a résumé and a proof sheet. You interview with your own process and hire directly.</p>
+      </li>
+    </ol>
+    <p class="promise">We don’t promise a hire or a date. If the list doesn’t fit, you owe nothing.</p>
+  </div>
+</section>
+
+<!-- 6. Preparação -->
+<section class="sec sec--mist" id="preparation" aria-labelledby="h-prep">
+  <div class="wrap">
+    <div class="sec__head">
+      <h2 id="h-prep">How are candidates prepared?</h2>
+      <p class="answer">Before anyone reaches your list, they work through three things with us: a clear target, a fact file, and interview rehearsal in English.</p>
+    </div>
+    <ul class="cards">
+      <li class="card">
+        <span class="label">Before applying</span>
+        <h3>Target</h3>
+        <p>One clear target role at a time. Engineers go only for roles whose requirements they can defend, line by line, in an interview.</p>
+      </li>
+      <li class="card">
+        <span class="label">Before the résumé</span>
+        <h3>Positioning</h3>
+        <p>The fact file comes first: one fact per line, each with “what was mine” and “how I know”. No confidential absolute figures, no client names. The résumé is written from the file, not the other way around.</p>
+      </li>
+      <li class="card">
+        <span class="label">Before your interview</span>
+        <h3>Process</h3>
+        <p>Interview rehearsal in English, with follow-up questions and interruptions. Defending a technical decision against pushback. And the 20-second read: looking at their own résumé the way a hiring manager does.</p>
+      </li>
+    </ul>
+    <p class="byline">Preparation is done by people who have hired and managed Brazilian engineers on international teams.</p>
+  </div>
+</section>
+
+<!-- 7. Fuso -->
+<section class="sec" id="time-zones" aria-labelledby="h-tz">
+  <div class="wrap tz-grid">
+    <div>
+      <div class="sec__head">
+        <h2 id="h-tz">How many working hours overlap with Brazil?</h2>
+        <p class="answer">Most engineers in Brazil work on Brasília time (UTC−3, no daylight saving time). That is 1 to 2 hours ahead of US Eastern, 4 to 5 ahead of US Pacific, 3 to 4 behind the UK, and 4 to 5 behind Central Europe, depending on the season.</p>
+      </div>
+      <table class="tbl">
+        <caption>Brasília time compared with eight time zones, over the year</caption>
+        <thead>
+          <tr>
+            <th scope="col">Your time zone</th>
+            <th scope="col">Brazil is</th>
+            <th scope="col">Shared hours a day</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">US Pacific</th><td>4 to 5 hours ahead</td><td>4 to 5</td></tr>
+          <tr><th scope="row">US Mountain</th><td>3 to 4 hours ahead</td><td>5 to 6</td></tr>
+          <tr><th scope="row">US Central</th><td>2 to 3 hours ahead</td><td>6 to 7</td></tr>
+          <tr><th scope="row">US Eastern</th><td>1 to 2 hours ahead</td><td>7 to 8</td></tr>
+          <tr><th scope="row">UK</th><td>3 to 4 hours behind</td><td>5 to 6</td></tr>
+          <tr><th scope="row">Central Europe</th><td>4 to 5 hours behind</td><td>4 to 5</td></tr>
+          <tr><th scope="row">India</th><td>8.5 hours behind</td><td>0.5</td></tr>
+          <tr><th scope="row">Australia Eastern</th><td>13 to 14 hours behind</td><td>0</td></tr>
+        </tbody>
+      </table>
+      <p class="small" style="margin-top:14px">Shared hours assume both sides work 9:00 to 18:00 local time. The ranges cover daylight saving changes on the other side. Brazil does not change its clocks.</p>
+    </div>
+
+    <div class="tz" id="tz">
+      <div class="field">
+        <label for="tz-select">Where is your team?</label>
+        <div class="select">
+          <select id="tz-select">
+            <option value="America/Los_Angeles" data-city="Los Angeles" data-name="US Pacific">US Pacific (Los Angeles)</option>
+            <option value="America/Denver" data-city="Denver" data-name="US Mountain">US Mountain (Denver)</option>
+            <option value="America/Chicago" data-city="Chicago" data-name="US Central">US Central (Chicago)</option>
+            <option value="America/New_York" data-city="New York" data-name="US Eastern" selected>US Eastern (New York)</option>
+            <option value="Europe/London" data-city="London" data-name="the UK">UK (London)</option>
+            <option value="Europe/Berlin" data-city="Berlin" data-name="Central Europe">Central Europe (Berlin)</option>
+            <option value="Asia/Kolkata" data-city="Kolkata" data-name="India">India (Kolkata)</option>
+            <option value="Australia/Sydney" data-city="Sydney" data-name="Australia Eastern">Australia Eastern (Sydney)</option>
+          </select>
+        </div>
+      </div>
+      <div class="tz__out" id="tz-out" aria-live="polite">
+        <p class="tz__big" id="tz-big">Choose a time zone to see today’s overlap.</p>
+        <p class="tz__line" id="tz-diff"></p>
+        <p class="tz__line" id="tz-window"></p>
+      </div>
+      <div class="ruler" id="tz-ruler" aria-hidden="true" hidden>
+        <div class="ruler__row">
+          <span class="label">Engineer in Brazil, 9:00 to 18:00</span>
+          <div class="track" id="track-br"></div>
+        </div>
+        <div class="ruler__row">
+          <span class="label" id="team-label">Your team, 9:00 to 18:00 local</span>
+          <div class="track" id="track-team"></div>
+        </div>
+        <div class="ruler__row">
+          <span class="label">Both at work</span>
+          <div class="track" id="track-both"></div>
+        </div>
+        <div class="axis"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+        <span class="label">Hours shown in Brasília time</span>
+      </div>
+      <p class="small tz__foot">Calculated in your browser for today’s date, with both sides working 9:00 to 18:00 local time.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Preço -->
+<section class="sec sec--mist" id="pricing" aria-labelledby="h-price">
+  <div class="wrap price-grid">
+    <div>
+      <div class="sec__head">
+        <h2 id="h-price">How much does Prooflist cost?</h2>
+        <p class="answer">One flat fee per hire, set by seniority, paid only if you hire. No monthly markup, no buyout fee. They’re your engineer from day one. <span class="ph">draft model</span></p>
+      </div>
+      <ul class="ticks">
+        <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.2l2.6 2.6L10 3.2" fill="none" stroke="#0B1220" stroke-width="1.8"/></svg></span><span><strong>Free to interview.</strong><span class="sub">You pay nothing to receive the list or to interview the people on it.</span></span></li>
+        <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.2l2.6 2.6L10 3.2" fill="none" stroke="#0B1220" stroke-width="1.8"/></svg></span><span><strong>One fee, charged once.</strong><span class="sub">Per hire, by seniority. Not a share of salary.</span></span></li>
+        <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.2l2.6 2.6L10 3.2" fill="none" stroke="#0B1220" stroke-width="1.8"/></svg></span><span><strong>No retainer.</strong><span class="sub">Nothing to pay before a hire.</span></span></li>
+        <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.2l2.6 2.6L10 3.2" fill="none" stroke="#0B1220" stroke-width="1.8"/></svg></span><span><strong>No monthly markup, no buyout fee.</strong><span class="sub">Nothing recurring, and nothing to pay later to keep the person.</span></span></li>
+        <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.2l2.6 2.6L10 3.2" fill="none" stroke="#0B1220" stroke-width="1.8"/></svg></span><span><strong>You contract the engineer directly.</strong><span class="sub">With a contractor agreement or an employer of record of your choice. We don’t run payroll.</span></span></li>
+      </ul>
+    </div>
+    <div>
+      <div class="pricebox">
+        <table class="tbl">
+          <caption>Fee per hire, by seniority. Amounts not set yet.</caption>
+          <thead>
+            <tr><th scope="col">Level</th><th scope="col">Flat fee, once</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Mid-level</th><td><span class="amount">US$ —</span><span class="ph">placeholder</span></td></tr>
+            <tr><th scope="row">Senior</th><td><span class="amount">US$ —</span><span class="ph">placeholder</span></td></tr>
+            <tr><th scope="row">Staff or lead</th><td><span class="amount">US$ —</span><span class="ph">placeholder</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="guarantee">
+        <h3>Replacement window: [to be defined] <span class="ph">placeholder</span></h3>
+        <p>The length and the terms will be written here before launch.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Comparação -->
+<section class="sec" id="compare" aria-labelledby="h-cmp">
+  <div class="wrap">
+    <div class="sec__head">
+      <h2 id="h-cmp">How is Prooflist different from a recruiter, a talent platform, or hiring direct?</h2>
+      <p class="answer">A contingency recruiter charges a share of first-year salary for an introduction. A talent platform or staffing firm employs the engineer and bills you every month, with its margin inside the rate. An employer of record handles the contract and payroll and leaves the finding to you. Prooflist prepares and questions the candidates, hands you a short list with the evidence, and charges one flat fee if you hire.</p>
+    </div>
+
+    <span class="label seg-label" id="seg-label">Compare Prooflist with</span>
+    <div class="seg" role="group" aria-labelledby="seg-label">
+      <button type="button" data-col="rec" aria-pressed="true">Recruiter</button>
+      <button type="button" data-col="plat" aria-pressed="false">Platform</button>
+      <button type="button" data-col="eor" aria-pressed="false">Direct + EOR</button>
+    </div>
+
+    <table class="cmp" id="cmp" data-show="rec" role="table">
+      <caption>Four ways to hire a remote software engineer, compared on eight points. Market ranges come from public pricing pages, checked in December 2026.</caption>
+      <thead role="rowgroup">
+        <tr role="row">
+          <td role="presentation"></td>
+          <th scope="col" role="columnheader" class="c-rec">Contingency recruiter</th>
+          <th scope="col" role="columnheader" class="c-plat">Talent platform or staffing firm</th>
+          <th scope="col" role="columnheader" class="c-eor">Hiring direct with an EOR</th>
+          <th scope="col" role="columnheader" class="c-pl">Prooflist</th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        <tr role="row">
+          <th scope="row" role="rowheader">Cost</th>
+          <td role="cell" class="c-rec">Typically 15 to 25% of first-year salary, once</td>
+          <td role="cell" class="c-plat">A monthly margin inside an all-in rate, for as long as the engineer works</td>
+          <td role="cell" class="c-eor">Software fee around US$ 600 per employee per month on public price lists; you find the person yourself</td>
+          <td role="cell" class="c-pl">One flat fee per hire <span class="ph">amount: placeholder</span></td>
+        </tr>
+        <tr role="row">
+          <th scope="row" role="rowheader">When you pay</th>
+          <td role="cell" class="c-rec">On hire</td>
+          <td role="cell" class="c-plat">Every month</td>
+          <td role="cell" class="c-eor">Every month</td>
+          <td role="cell" class="c-pl">On hire</td>
+        </tr>
+        <tr role="row">
+          <th scope="row" role="rowheader">Who employs the engineer</th>
+          <td role="cell" class="c-rec">You</td>
+          <td role="cell" class="c-plat">The platform (converting to a direct hire usually costs extra)</td>
+          <td role="cell" class="c-eor">You in practice, the EOR on paper</td>
+          <td role="cell" class="c-pl">You, from day one</td>
+        </tr>
+        <tr role="row">
+          <th scope="row" role="rowheader">Who prepares the candidate</th>
+          <td role="cell" class="c-rec">No one</td>
+          <td role="cell" class="c-plat">No one before the introduction</td>
+          <td role="cell" class="c-eor">No one</td>
+          <td role="cell" class="c-pl">People who have hired and managed Brazilian engineers</td>
+        </tr>
+        <tr role="row">
+          <th scope="row" role="rowheader">What you receive</th>
+          <td role="cell" class="c-rec">Résumés and a recruiter’s summary</td>
+          <td role="cell" class="c-plat">A shortlist with profile, video and test score</td>
+          <td role="cell" class="c-eor">A contract and payroll, no candidates</td>
+          <td role="cell" class="c-pl">A short list, each with a proof sheet</td>
+        </tr>
+        <tr role="row">
+          <th scope="row" role="rowheader">Screening claim</th>
+          <td role="cell" class="c-rec">Varies by recruiter</td>
+          <td role="cell" class="c-plat">“Top 1 to 7%”, evidence not shown</td>
+          <td role="cell" class="c-eor">None</td>
+          <td role="cell" class="c-pl">No percentage. The proof sheet is the evidence.</td>
+        </tr>
+        <tr role="row">
+          <th scope="row" role="rowheader">Typical guarantee</th>
+          <td role="cell" class="c-rec">60 to 90 days</td>
+          <td role="cell" class="c-plat">90 to 180 days replacement</td>
+          <td role="cell" class="c-eor">None on the person</td>
+          <td role="cell" class="c-pl">To be defined <span class="ph">placeholder</span></td>
+        </tr>
+        <tr role="row">
+          <th scope="row" role="rowheader">Where it falls short</th>
+          <td role="cell" class="c-rec">Costly for someone lightly tested</td>
+          <td role="cell" class="c-plat">Recurring cost, margin you can’t see</td>
+          <td role="cell" class="c-eor">All the finding and judging is on you</td>
+          <td role="cell" class="c-pl">A short list may not include your stack this month. New service, no public case studies yet.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="instead">
+      <h3>Choose a recruiter or a platform instead if:</h3>
+      <ul>
+        <li>You need ten people at once. We send a short list for one role at a time.</li>
+        <li>You want someone else to run payroll and compliance. We introduce the engineer and step out.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 10. O que não é -->
+<section class="sec sec--dark" id="not" aria-labelledby="h-not">
+  <div class="wrap not-grid">
+    <div class="sec__head">
+      <h2 id="h-not">What Prooflist is not</h2>
+      <p class="answer" style="color:var(--d-text2)">Five things people reasonably assume, and that we don’t do.</p>
+    </div>
+    <ul class="nots">
+      <li><strong>Not a background or reference check.</strong><span>A proof sheet records what was defended in an interview. Nothing more.</span></li>
+      <li><strong>Not a database you search.</strong><span>You get a short list for one role, prepared by people who have hired and managed Brazilian engineers on international teams. Not a database of 400,000.</span></li>
+      <li><strong>Not staff augmentation.</strong><span>Nobody sits between you and your engineer.</span></li>
+      <li><strong>Not a promise of a hire or a date.</strong><span>When we don’t have people for a role, we say so.</span></li>
+      <li><strong>Not on-site staffing.</strong><span>Engineers work remotely from Brazil, in the hours your team shares.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 11 e 12. Quem paga, quem está por trás -->
+<div class="sec sec--mist">
+  <div class="wrap duo">
+    <section id="disclosure" aria-labelledby="h-disc">
+      <h2 id="h-disc">Who pays us</h2>
+      <p><span class="ph">Draft policy, pending decision</span></p>
+      <ul class="policy">
+        <li>The hiring company pays us, once, on hire.</li>
+        <li>Candidates do not pay to be on a prooflist, and nothing comes out of their salary.</li>
+        <li>Some candidates have taken a paid career program run by the same team. When that is the case, the proof sheet says so.</li>
+        <li>Candidates are introduced only with their consent.</li>
+      </ul>
+    </section>
+    <section id="about" aria-labelledby="h-about">
+      <h2 id="h-about">Who is behind Prooflist</h2>
+      <p style="margin-top:18px">Prooflist is run by engineers who have hired and led Brazilian engineers on international teams.</p>
+      <div class="phbox">
+        <span class="ph">placeholder</span>
+        <p>[Team names, profiles and company details go here before launch.]</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- 13. FAQ: respostas sempre visíveis; o JSON-LD FAQPage no head espelha este bloco -->
+<section class="sec" id="faq" aria-labelledby="h-faq">
+  <div class="wrap">
+    <div class="sec__head">
+      <h2 id="h-faq">Questions companies ask</h2>
+    </div>
+    <div class="faq">
+      <div class="qa">
+        <h3>What is Prooflist?</h3>
+        <p>Prooflist is a service that prepares senior software engineers who live in Brazil for remote roles on international teams and sends hiring companies a short list of them. Each candidate comes with a proof sheet that shows every résumé claim, the follow-up question we asked in interview, and what held up. The company pays one flat fee, once, only if it hires.</p>
+      </div>
+      <div class="qa">
+        <h3>What is a proof sheet?</h3>
+        <p>A proof sheet is a one-page record for one candidate. For each claim on the résumé it shows the claim, the follow-up question we asked, the answer in short, and a status: held up, partly, or not confirmed. Lines that were not confirmed stay on the sheet.</p>
+      </div>
+      <div class="qa">
+        <h3>How much does it cost to hire through Prooflist?</h3>
+        <p>One flat fee per hire, set by the seniority of the role and paid only if you hire. Interviewing the candidates on the list is free. There is no monthly markup and no buyout fee. The amounts have not been set yet.</p>
+      </div>
+      <div class="qa">
+        <h3>Do you guarantee a hire or a time to hire?</h3>
+        <p>No. We don’t promise that you will hire anyone, and we don’t promise a date. If we don’t have people for your role, we say so. If the list doesn’t fit, you owe nothing.</p>
+      </div>
+      <div class="qa">
+        <h3>How is Prooflist different from a recruiting agency?</h3>
+        <p>A contingency recruiter typically charges 15 to 25% of first-year salary and sends résumés with a summary. Prooflist charges one flat fee and sends fewer people. Each one is prepared beforehand and comes with a proof sheet, so you can see what was asked and what held up before you spend an interview on them.</p>
+      </div>
+      <div class="qa">
+        <h3>How is it different from a talent platform or staff augmentation?</h3>
+        <p>On a talent platform or with a staffing firm, the engineer usually works for the platform and you pay a monthly rate, with its margin inside, for as long as they work with you. With Prooflist you pay once, on hire, and they’re your engineer from day one. Nobody sits between you and your engineer.</p>
+      </div>
+      <div class="qa">
+        <h3>Can a US or European company hire an engineer who lives in Brazil?</h3>
+        <p>Yes. Companies usually do it in one of two ways: an independent contractor agreement, or an employer of record that employs the engineer in Brazil on the company’s behalf. Which one fits depends on your case. This is not legal advice, and Prooflist does not run payroll.</p>
+      </div>
+      <div class="qa">
+        <h3>What time zone are Brazilian engineers in?</h3>
+        <p>Most engineers in Brazil work on Brasília time, which is UTC−3 all year, with no daylight saving time. That is 1 to 2 hours ahead of US Eastern, 4 to 5 hours ahead of US Pacific, 3 to 4 hours behind the UK, and 4 to 5 hours behind Central Europe, depending on the season.</p>
+      </div>
+      <div class="qa">
+        <h3>How do you assess English?</h3>
+        <p>The follow-up interview is held in English, and the proof sheet carries the interviewer’s notes on how the candidate handled interruption and disagreement. We don’t assign a level or a score. You judge it yourself in your own interview.</p>
+      </div>
+      <div class="qa">
+        <h3>Is a proof sheet a background check?</h3>
+        <p>No. A proof sheet records what a candidate defended in a live interview. We don’t check identity, employment dates, degrees, criminal records or references. If you need a background check, run one separately.</p>
+      </div>
+      <div class="qa">
+        <h3>Do candidates pay Prooflist?</h3>
+        <p>No. The hiring company pays, once, on hire. Candidates do not pay to be on a prooflist, and nothing comes out of their salary. Some candidates have taken a paid career program run by the same team, and when that is the case the proof sheet says so. This is a draft policy, pending decision.</p>
+      </div>
+      <div class="qa">
+        <h3>Which roles do you cover?</h3>
+        <p>Mid-level to staff software engineers: backend, frontend, full stack, data and DevOps. If we don’t have people for a role, we say so.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14. Contato (formulário simulado: não envia nada) -->
+<section class="sec sec--mist" id="contact" aria-labelledby="h-contact">
+  <div class="wrap contact-grid">
+    <div>
+      <h2 id="h-contact">Ask for a sample proof sheet</h2>
+      <p class="answer">Tell us the role you’re hiring for. We’ll send a sample proof sheet and say plainly whether we have people for it.</p>
+      <p class="mail">Or write to <b>hello@prooflist.example</b> <span class="ph">placeholder</span></p>
+    </div>
+    <form class="form" id="contact-form" autocomplete="off">
+      <div class="field">
+        <label for="f-name">Name</label>
+        <input type="text" id="f-name" name="name" required>
+      </div>
+      <div class="field">
+        <label for="f-email">Work email</label>
+        <input type="email" id="f-email" name="email" required>
+      </div>
+      <div class="field">
+        <label for="f-role">Role you’re hiring for</label>
+        <input type="text" id="f-role" name="role" required>
+      </div>
+      <div class="field">
+        <label for="f-more">Anything else <span class="opt">(optional)</span></label>
+        <textarea id="f-more" name="more" rows="4"></textarea>
+      </div>
+      <button type="submit" class="btn btn--primary">Send</button>
+      <p class="form__ok" id="form-ok" role="status" tabindex="-1" hidden><strong>This is a prototype. Nothing was sent.</strong> What you typed stayed in this page and went nowhere.</p>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<!-- 15. Rodapé -->
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Prooflist, back to top">
+      <svg viewBox="0 0 28 20" aria-hidden="true" focusable="false"><rect x="0" y="0" width="28" height="8" rx="1.5" fill="#FFE15A"/><path d="M3 4.2l2.2 2.2L9 2.4" fill="none" stroke="#0B1220" stroke-width="1.8"/><path d="M12.5 4H25" stroke="#0B1220" stroke-width="2"/><path d="M3 11h22M3 18h15" stroke="currentColor" stroke-width="2"/></svg>
+      <span>prooflist</span>
+    </a>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="#how-it-works">How it works</a></li>
+        <li><a href="#proof-sheet">Proof sheet</a></li>
+        <li><a href="#time-zones">Time zones</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#compare">Compare</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <p>Prototype on an unlisted link. Not a live service.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* Faixa de protótipo */
+  var sheet = $("proto-sheet");
+  $("proto-open").addEventListener("click", function () { sheet.showModal(); });
+  $("proto-close").addEventListener("click", function () { sheet.close(); });
+  sheet.addEventListener("click", function (e) { if (e.target === sheet) sheet.close(); });
+
+  /* Menu do celular */
+  var toggle = $("nav-toggle"), nav = $("site-nav");
+  function setMenu(open) {
+    nav.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle.textContent = open ? "Close" : "Menu";
+  }
+  toggle.addEventListener("click", function () { setMenu(toggle.getAttribute("aria-expanded") !== "true"); });
+  nav.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") { setMenu(false); toggle.focus(); }
+  });
+
+  /* Proof sheet: abrir e fechar tudo */
+  var claims = Array.prototype.slice.call(document.querySelectorAll("#claims details"));
+  var expand = $("expand-all");
+  function allOpen() { return claims.every(function (d) { return d.open; }); }
+  function syncExpand() { expand.textContent = allOpen() ? "Collapse all" : "Expand all"; }
+  expand.addEventListener("click", function () {
+    var open = !allOpen();
+    claims.forEach(function (d) { d.open = open; });
+    syncExpand();
+  });
+  claims.forEach(function (d) { d.addEventListener("toggle", syncExpand); });
+
+  /* Comparação: uma alternativa por vez no celular */
+  var cmp = $("cmp");
+  var segs = Array.prototype.slice.call(document.querySelectorAll(".seg button"));
+  segs.forEach(function (b) {
+    b.addEventListener("click", function () {
+      cmp.setAttribute("data-show", b.getAttribute("data-col"));
+      segs.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    });
+  });
+
+  /* Calculadora de fuso: usa Intl.DateTimeFormat e a data de hoje. Nenhuma tabela fixa de diferenças. */
+  var BR = "America/Sao_Paulo", START = 9, END = 18;
+  function offsetMinutes(tz, date) {
+    var parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: tz, hourCycle: "h23",
+      year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit"
+    }).formatToParts(date);
+    var o = {};
+    parts.forEach(function (p) { o[p.type] = p.value; });
+    var asUTC = Date.UTC(+o.year, +o.month - 1, +o.day, +o.hour, +o.minute, +o.second);
+    return Math.round((asUTC - Math.floor(date.getTime() / 1000) * 1000) / 60000);
+  }
+  function clock(h) {
+    var m = Math.round((((h % 24) + 24) % 24) * 60);
+    var mm = m % 60;
+    return Math.floor(m / 60) + ":" + (mm < 10 ? "0" : "") + mm;
+  }
+  function hoursText(n) {
+    var s = (Math.round(n * 10) / 10).toString();
+    return s + (n === 1 ? " hour" : " hours");
+  }
+  /* Pedaços de [a, b] (horas, pode passar de 0 ou 24) dentro do relógio 0 a 24 */
+  function wrap(a, b) {
+    var out = [];
+    for (var k = -1; k <= 1; k++) {
+      var s = Math.max(0, a + 24 * k), e = Math.min(24, b + 24 * k);
+      if (e > s) out.push([s, e]);
+    }
+    return out;
+  }
+  function drawTrack(el, segments, cls) {
+    el.textContent = "";
+    [6, 12, 18].forEach(function (h) {
+      var i = document.createElement("i");
+      i.style.left = (h / 24 * 100) + "%";
+      el.appendChild(i);
+    });
+    segments.forEach(function (sg) {
+      var b = document.createElement("span");
+      b.className = "bar " + cls;
+      b.style.left = (sg[0] / 24 * 100) + "%";
+      b.style.width = ((sg[1] - sg[0]) / 24 * 100) + "%";
+      el.appendChild(b);
+    });
+  }
+  var select = $("tz-select");
+  function updateZone() {
+    var opt = select.options[select.selectedIndex];
+    var tz = opt.value, city = opt.getAttribute("data-city");
+    var zoneName = opt.getAttribute("data-name");
+    var now = new Date();
+    var diff = (offsetMinutes(BR, now) - offsetMinutes(tz, now)) / 60; /* positivo: Brasil à frente */
+    var teamSegs = wrap(START + diff, END + diff);                     /* jornada do time, no relógio de Brasília */
+    var both = [];
+    teamSegs.forEach(function (sg) {
+      var s = Math.max(START, sg[0]), e = Math.min(END, sg[1]);
+      if (e > s) both.push([s, e]);
+    });
+    var overlap = both.reduce(function (t, sg) { return t + (sg[1] - sg[0]); }, 0);
+    var today = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: BR }).format(now);
+
+    $("tz-big").innerHTML = "<b>" + (Math.round(overlap * 10) / 10) + "</b>" +
+      (overlap === 1 ? "shared working hour" : "shared working hours");
+    $("tz-diff").textContent = diff === 0
+      ? "Brazil is on the same time as " + zoneName + " today (" + today + ")."
+      : "Brazil is " + hoursText(Math.abs(diff)) + (diff > 0 ? " ahead of " : " behind ") + zoneName + " today (" + today + ").";
+    $("tz-window").textContent = both.length
+      ? "Both at work from " + clock(both[0][0]) + " to " + clock(both[0][1]) + " in Brazil, which is " +
+        clock(both[0][0] - diff) + " to " + clock(both[0][1] - diff) + " in " + city + "."
+      : "No shared hours with both sides on 9:00 to 18:00. One side would need to shift its day.";
+    $("team-label").textContent = "Team in " + city + ", 9:00 to 18:00 local";
+    drawTrack($("track-br"), [[START, END]], "bar--br");
+    drawTrack($("track-team"), teamSegs, "bar--team");
+    drawTrack($("track-both"), both, "bar--both");
+    $("tz-ruler").hidden = false;
+    var box = $("tz");
+    box.setAttribute("data-diff", String(diff));
+    box.setAttribute("data-overlap", String(overlap));
+  }
+  select.addEventListener("change", updateZone);
+  updateZone();
+
+  /* Formulário simulado: não envia nada, não faz requisição */
+  var form = $("contact-form"), ok = $("form-ok");
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    ok.hidden = false;
+    ok.focus();
+  });
+})();
+</script>
+</body>
+</html>

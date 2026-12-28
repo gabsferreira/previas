@@ -1,0 +1,1449 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light" />
+    <title>Você é o recrutador · protótipo Rebase</title>
+    <meta name="description" content="Jogo de 4 minutos: 20 segundos por currículo para decidir Chamar ou Passar, e depois ver o que quem contrata olhou. Protótipo com dados de exemplo." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Você é o recrutador · protótipo Rebase" />
+    <meta property="og:description" content="Jogo de 4 minutos: 20 segundos por currículo para decidir Chamar ou Passar, e depois ver o que quem contrata olhou. Protótipo com dados de exemplo." />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="../_base/base.css" />
+    <style>
+      .app {
+        display: flex;
+        flex-direction: column;
+      }
+      main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      .tela {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        outline: none;
+      }
+      .tela > .corpo {
+        flex: 1;
+        align-content: start;
+      }
+      .topo {
+        padding-block: 2px;
+      }
+      .topo .marca {
+        min-height: 44px;
+      }
+      .topo .eyebrow {
+        text-align: right;
+        min-width: 0;
+      }
+      .alvo {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+      }
+      .btn.p.alvo {
+        min-height: 44px;
+      }
+      .link-btn {
+        color: var(--green-text);
+        text-align: left;
+      }
+      .aviso {
+        width: max-content;
+      }
+      .passos li > div {
+        display: grid;
+        gap: 2px;
+      }
+      .entre > * {
+        min-width: 0;
+      }
+
+      /* ---------- A vaga ---------- */
+      .vaga h2 {
+        font-size: 1.35rem;
+      }
+      .vaga ul {
+        margin: 0;
+        padding-left: 18px;
+        display: grid;
+        gap: 6px;
+        font-size: 14.5px;
+        line-height: 1.4;
+      }
+      .fatos {
+        display: grid;
+        gap: 8px;
+        border-top: 1px solid var(--hairline);
+        padding-top: 12px;
+      }
+      .fatos div {
+        display: grid;
+        grid-template-columns: 78px minmax(0, 1fr);
+        gap: 10px;
+        font-size: 14px;
+        line-height: 1.4;
+        align-items: baseline;
+      }
+      .fatos .rotulo {
+        font-size: 10px;
+      }
+      .fatos span:last-child {
+        color: var(--ink);
+      }
+
+      /* ---------- Rodada ---------- */
+      .rodada-corpo {
+        padding: 12px var(--pad) 14px;
+        display: grid;
+        gap: 10px;
+        align-content: start;
+        flex: 1;
+      }
+      .relogio {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 12px;
+      }
+      .relogio .seg {
+        font-family: var(--mono);
+        font-size: 2rem;
+        font-weight: 600;
+        letter-spacing: -0.04em;
+        line-height: 1;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+        min-width: 2.6ch;
+      }
+      .relogio .seg small {
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: var(--stone);
+        margin-left: 2px;
+        letter-spacing: 0;
+      }
+      .relogio .progresso {
+        height: 10px;
+      }
+      .relogio .progresso > span {
+        transition: width 0.1s linear;
+      }
+      .relogio.fim .seg {
+        color: var(--terra-text);
+      }
+      .relogio.fim .progresso > span {
+        background: var(--terra);
+      }
+      .lembrete {
+        font-family: var(--mono);
+        font-size: 11px;
+        line-height: 1.4;
+        color: var(--stone);
+      }
+
+      /* ---------- O topo do CV ---------- */
+      .cv {
+        background: var(--card);
+        border: 1px solid var(--hairline-strong);
+        border-radius: 10px;
+        box-shadow: var(--shadow-soft);
+        padding: 14px 16px 10px;
+        display: grid;
+        gap: 9px;
+        min-width: 0;
+      }
+      .cv h2 {
+        font-size: 1.12rem;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+        overflow-wrap: anywhere;
+      }
+      .cv .meta {
+        font-family: var(--mono);
+        font-size: 11.5px;
+        line-height: 1.5;
+        color: var(--stone);
+      }
+      .cv .rot {
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--stone);
+        border-top: 1px solid var(--hairline);
+        padding-top: 9px;
+      }
+      .cv p,
+      .cv li {
+        font-size: 14px;
+        line-height: 1.45;
+      }
+      .cv .cargo strong {
+        display: block;
+      }
+      .cv .cargo span {
+        color: var(--stone);
+        font-size: 13px;
+      }
+      .cv ul {
+        margin: 0;
+        padding-left: 17px;
+        display: grid;
+        gap: 5px;
+      }
+      .cv .dobra {
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        color: var(--stone);
+        text-align: center;
+        border-top: 1px dashed var(--hairline-strong);
+        padding-top: 8px;
+      }
+      mark.olho {
+        background: var(--terra-soft);
+        color: inherit;
+        border-bottom: 2px solid var(--terra);
+        border-radius: 3px;
+        padding: 1px 2px;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+        animation: acende 0.4s ease both;
+        animation-delay: calc(0.2s + var(--i, 0) * 0.4s);
+      }
+      .cv.bom mark.olho {
+        background: var(--green-soft);
+        border-bottom-color: var(--green);
+      }
+      .n {
+        display: inline-grid;
+        place-items: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--ink);
+        color: var(--card);
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: 0;
+        flex: none;
+      }
+      mark.olho .n {
+        margin-right: 4px;
+        vertical-align: 1px;
+        animation: surge 0.3s ease both;
+        animation-delay: calc(0.2s + var(--i, 0) * 0.4s);
+      }
+      @keyframes acende {
+        from {
+          background-color: transparent;
+          border-bottom-color: transparent;
+        }
+      }
+      @keyframes surge {
+        from {
+          transform: scale(0);
+        }
+      }
+
+      /* ---------- Decisão ---------- */
+      .decisao {
+        position: sticky;
+        bottom: 0;
+        z-index: 30;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 10px;
+        padding: 10px var(--pad) calc(12px + env(safe-area-inset-bottom));
+        background: var(--bg);
+        border-top: 1px solid var(--hairline);
+      }
+      .decisao .btn {
+        min-height: 58px;
+        font-size: 17px;
+      }
+      .btn.passar,
+      .btn.passar:hover,
+      .btn.tinta,
+      .btn.tinta:hover {
+        background: var(--ink);
+        color: var(--bg);
+      }
+
+      /* ---------- Revelação ---------- */
+      .veredito {
+        border-radius: var(--radius);
+        padding: 14px 16px;
+        display: grid;
+        gap: 6px;
+        border: 1px solid var(--terra-line);
+        background: var(--terra-soft);
+      }
+      .veredito.bateu {
+        border-color: var(--green-line);
+        background: var(--green-soft);
+      }
+      .veredito h2 {
+        font-size: 1.5rem;
+      }
+      .pips {
+        display: flex;
+        gap: 4px;
+        margin-top: 4px;
+      }
+      .pips span {
+        flex: 1;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--hairline-strong);
+      }
+      .pips .ok {
+        background: var(--green);
+      }
+      .pips .nao {
+        background: var(--terra);
+      }
+      .paradas {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 9px;
+      }
+      .paradas li {
+        display: grid;
+        grid-template-columns: 18px minmax(0, 1fr);
+        gap: 10px;
+        align-items: start;
+        font-size: 14.5px;
+        line-height: 1.4;
+        color: var(--ink);
+      }
+      .paradas .n {
+        margin-top: 1px;
+      }
+      .objecao {
+        border-left: 3px solid var(--ink);
+        padding-left: 12px;
+        color: var(--ink);
+        font-size: 1.08rem;
+        line-height: 1.4;
+        font-weight: 500;
+      }
+      .tipo {
+        display: inline-flex;
+        align-items: center;
+        min-height: 26px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        line-height: 1.2;
+        background: var(--terra-soft);
+        border: 1px solid var(--terra-line);
+        color: var(--terra-text);
+        justify-self: start;
+      }
+      .tipo.bom {
+        background: var(--green-soft);
+        border-color: var(--green-line);
+        color: var(--green-text);
+      }
+
+      /* ---------- Resultado ---------- */
+      .placar {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        color: var(--ink);
+      }
+      .placar .grande {
+        font-size: 4.6rem;
+        font-weight: 600;
+        letter-spacing: -0.04em;
+        line-height: 0.9;
+        font-variant-numeric: tabular-nums;
+      }
+      .placar .de {
+        font-size: 1.5rem;
+        font-weight: 500;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .stats > div {
+        background: var(--card);
+        border: 1px solid var(--hairline);
+        border-radius: 10px;
+        padding: 10px;
+        display: grid;
+        gap: 6px;
+        align-content: space-between;
+      }
+      .stats .rotulo {
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        line-height: 1.3;
+      }
+      .stats .numero {
+        font-size: 1.35rem;
+      }
+      .texto-copia {
+        font-family: var(--mono);
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--body);
+        background: var(--card);
+        border: 1px dashed var(--hairline-strong);
+        border-radius: 8px;
+        padding: 10px 12px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        -webkit-user-select: all;
+        user-select: all;
+      }
+      .linhas {
+        display: grid;
+        gap: 8px;
+      }
+      .linha-cv {
+        width: 100%;
+        min-height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        text-align: left;
+        background: var(--card);
+        border: 1px solid var(--hairline);
+        border-radius: 10px;
+        padding: 8px 12px;
+      }
+      .linha-cv .quem {
+        display: grid;
+        gap: 1px;
+        min-width: 0;
+      }
+      .linha-cv .quem strong {
+        font-size: 15px;
+      }
+      .linha-cv .quem span {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--stone);
+        line-height: 1.4;
+      }
+      .tag {
+        flex: none;
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        line-height: 1;
+        padding: 5px 7px;
+        border-radius: 5px;
+        background: var(--terra-soft);
+        border: 1px solid var(--terra-line);
+        color: var(--terra-text);
+        white-space: nowrap;
+      }
+      .tag.ok {
+        background: var(--green-soft);
+        border-color: var(--green-line);
+        color: var(--green-text);
+      }
+
+      /* ---------- E o seu? ---------- */
+      .checa {
+        display: grid;
+        gap: 0;
+      }
+      .checa label {
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr);
+        gap: 12px;
+        align-items: center;
+        min-height: 52px;
+        padding: 8px 0;
+        border-top: 1px solid var(--hairline);
+        color: var(--ink);
+        font-size: 15px;
+        line-height: 1.35;
+        cursor: pointer;
+      }
+      .checa label:first-child {
+        border-top: 0;
+      }
+      .checa input {
+        width: 22px;
+        height: 22px;
+        margin: 0;
+        accent-color: var(--green);
+      }
+      .cartao.escuro .rotulo {
+        color: inherit;
+      }
+      .destino h3 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+    </style>
+    <script>
+      window.PROTOTIPO = {
+        nome: "Você é o recrutador",
+        real: [
+          "O jogo inteiro: 1 vaga, 10 topos de CV, Chamar ou Passar.",
+          "Cronômetro de 20 segundos por CV. Se o tempo acaba, conta como sem decisão. Ele pausa enquanto esta folha está aberta.",
+          "Placar, tempo médio de decisão e leitura do seu padrão, calculados por regras no navegador.",
+          "Melhor resultado guardado só neste aparelho (localStorage), com Recomeçar.",
+          "Copiar o resultado como texto curto, sem dado pessoal.",
+          "Jogar de novo embaralha a ordem dos CVs.",
+        ],
+        simulado: [
+          "Os botões que levam ao Núcleo Web, à Leitura de 20 segundos e à mentoria não abrem nada.",
+          "Onde o olho parou: é leitura editorial escrita à mão para esta prévia. Não é rastreio de olhar nem IA.",
+          "A vaga, a empresa e os 10 candidatos são inventados.",
+        ],
+        hipoteses: ["O jogo fica grátis, como porta de entrada. Não há preço nesta prévia."],
+      };
+    </script>
+    <script src="../_base/base.js" defer></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topo">
+        <a class="marca" href="#" id="marca" aria-label="Rebase, voltar ao início do jogo">
+          <svg viewBox="209 224 255 359" aria-hidden="true"><path fill="#2E7D5B" d="M209 224H299L464 389V419L299 583H209L389 404Z" /></svg>
+          rebase<span class="cursor"></span>
+        </a>
+        <span class="eyebrow" id="onde">Você é o recrutador</span>
+      </header>
+
+      <main>
+        <!-- 1. Entrada -->
+        <section class="tela" id="tela-entrada" tabindex="-1">
+          <div class="secao pilha-l corpo">
+            <div class="pilha">
+              <p class="eyebrow">Jogo grátis · 4 minutos</p>
+              <h1>Você tem 20 segundos por currículo. Quem contrata também.</h1>
+              <p class="lead">Uma vaga, 10 topos de CV. Você decide: Chamar ou Passar. Depois de cada um, vê o que quem contrata olhou.</p>
+            </div>
+            <div class="pilha-s">
+              <button class="btn bloco" type="button" id="btn-comecar">Começar</button>
+              <p class="pequeno mudo">Os 10 CVs são inventados. Nenhum é de pessoa real. <span class="selo exemplo">exemplo</span></p>
+            </div>
+            <div class="cartao plano pilha-s" id="melhor-entrada" hidden>
+              <p class="rotulo">Seu melhor resultado neste aparelho</p>
+              <div class="entre">
+                <p class="numero" id="melhor-entrada-num"></p>
+                <button class="btn claro p alvo" type="button" data-acao="recomecar">Recomeçar</button>
+              </div>
+              <p class="pequeno mudo" id="melhor-entrada-det"></p>
+            </div>
+            <ol class="passos">
+              <li>
+                <div>
+                  <h3>Leia a vaga</h3>
+                  <p class="pequeno">Senior Backend Engineer, numa empresa inventada.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>Decida em 20 segundos</h3>
+                  <p class="pequeno">Só o topo de cada CV, do jeito que aparece numa tela.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h3>Veja a leitura de quem contrata</h3>
+                  <p class="pequeno">Onde o olho parou, qual foi a objeção, qual erro aparece.</p>
+                </div>
+              </li>
+            </ol>
+            <button class="link-btn alvo" type="button" id="btn-exemplo">Só quero ver: abrir um resultado de exemplo</button>
+          </div>
+        </section>
+
+        <!-- 2. A vaga -->
+        <section class="tela" id="tela-vaga" tabindex="-1" hidden>
+          <div class="secao pilha corpo">
+            <h1>A vaga</h1>
+            <div class="cartao vaga pilha" lang="en">
+              <div class="entre">
+                <p class="mono mudo">Acme Pay · payments</p>
+                <span class="selo exemplo" lang="pt-BR">exemplo</span>
+              </div>
+              <h2>Senior Backend Engineer</h2>
+              <ul>
+                <li>5+ years running backend services in production (Go or Java)</li>
+                <li>Has built systems that move money: idempotency, reconciliation</li>
+                <li>Owns a service end to end: design, on-call, postmortems</li>
+                <li>Clear written English. The team works async</li>
+              </ul>
+              <div class="fatos">
+                <div><span class="rotulo">Timezone</span><span>4+ hours of overlap with US Eastern</span></div>
+                <div><span class="rotulo">Contract</span><span>Independent contractor, full-time, remote</span></div>
+              </div>
+            </div>
+            <div class="cartao terra pilha-s">
+              <p class="rotulo">A dúvida de quem contrata</p>
+              <p><strong>Essa pessoa já cuidou de sistema que mexe com dinheiro, em produção, e trabalha no meu fuso?</strong></p>
+              <p class="pequeno">Leia cada topo com essa pergunta.</p>
+            </div>
+            <p class="pequeno mudo"><strong>Chamar</strong> é: vale uma conversa de 30 minutos. <strong>Passar</strong> é: próximo CV. Se os 20 segundos acabam, fica sem decisão.</p>
+          </div>
+          <div class="acao-fixa">
+            <button class="btn bloco" type="button" id="btn-primeiro">Ver o primeiro CV</button>
+          </div>
+        </section>
+
+        <!-- 3. Rodada -->
+        <section class="tela" id="tela-rodada" tabindex="-1" hidden>
+          <div class="rodada-corpo">
+            <div class="relogio" id="relogio" role="timer" aria-label="Tempo que resta para decidir">
+              <p class="seg"><span id="seg">20</span><small>s</small></p>
+              <div class="progresso"><span id="barra" style="width: 100%"></span></div>
+            </div>
+            <p class="lembrete" lang="en">Senior Backend Engineer · Acme Pay · payments · 4h+ overlap with US Eastern · contractor</p>
+            <div id="cv-rodada"></div>
+          </div>
+          <div class="decisao">
+            <button class="btn passar" type="button" id="btn-passar">Passar</button>
+            <button class="btn" type="button" id="btn-chamar">Chamar</button>
+          </div>
+        </section>
+
+        <!-- 4. Revelação -->
+        <section class="tela" id="tela-revelacao" tabindex="-1" hidden>
+          <div class="secao pilha corpo" id="revelacao-corpo"></div>
+          <div class="acao-fixa">
+            <button class="btn bloco" type="button" id="btn-proximo">Próximo CV</button>
+          </div>
+        </section>
+
+        <!-- 5. Resultado -->
+        <section class="tela" id="tela-resultado" tabindex="-1" hidden>
+          <div class="corpo" id="resultado-corpo"></div>
+          <div class="acao-fixa">
+            <button class="btn bloco" type="button" id="btn-seu">E o seu CV?</button>
+          </div>
+        </section>
+
+        <!-- 6. E o seu? -->
+        <section class="tela" id="tela-seu" tabindex="-1" hidden>
+          <div class="secao pilha corpo">
+            <p class="eyebrow">E o seu?</p>
+            <h1>Agora olhe o seu CV do mesmo jeito.</h1>
+            <p class="lead">Você leu 10 topos em 20 segundos cada. O seu é lido assim também.</p>
+            <div class="cartao verde pilha-s" id="seu-padrao" hidden>
+              <p class="rotulo">No seu jogo</p>
+              <p id="seu-padrao-txt"></p>
+            </div>
+          </div>
+          <div class="secao pilha">
+            <div class="pilha-s">
+              <h2>20 segundos no seu topo</h2>
+              <p class="pequeno mudo">Abra o seu CV em outra aba e marque só o que ele já faz hoje. Nada sai deste aparelho.</p>
+            </div>
+            <div class="cartao checa" id="checa">
+              <label><input type="checkbox" /><span>O título do meu CV é o título da vaga que eu quero.</span></label>
+              <label><input type="checkbox" /><span>Tem um resultado com número relativo e de onde ele vem.</span></label>
+              <label><input type="checkbox" /><span>Dá para ver o que foi meu, não só o que o time fez.</span></label>
+              <label><input type="checkbox" /><span>Diz onde estou, meu fuso e como me contratam.</span></label>
+            </div>
+            <p class="pequeno" id="checa-txt" role="status">Nenhuma marcada ainda.</p>
+          </div>
+          <div class="secao pilha">
+            <div class="pilha-s">
+              <h2>Três jeitos de continuar</h2>
+              <p class="pequeno mudo">Na mentoria da Rebase, o topo do CV é a etapa 2 do método (Posicionamento) e sai do seu Núcleo.</p>
+            </div>
+            <div class="cartao destino pilha-s">
+              <h3>Núcleo Web <span class="selo simulado">simulado</span></h3>
+              <p class="pequeno">Junte o que você fez, um fato por linha, com "o que foi meu" e "como eu sei". O topo do CV sai dali.</p>
+              <button class="btn claro bloco" type="button" data-destino="o Núcleo Web">Montar meu Núcleo</button>
+            </div>
+            <div class="cartao destino pilha-s">
+              <h3>Leitura de 20 segundos <span class="selo simulado">simulado</span></h3>
+              <p class="pequeno">Quem já contratou lê o topo do seu CV contra uma vaga e devolve a objeção, como você viu aqui.</p>
+              <button class="btn claro bloco" type="button" data-destino="a Leitura de 20 segundos">Pedir a leitura do meu topo</button>
+            </div>
+            <div class="cartao escuro destino pilha-s">
+              <h3>Mentoria Rebase <span class="selo simulado">simulado</span></h3>
+              <p class="pequeno">As 6 etapas do método, do alvo ao processo, com quem já contratou lendo o seu material.</p>
+              <button class="btn bloco" type="button" data-destino="a página da mentoria">Conhecer a mentoria</button>
+            </div>
+            <div class="linha quebra">
+              <button class="btn fantasma p alvo" type="button" data-acao="de-novo">Jogar de novo</button>
+              <button class="link-btn alvo" type="button" id="btn-voltar-resultado" hidden>Voltar ao resultado</button>
+            </div>
+          </div>
+        </section>
+
+        <footer class="rodape" id="rodape">
+          <p>Protótipo da Rebase. Dados de exemplo.</p>
+        </footer>
+      </main>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var SEG = 20;
+        var CHAVE = "rebase-proto-voce-e-o-recrutador";
+
+        var TIPOS = {
+          impacto: { rotulo: "Erro: impacto invisível", curto: "impacto invisível", total: 0, licao: "Ferramenta, adjetivo e número da empresa não dizem o que mudou porque a pessoa estava lá." },
+          defesa: { rotulo: "Erro: decisão sem defesa", curto: "decisão sem defesa", total: 0, licao: 'Em entrevista, a primeira pergunta vai ser "e você, decidiu o quê?".' },
+          objecao: { rotulo: "Objeção sem resposta", curto: "objeção sem resposta", total: 0, licao: "Em 20 segundos, quem lê não vai atrás da resposta que o topo não deu." },
+          responde: { rotulo: "Topo que responde à objeção", curto: "topo que responde à objeção", total: 0, licao: "" },
+        };
+        var ORDEM_ERROS = ["impacto", "defesa", "objecao"];
+
+        /*
+         * Os 10 topos de CV. Tudo inventado. Trechos entre {n:...} são as paradas do olho, na ordem n.
+         * "leitura" é a leitura editorial de quem já contratou, não verdade absoluta.
+         */
+        var CVS = [
+          {
+            id: 1,
+            titulo: `Senior Backend Engineer`,
+            meta: `São Paulo, Brazil`,
+            resumo: `Backend engineer with 9 years of experience. {1:Go, Java, Kotlin, Python, Node.js, PostgreSQL, MySQL, MongoDB, Redis, Kafka, RabbitMQ, Docker, Kubernetes, Terraform, AWS, GCP.}`,
+            cargo: `Senior Backend Engineer`,
+            empresa: `Company A (payments) · 2021 to present`,
+            bullets: [`{2:Developed microservices using Go and Kafka.}`, `Worked with PostgreSQL, Redis and Kubernetes on AWS.`, `Participated in code reviews and agile ceremonies.`, `{3:Responsible for the payments API.}`],
+            leitura: "passar",
+            tipo: "impacto",
+            paradas: [`Dezesseis ferramentas antes de qualquer fato.`, `Verbo de tarefa. E o que mudou depois?`, `A linha que interessa, sem escala nem resultado.`],
+            objecao: `Sei o que você usou. Não sei o que mudou porque você estava lá.`,
+            porque: `Nove anos e uma API de pagamentos: é bem provável que o trabalho seja bom. O topo lista ferramenta e tarefa, e o resultado fica invisível.`,
+            frase: `lista muita ferramenta`,
+          },
+          {
+            id: 2,
+            titulo: `{1:Senior Backend Engineer, payments (Go)}`,
+            meta: `{2:Based in Brazil (UTC-3) · 6h overlap with US Eastern · Contractor via own company}`,
+            resumo: `8 years in backend, the last 4 working remotely for US teams, async and in English. I build and run services that move money: payouts, settlement, reconciliation.`,
+            cargo: `Senior Backend Engineer`,
+            empresa: `Company B (US fintech, remote) · 2022 to present`,
+            bullets: [`Own the payout service end to end: design, on-call and postmortems.`, `{3:Made payout requests idempotent: duplicate payouts went from 1 in 2,000 to none in 12 months (reconciliation report).}`, `Wrote the on-call runbook the team of 6 uses today.`],
+            leitura: "chamar",
+            tipo: "responde",
+            paradas: [`Título igual ao da vaga, já com o domínio.`, `Fuso e contrato respondidos antes do resumo.`, `Resultado em proporção, com a fonte do lado.`],
+            objecao: `A dúvida era dinheiro em produção, fuso e contrato. As três estão respondidas antes do terceiro bullet.`,
+            porque: `Não é o topo mais bonito da pilha. É o que responde, na ordem em que quem contrata pergunta.`,
+            frase: `já dizia fuso e contrato no topo`,
+          },
+          {
+            id: 3,
+            titulo: `Passionate Software Craftsman | {1:Backend Ninja} | Problem Solver`,
+            meta: `Remote`,
+            resumo: `Highly motivated, {2:results-driven} engineer with a passion for clean code and cutting-edge technology. Fast learner, team player, always going the extra mile to deliver world-class solutions.`,
+            cargo: `Backend Developer`,
+            empresa: `Company C · 2020 to present`,
+            bullets: [`{3:Delivered high-quality, scalable solutions} in a fast-paced environment.`, `Collaborated with cross-functional teams to drive innovation.`, `Constantly improved performance and best practices.`],
+            leitura: "passar",
+            tipo: "impacto",
+            paradas: [`O título não diz stack nem domínio.`, `"Results-driven", e nenhum resultado na tela.`, `Qual solução, para quem, em que escala?`],
+            objecao: `Tirando os adjetivos, não sobra nenhum sistema, nenhum número, nenhuma escala.`,
+            porque: `Isso não quer dizer que falte trabalho feito. Quer dizer que o adjetivo ocupou o lugar do fato, e o impacto ficou invisível.`,
+            frase: `escreve com entusiasmo e sem fato`,
+          },
+          {
+            id: 4,
+            titulo: `Senior Backend Engineer | Fintech`,
+            meta: `Belo Horizonte, Brazil (UTC-3)`,
+            resumo: `Backend engineer at a fintech that processes {1:$2.1B a year} and serves 3 million customers. 8 years building critical financial systems at scale.`,
+            cargo: `Senior Backend Engineer`,
+            empresa: `Company D (fintech) · 2020 to present`,
+            bullets: [`{3:Part of the team behind} the checkout that generates {2:$48M in annual revenue}.`, `Worked on a migration that saved the company $1.2M a year in infrastructure.`, `Contributed to the platform that handles 40,000 transactions per minute.`],
+            leitura: "passar",
+            tipo: "impacto",
+            paradas: [`O olho vai direto no cifrão.`, `Outro valor absoluto, de receita do empregador.`, `Só depois: "part of the team". E a sua parte?`],
+            objecao: `Os números são da empresa. O que foi seu? E se você mostra a receita de quem te emprega hoje, vai mostrar a minha.`,
+            porque: `O método evita valor absoluto de receita ou custo: não dá para conferir, é dado do empregador e não diz o que foi seu. Número relativo com "como eu sei" diz mais.`,
+            frase: `mostra o número grande da empresa`,
+          },
+          {
+            id: 5,
+            titulo: `Senior Backend Engineer (Java, Kotlin)`,
+            meta: `Recife, Brazil (UTC-3) · Remote`,
+            resumo: `10 years in backend, 6 of them in billing and subscriptions. I like the unglamorous part: making the numbers match at the end of the month.`,
+            cargo: `Senior Backend Engineer`,
+            empresa: `Company E (subscription billing) · 2020 to present`,
+            bullets: [`{1:Cut failed renewals by 31%} by redesigning the retry schedule {2:(billing dashboard, 6 months before vs 6 after)}.`, `Brought p95 of the invoice API from 900 ms to 240 ms (APM, same traffic).`, `{3:Led the design; two engineers built it with me.} On-call for billing since 2021.`],
+            leitura: "chamar",
+            tipo: "responde",
+            paradas: [`Resultado com número relativo.`, `O "como eu sei", colado no número.`, `O que foi da pessoa e o que foi do time.`],
+            objecao: `Esse número é seu? Está respondido: a fonte vem junto, e a parte da pessoa está separada da parte do time.`,
+            porque: `Número relativo, fonte do lado e "o que foi meu". Tudo o que está no topo se sustenta em entrevista.`,
+            frase: `mostra número com a fonte do lado`,
+          },
+          {
+            id: 6,
+            titulo: `{1:Full Stack Developer | React | Node.js | React Native}`,
+            meta: `Curitiba, Brazil · Remote`,
+            resumo: `Versatile developer with 7 years building web and mobile products from front to back. Comfortable anywhere in the stack, {2:from pixel-perfect UI to the database}.`,
+            cargo: `Full Stack Developer`,
+            empresa: `Company F (marketplace) · 2019 to present`,
+            bullets: [`Built the seller dashboard in React and the mobile app in React Native.`, `Created a component library used by 4 squads.`, `{3:Designed the payment split service in Node.js, covering refunds and chargebacks.}`, `Mentored 3 junior developers.`],
+            leitura: "passar",
+            tipo: "objecao",
+            paradas: [`A vaga é backend sênior. O título diz outra coisa.`, `O resumo confirma: o forte parece ser tela.`, `O bullet que interessa é o terceiro. Poucos chegam nele.`],
+            objecao: `Você é backend? O título diz que não, e eu não vou procurar a resposta no terceiro bullet.`,
+            porque: `Um alvo claro por rodada. Dá para adaptar este topo para a vaga sem inventar nada: o serviço de pagamento sobe e o título muda.`,
+            frase: `tem trabalho bom com o título fora da vaga`,
+          },
+          {
+            id: 7,
+            titulo: `Senior Backend Engineer (Go)`,
+            meta: `Florianópolis, Brazil (UTC-3) · Remote`,
+            resumo: `For the past 5 years {1:we have been building} the core banking platform at Company G. We believe in small services, strong ownership and shipping every day.`,
+            cargo: `Senior Backend Engineer`,
+            empresa: `Company G (digital bank) · 2020 to present`,
+            bullets: [`We migrated the monolith to 14 services on Kubernetes.`, `{2:We chose Kafka over RabbitMQ} for the transaction pipeline.`, `{3:We reduced deploy time from 40 minutes to 6.}`, `We run on-call in a weekly rotation.`],
+            leitura: "passar",
+            tipo: "defesa",
+            paradas: [`"We" já no resumo. Quem está falando?`, `Decisão grande, sem dono e sem porquê.`, `Resultado bom, do time. E a sua parte?`],
+            objecao: `O time parece bom. E você, decidiu o quê? Se eu perguntar por que Kafka, é você quem responde?`,
+            porque: `Decisão sem dono e sem porquê não se defende em entrevista. Falta "o que foi meu" em cada linha.`,
+            frase: `conta o que o time fez`,
+          },
+          {
+            id: 8,
+            titulo: `Backend Engineer, card processing (Java)`,
+            meta: `Fortaleza, Brazil (UTC-3) · Remote since 2020`,
+            resumo: `7 years in backend. {1:Company H is a Brazilian card processor: every card purchase from 40 partner banks goes through the service I maintain.}`,
+            cargo: `Backend Engineer`,
+            empresa: `Company H (card processor) · 2018 to present`,
+            bullets: [`{2:Own the authorization service: design, releases and on-call.}`, `{3:Timeouts at peak went from 2.4% to 0.3% of requests} (gateway metrics, same week one year apart).`, `Write design docs and postmortems in English for a US partner.`],
+            leitura: "chamar",
+            tipo: "responde",
+            paradas: [`Empresa desconhecida, explicada em uma linha.`, `Dono do serviço, do desenho ao plantão.`, `Resultado em proporção, com a fonte.`],
+            objecao: `Nunca ouvi falar dessa empresa, e o título nem diz "Senior". O topo responde: o que a empresa faz, o que é da pessoa e quanto mudou.`,
+            porque: `Quem contrata de fora não conhece empresa brasileira. Uma linha de explicação resolve. Título modesto pesa menos que serviço com dono.`,
+            frase: `explica a empresa e é dono do serviço`,
+          },
+          {
+            id: 9,
+            titulo: `Senior Backend Engineer`,
+            meta: `{1:Remote · Worldwide}`,
+            resumo: `Senior engineer with 8 years of experience in distributed systems for global companies. {2:Open to opportunities in any timezone. Available immediately.}`,
+            cargo: `Senior Backend Engineer`,
+            empresa: `Company I · 2021 to present`,
+            bullets: [`Built the ledger service in Go, used by 3 product teams.`, `On-call for the payments domain.`, `{3:Reduced reconciliation mismatches by 60%.}`],
+            leitura: "passar",
+            tipo: "objecao",
+            paradas: [`"Worldwide" não é lugar nem fuso.`, `Qualquer fuso, qualquer vaga: soa como envio em massa.`, `O trabalho é bom. Chega tarde, e sem fonte.`],
+            objecao: `Onde você está, em que horário trabalha e como eu te contrato? A vaga pede fuso e contrato, e o topo esconde os dois.`,
+            porque: `É o caso mais discutível dos dez: o trabalho parece bom. Esconder que é remoto do Brasil não tira a dúvida de quem lê, só deixa a dúvida sem resposta.`,
+            frase: `tem trabalho bom e não diz de onde trabalha`,
+          },
+          {
+            id: 10,
+            titulo: `Senior Backend Engineer (Go, PostgreSQL)`,
+            meta: `Porto Alegre, Brazil (UTC-3) · 5h overlap with US Eastern`,
+            resumo: `9 years in backend, mostly ledgers and payouts. I prefer boring technology and small changes I can roll back.`,
+            cargo: `Senior Backend Engineer`,
+            empresa: `Company J (payouts for marketplaces) · 2021 to present`,
+            bullets: [`{1:Kept the monolith and extracted only the webhook path, because 8 in 10 incidents started there.}`, `{2:Incidents on that path went from 9 to 2 per quarter (postmortem log).}`, `{3:Said no to a rewrite in a new language:} a team of 4 could not carry two stacks on-call.`],
+            leitura: "chamar",
+            tipo: "responde",
+            paradas: [`Decisão e porquê na mesma linha.`, `O que mudou, e de onde vem o número.`, `Um não, com o motivo.`],
+            objecao: `Essa pessoa decide ou só executa? Está respondido: cada decisão vem com o porquê.`,
+            porque: `É o contrário de decisão sem defesa. A pergunta "por que não reescreveu?" já chega na entrevista com resposta.`,
+            frase: `defende a decisão na mesma linha`,
+          },
+        ];
+        CVS.forEach(function (c) {
+          TIPOS[c.tipo].total++;
+        });
+
+        /* Decisões inventadas para quem só quer ver o resultado. */
+        var EXEMPLO = [
+          ["chamar", 12.4],
+          ["chamar", 9.1],
+          ["passar", 6.3],
+          ["chamar", 14.8],
+          ["chamar", 11.0],
+          ["passar", 7.7],
+          ["passar", 13.2],
+          ["passar", 16.5],
+          ["passar", 10.4],
+          ["chamar", 8.9],
+        ];
+
+        var estado = { tela: "entrada", ordem: [], pos: 0, respostas: [], exemplo: false, revisao: false, novoMelhor: false };
+        var relogio = { tique: null, decorrido: 0, ultimo: 0, travado: true };
+
+        /* ---------- utilitários ---------- */
+        function $(id) {
+          return document.getElementById(id);
+        }
+        function el(tag, attrs, filhos) {
+          var n = document.createElement(tag);
+          Object.keys(attrs || {}).forEach(function (k) {
+            if (k === "text") n.textContent = attrs[k];
+            else n.setAttribute(k, attrs[k]);
+          });
+          (filhos || []).forEach(function (f) {
+            if (f) n.appendChild(typeof f === "string" ? document.createTextNode(f) : f);
+          });
+          return n;
+        }
+        function limpar(n) {
+          while (n.firstChild) n.removeChild(n.firstChild);
+        }
+        function avisar(t) {
+          if (window.aviso) window.aviso(t);
+        }
+        function seg(x) {
+          return x.toFixed(1).replace(".", ",") + " s";
+        }
+        function cvDe(id) {
+          for (var i = 0; i < CVS.length; i++) if (CVS[i].id === id) return CVS[i];
+          return null;
+        }
+        function nomeDecisao(d) {
+          return d === "chamar" ? "Chamar" : d === "passar" ? "Passar" : "sem decisão";
+        }
+        function juntar(lista) {
+          if (lista.length <= 1) return lista.join("");
+          return lista.slice(0, -1).join(", ") + " e " + lista[lista.length - 1];
+        }
+        function seloExemplo() {
+          return el("span", { class: "selo exemplo", lang: "pt-BR", text: "exemplo" });
+        }
+
+        /* ---------- guardado no aparelho ---------- */
+        function lerGuardado() {
+          try {
+            var d = JSON.parse(localStorage.getItem(CHAVE));
+            if (d && typeof d.acertos === "number") return d;
+          } catch (e) {
+            /* sem localStorage: segue sem melhor resultado */
+          }
+          return null;
+        }
+        function guardar(d) {
+          try {
+            localStorage.setItem(CHAVE, JSON.stringify(d));
+          } catch (e) {
+            /* sem localStorage */
+          }
+        }
+        function apagarGuardado() {
+          try {
+            localStorage.removeItem(CHAVE);
+          } catch (e) {
+            /* sem localStorage */
+          }
+        }
+        function textoMelhor(g) {
+          return g.acertos + " de " + CVS.length;
+        }
+        function detalheMelhor(g) {
+          var t = g.tempo != null ? "Tempo médio de " + seg(g.tempo) + ". " : "";
+          return t + (g.jogos === 1 ? "1 jogo completo." : g.jogos + " jogos completos.");
+        }
+
+        /* ---------- navegação ---------- */
+        var TELAS = ["entrada", "vaga", "rodada", "revelacao", "resultado", "seu"];
+        function ir(tela) {
+          estado.tela = tela;
+          TELAS.forEach(function (t) {
+            $("tela-" + t).hidden = t !== tela;
+          });
+          $("rodape").hidden = tela === "rodada" || tela === "revelacao" || tela === "vaga";
+          var onde = "Você é o recrutador";
+          if (tela === "vaga") onde = "A vaga";
+          if (tela === "rodada" || (tela === "revelacao" && !estado.revisao)) onde = "CV " + (estado.pos + 1) + " de " + CVS.length;
+          if (tela === "revelacao" && estado.revisao) onde = "Revendo";
+          if (tela === "resultado") onde = "Resultado";
+          if (tela === "seu") onde = "E o seu?";
+          $("onde").textContent = onde;
+          window.scrollTo({ top: 0, behavior: "instant" });
+          $("tela-" + tela).focus({ preventScroll: true });
+        }
+
+        function pintarEntrada() {
+          var g = lerGuardado();
+          $("melhor-entrada").hidden = !g;
+          if (g) {
+            $("melhor-entrada-num").textContent = textoMelhor(g);
+            $("melhor-entrada-det").textContent = detalheMelhor(g);
+          }
+        }
+
+        /* ---------- o topo do CV ---------- */
+        function trecho(txt, marcado) {
+          var frag = document.createDocumentFragment();
+          var re = /\{(\d):([^}]*)\}/g;
+          var ult = 0;
+          var m;
+          while ((m = re.exec(txt))) {
+            if (m.index > ult) frag.appendChild(document.createTextNode(txt.slice(ult, m.index)));
+            if (marcado) {
+              var mk = el("mark", { class: "olho", style: "--i:" + (Number(m[1]) - 1) });
+              mk.appendChild(el("b", { class: "n", text: m[1] }));
+              mk.appendChild(document.createTextNode(m[2]));
+              frag.appendChild(mk);
+            } else frag.appendChild(document.createTextNode(m[2]));
+            ult = re.lastIndex;
+          }
+          if (ult < txt.length) frag.appendChild(document.createTextNode(txt.slice(ult)));
+          return frag;
+        }
+        function montarCV(cv, marcado) {
+          var card = el("article", { class: "cv" + (marcado && cv.leitura === "chamar" ? " bom" : ""), lang: "en", "aria-label": "Topo do CV do Candidato " + cv.id });
+          card.appendChild(el("div", { class: "entre" }, [el("p", { class: "eyebrow", lang: "pt-BR", text: "Candidato " + cv.id }), seloExemplo()]));
+          var h = el("h2");
+          h.appendChild(trecho(cv.titulo, marcado));
+          card.appendChild(h);
+          var meta = el("p", { class: "meta" });
+          meta.appendChild(trecho(cv.meta, marcado));
+          card.appendChild(meta);
+          card.appendChild(el("p", { class: "rot", text: "Summary" }));
+          var r = el("p");
+          r.appendChild(trecho(cv.resumo, marcado));
+          card.appendChild(r);
+          card.appendChild(el("p", { class: "rot", text: "Experience" }));
+          card.appendChild(el("p", { class: "cargo" }, [el("strong", { text: cv.cargo }), el("span", { text: cv.empresa })]));
+          var ul = el("ul");
+          cv.bullets.forEach(function (b) {
+            var li = el("li");
+            li.appendChild(trecho(b, marcado));
+            ul.appendChild(li);
+          });
+          card.appendChild(ul);
+          card.appendChild(el("p", { class: "dobra", lang: "pt-BR", text: "o resto do CV fica abaixo da dobra" }));
+          return card;
+        }
+
+        /* ---------- jogo ---------- */
+        function embaralhar(lista) {
+          var a = lista.slice();
+          for (var i = a.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = a[i];
+            a[i] = a[j];
+            a[j] = t;
+          }
+          return a;
+        }
+        function novoJogo(embaralha) {
+          var ids = CVS.map(function (c) {
+            return c.id;
+          });
+          var ordem = ids;
+          if (embaralha) {
+            var anterior = estado.ordem.join(",");
+            do {
+              ordem = embaralhar(ids);
+            } while (ordem.join(",") === anterior || ordem.join(",") === ids.join(","));
+          }
+          estado.ordem = ordem;
+          estado.pos = 0;
+          estado.respostas = [];
+          estado.exemplo = false;
+          estado.revisao = false;
+          estado.novoMelhor = false;
+          estado.embaralhado = !!embaralha;
+        }
+
+        function pararRelogio() {
+          if (relogio.tique) clearInterval(relogio.tique);
+          relogio.tique = null;
+        }
+        function pintarRelogio() {
+          var resta = Math.max(0, SEG - relogio.decorrido);
+          $("seg").textContent = String(Math.ceil(resta));
+          $("barra").style.width = (resta / SEG) * 100 + "%";
+          $("relogio").classList.toggle("fim", resta <= 5);
+        }
+        function passo() {
+          var agora = performance.now();
+          var pausado = document.hidden || !!document.querySelector(".folha-fundo");
+          if (!pausado) relogio.decorrido += (agora - relogio.ultimo) / 1000;
+          relogio.ultimo = agora;
+          pintarRelogio();
+          if (relogio.decorrido >= SEG) decidir(null);
+        }
+        function abrirRodada() {
+          var cv = cvDe(estado.ordem[estado.pos]);
+          var alvo = $("cv-rodada");
+          limpar(alvo);
+          alvo.appendChild(montarCV(cv, false));
+          ir("rodada");
+          pararRelogio();
+          relogio.decorrido = 0;
+          relogio.ultimo = performance.now();
+          relogio.travado = false;
+          pintarRelogio();
+          relogio.tique = setInterval(passo, 100);
+        }
+        function decidir(decisao) {
+          if (relogio.travado || estado.tela !== "rodada") return;
+          relogio.travado = true;
+          pararRelogio();
+          var cv = cvDe(estado.ordem[estado.pos]);
+          estado.respostas.push({
+            id: cv.id,
+            decisao: decisao,
+            tempo: Math.min(SEG, Math.round(relogio.decorrido * 10) / 10),
+            bateu: decisao === cv.leitura,
+          });
+          abrirRevelacao(estado.pos, false);
+        }
+
+        /* ---------- revelação ---------- */
+        function abrirRevelacao(pos, revisao) {
+          var r = estado.respostas[pos];
+          var cv = cvDe(r.id);
+          var corpo = $("revelacao-corpo");
+          limpar(corpo);
+          estado.revisao = revisao;
+
+          var v = el("div", { class: "veredito" + (r.bateu ? " bateu" : ""), id: "veredito", "data-bateu": r.decisao ? String(r.bateu) : "sem" });
+          var quando = r.decisao ? "Você: " + nomeDecisao(r.decisao) + ", em " + seg(r.tempo) : "Os 20 segundos acabaram";
+          v.appendChild(el("p", { class: "eyebrow", text: quando }));
+          v.appendChild(el("h2", { text: r.decisao ? (r.bateu ? "Bateu." : "Não bateu.") : "Sem decisão." }));
+          var chamaria = cv.leitura === "chamar";
+          var frase;
+          if (!r.decisao) frase = "A leitura editorial " + (chamaria ? "chamaria." : "passaria.");
+          else if (r.bateu) frase = "A leitura editorial também " + (chamaria ? "chamaria." : "passaria.");
+          else frase = "A leitura editorial " + (chamaria ? "chamaria." : "passaria.");
+          v.appendChild(el("p", { text: frase }));
+          if (!revisao) {
+            var pips = el("div", { class: "pips", "aria-hidden": "true" });
+            for (var i = 0; i < CVS.length; i++) {
+              var rr = estado.respostas[i];
+              pips.appendChild(el("span", { class: rr ? (rr.bateu ? "ok" : "nao") : "" }));
+            }
+            v.appendChild(pips);
+          }
+          corpo.appendChild(v);
+
+          corpo.appendChild(el("div", { class: "pilha-s" }, [el("p", { class: "rotulo", text: "Onde o olho de quem contrata parou" }), montarCV(cv, true)]));
+
+          var ol = el("ol", { class: "paradas" });
+          cv.paradas.forEach(function (p, i) {
+            ol.appendChild(el("li", {}, [el("b", { class: "n", text: String(i + 1) }), el("span", { text: p })]));
+          });
+          corpo.appendChild(ol);
+
+          corpo.appendChild(el("div", { class: "pilha-s" }, [el("p", { class: "rotulo", text: chamaria ? "A objeção, e a resposta" : "A objeção" }), el("p", { class: "objecao", text: cv.objecao })]));
+
+          var t = TIPOS[cv.tipo];
+          corpo.appendChild(
+            el("div", { class: "cartao plano pilha-s" }, [el("p", { class: "rotulo", text: "O que aparece" }), el("p", { class: "tipo" + (cv.tipo === "responde" ? " bom" : ""), text: t.rotulo }), el("p", { class: "pequeno", text: cv.porque })])
+          );
+          corpo.appendChild(el("p", { class: "pequeno mudo", text: "Leitura editorial de quem já contratou. Não é verdade absoluta: outra pessoa poderia decidir diferente." }));
+
+          var ultimo = pos === CVS.length - 1;
+          $("btn-proximo").textContent = revisao ? "Voltar ao resultado" : ultimo ? "Ver meu resultado" : "Próximo CV";
+          ir("revelacao");
+        }
+
+        /* ---------- resultado ---------- */
+        function resumir(resps) {
+          var R = { total: resps.length, acertos: 0, semDecisao: 0, chamados: 0, passados: 0, fp: [], fn: [], porTipo: {}, tempo: null };
+          var soma = 0;
+          var n = 0;
+          resps.forEach(function (r) {
+            var cv = cvDe(r.id);
+            if (r.bateu) R.acertos++;
+            if (!r.decisao) {
+              R.semDecisao++;
+              return;
+            }
+            soma += r.tempo;
+            n++;
+            if (r.decisao === "chamar") R.chamados++;
+            else R.passados++;
+            if (r.decisao === "chamar" && cv.leitura === "passar") {
+              R.fp.push(cv);
+              R.porTipo[cv.tipo] = (R.porTipo[cv.tipo] || 0) + 1;
+            }
+            if (r.decisao === "passar" && cv.leitura === "chamar") R.fn.push(cv);
+          });
+          if (n) R.tempo = soma / n;
+          R.pior = null;
+          ORDEM_ERROS.forEach(function (t) {
+            var q = R.porTipo[t] || 0;
+            if (!q) return;
+            if (!R.pior) {
+              R.pior = t;
+              return;
+            }
+            var qp = R.porTipo[R.pior];
+            /* empate em quantidade: vence o tipo em que a pessoa chamou a maior parte */
+            if (q > qp || (q === qp && q * TIPOS[R.pior].total > qp * TIPOS[t].total)) R.pior = t;
+          });
+          return R;
+        }
+
+        /* Leitura do padrão, em 2 linhas. Regras fixas, sem IA. */
+        function padrao(R) {
+          if (R.semDecisao >= 4) return ["O relógio decidiu por você em " + R.semDecisao + " CVs.", "Quem contrata não lê tudo: vai no título, no primeiro número e na dúvida da vaga."];
+          if (R.chamados === 0) return ["Você passou em todo mundo.", "Acerta a maioria e perde quem respondia à vaga. Quem contrata precisa chamar alguém."];
+          if (R.passados === 0) return ["Você chamou todo mundo.", "Com uma pilha de CVs na mesa, quem contrata não pode. Procure o que o topo responde, não o que ele lista."];
+          if (R.acertos >= 9) return ["Você lê como quem contrata: procura a resposta à dúvida da vaga, não a lista.", "Falta o mais difícil, que é ler o seu próprio topo com esse olho."];
+          if (R.fp.length && R.fp.length >= R.fn.length) {
+            var doPior = R.fp.filter(function (c) {
+              return c.tipo === R.pior;
+            });
+            var resto = R.fp.filter(function (c) {
+              return c.tipo !== R.pior;
+            });
+            var frases = doPior
+              .concat(resto)
+              .slice(0, 2)
+              .map(function (c) {
+                return "quem " + c.frase;
+              });
+            return ["Você chama " + juntar(frases) + ".", TIPOS[R.pior].licao];
+          }
+          if (R.fn.length) {
+            var fr = R.fn.slice(0, 2).map(function (c) {
+              return "quem " + c.frase;
+            });
+            return ["Você passa em " + juntar(fr) + ".", "Topo sem enfeite engana. A resposta à dúvida da vaga estava nas primeiras linhas."];
+          }
+          return ["Quando decidiu, você decidiu como quem contrata.", "Faltou tempo em " + R.semDecisao + (R.semDecisao === 1 ? " CV" : " CVs") + ". O olho treinado vai direto no título e no primeiro número."];
+        }
+
+        function textoEscapou(R) {
+          if (!R.pior) return null;
+          var q = R.porTipo[R.pior];
+          var tot = TIPOS[R.pior].total;
+          return { nome: TIPOS[R.pior].curto, det: "Você chamou " + q + " de " + tot + (tot === 1 ? " topo" : " topos") + " com esse problema." };
+        }
+
+        function textoCopia(R) {
+          var l = ["Joguei Você é o recrutador, da Rebase: 20 segundos por CV, 10 CVs inventados.", "Bati " + R.acertos + " de " + R.total + " com a leitura de quem contrata." + (R.tempo != null ? " Tempo médio: " + seg(R.tempo) + "." : "")];
+          var e = textoEscapou(R);
+          l.push(e ? "O que mais me escapou: " + e.nome + "." : "Não chamei nenhum topo com erro.");
+          return l.join("\n");
+        }
+
+        function copiar(texto) {
+          function ok() {
+            avisar("Resultado copiado.");
+          }
+          function manual() {
+            var t = el("textarea", { readonly: "" });
+            t.value = texto;
+            t.style.position = "fixed";
+            t.style.top = "0";
+            t.style.opacity = "0";
+            document.body.appendChild(t);
+            t.select();
+            var deu = false;
+            try {
+              deu = document.execCommand("copy");
+            } catch (e) {
+              deu = false;
+            }
+            t.remove();
+            if (deu) ok();
+            else avisar("Não deu para copiar. Selecione o texto na tela.");
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(ok, manual);
+          else manual();
+        }
+
+        function fecharJogo() {
+          var R = resumir(estado.respostas);
+          var g = lerGuardado();
+          var jogos = (g ? g.jogos : 0) + 1;
+          var melhor = !g || R.acertos > g.acertos || (R.acertos === g.acertos && R.tempo != null && (g.tempo == null || R.tempo < g.tempo));
+          estado.novoMelhor = melhor && !!g;
+          if (melhor) guardar({ acertos: R.acertos, tempo: R.tempo, jogos: jogos });
+          else guardar({ acertos: g.acertos, tempo: g.tempo, jogos: jogos });
+        }
+
+        function abrirResultado() {
+          estado.revisao = false;
+          var R = resumir(estado.respostas);
+          var corpo = $("resultado-corpo");
+          limpar(corpo);
+
+          var s1 = el("div", { class: "secao pilha" });
+          var cab = el("div", { class: "entre" }, [el("p", { class: "eyebrow", text: estado.exemplo ? "Resultado de exemplo" : "Seu resultado" })]);
+          if (estado.exemplo) cab.appendChild(seloExemplo());
+          s1.appendChild(cab);
+          s1.appendChild(el("h1", { class: "placar", id: "placar", "data-acertos": String(R.acertos) }, [el("span", { class: "grande", text: String(R.acertos) }), el("span", { class: "de", text: "de " + R.total })]));
+          s1.appendChild(el("p", { class: "lead", text: (R.acertos === 1 ? "decisão bateu" : "decisões bateram") + " com a leitura de quem já contratou." }));
+          if (estado.exemplo) s1.appendChild(el("p", { class: "pequeno mudo", text: "Estas decisões são inventadas, só para mostrar a tela. Não entram no seu melhor resultado." }));
+
+          var g = lerGuardado();
+          var stats = el("div", { class: "stats" }, [
+            el("div", {}, [el("p", { class: "rotulo", text: "Tempo médio" }), el("p", { class: "numero", id: "tempo-medio", text: R.tempo != null ? seg(R.tempo) : "sem" })]),
+            el("div", {}, [el("p", { class: "rotulo", text: "Sem decisão" }), el("p", { class: "numero", id: "sem-decisao", text: String(R.semDecisao) })]),
+            el("div", {}, [el("p", { class: "rotulo", text: "Seu melhor aqui" }), el("p", { class: "numero", id: "melhor-num", text: g ? textoMelhor(g) : "nenhum" })]),
+          ]);
+          s1.appendChild(stats);
+          if (estado.novoMelhor) s1.appendChild(el("p", { class: "pequeno txt-verde", text: "Novo melhor resultado neste aparelho." }));
+
+          var p = padrao(R);
+          s1.appendChild(el("div", { class: "cartao escuro pilha-s", id: "padrao" }, [el("p", { class: "rotulo", text: "Seu padrão" }), el("h3", { text: p[0] }), el("p", { text: p[1] })]));
+
+          var e = textoEscapou(R);
+          s1.appendChild(
+            el("div", { class: "cartao plano pilha-s", id: "escapou" }, [
+              el("p", { class: "rotulo", text: "O erro que mais escapou de você" }),
+              e ? el("p", { class: "tipo", text: e.nome }) : el("p", { class: "tipo bom", text: "nenhum" }),
+              el("p", { class: "pequeno", text: e ? e.det : "Você não chamou nenhum topo com erro." + (R.fn.length ? " Mas passou em " + R.fn.length + " de " + TIPOS.responde.total + " que respondiam à vaga." : "") }),
+            ])
+          );
+
+          var copia = textoCopia(R);
+          s1.appendChild(el("div", { class: "pilha-s" }, [el("button", { class: "btn tinta bloco", type: "button", id: "btn-copiar", text: "Copiar meu resultado" }), el("p", { class: "texto-copia", id: "texto-copia", text: copia }), el("button", { class: "btn fantasma bloco", type: "button", "data-acao": "de-novo", text: "Jogar de novo" }), el("p", { class: "pequeno mudo", text: "Jogar de novo embaralha a ordem dos CVs." })]));
+          corpo.appendChild(s1);
+
+          var s2 = el("div", { class: "secao pilha" });
+          s2.appendChild(el("div", { class: "pilha-s" }, [el("h2", { text: "CV por CV" }), el("p", { class: "pequeno mudo", text: "Toque para rever a leitura de cada um." })]));
+          var linhas = el("div", { class: "linhas" });
+          estado.respostas.forEach(function (r, i) {
+            var cv = cvDe(r.id);
+            var b = el("button", { class: "linha-cv", type: "button", "data-rever": String(i) }, [
+              el("span", { class: "quem" }, [el("strong", { text: "Candidato " + cv.id }), el("span", { text: "Você: " + nomeDecisao(r.decisao) + " · Leitura: " + nomeDecisao(cv.leitura) })]),
+              el("span", { class: "tag" + (r.bateu ? " ok" : ""), text: r.bateu ? "bateu" : r.decisao ? "não bateu" : "sem decisão" }),
+            ]);
+            linhas.appendChild(b);
+          });
+          s2.appendChild(linhas);
+          corpo.appendChild(s2);
+
+          if (g) {
+            var s3 = el("div", { class: "secao pilha-s" });
+            s3.appendChild(el("p", { class: "rotulo", text: "Guardado neste aparelho" }));
+            s3.appendChild(el("div", { class: "entre" }, [el("p", { class: "pequeno", text: "Melhor: " + textoMelhor(g) + ". " + detalheMelhor(g) }), el("button", { class: "btn claro p alvo", type: "button", "data-acao": "recomecar", text: "Recomeçar" })]));
+            corpo.appendChild(s3);
+          }
+
+          $("btn-copiar").addEventListener("click", function () {
+            copiar(copia);
+          });
+          ir("resultado");
+        }
+
+        function abrirSeu() {
+          var R = estado.respostas.length === CVS.length ? resumir(estado.respostas) : null;
+          var e = R ? textoEscapou(R) : null;
+          var txt = "";
+          if (R && !estado.exemplo) {
+            if (e) txt = "O que mais escapou de você foi " + e.nome + ". Comece procurando isso no seu topo.";
+            else if (R.fn.length) txt = "Você passou em quem respondia à vaga. Veja se o seu topo responde tão direto quanto o deles.";
+            else txt = "Você viu os erros nos outros. No próprio CV é mais difícil: a gente lê o que quis dizer, não o que está escrito.";
+          }
+          $("seu-padrao").hidden = !txt;
+          $("seu-padrao-txt").textContent = txt;
+          $("btn-voltar-resultado").hidden = !R;
+          ir("seu");
+        }
+
+        /* ---------- ligações ---------- */
+        $("btn-comecar").addEventListener("click", function () {
+          novoJogo(false);
+          ir("vaga");
+        });
+        $("btn-primeiro").addEventListener("click", abrirRodada);
+        $("btn-chamar").addEventListener("click", function () {
+          decidir("chamar");
+        });
+        $("btn-passar").addEventListener("click", function () {
+          decidir("passar");
+        });
+        $("btn-proximo").addEventListener("click", function () {
+          if (estado.revisao) return abrirResultado();
+          if (estado.pos < CVS.length - 1) {
+            estado.pos++;
+            abrirRodada();
+          } else {
+            fecharJogo();
+            abrirResultado();
+          }
+        });
+        $("btn-exemplo").addEventListener("click", function () {
+          novoJogo(false);
+          estado.exemplo = true;
+          estado.pos = CVS.length - 1;
+          estado.respostas = estado.ordem.map(function (id, i) {
+            return { id: id, decisao: EXEMPLO[i][0], tempo: EXEMPLO[i][1], bateu: EXEMPLO[i][0] === cvDe(id).leitura };
+          });
+          abrirResultado();
+        });
+        $("btn-seu").addEventListener("click", abrirSeu);
+        $("btn-voltar-resultado").addEventListener("click", abrirResultado);
+        $("marca").addEventListener("click", function (ev) {
+          ev.preventDefault();
+          if (estado.tela === "rodada") return; /* não derruba uma rodada no meio */
+          pintarEntrada();
+          ir("entrada");
+        });
+
+        document.addEventListener("click", function (ev) {
+          var alvo = ev.target.closest("[data-acao], [data-rever], [data-destino]");
+          if (!alvo) return;
+          if (alvo.hasAttribute("data-rever")) return abrirRevelacao(Number(alvo.getAttribute("data-rever")), true);
+          if (alvo.hasAttribute("data-destino")) return avisar("Simulado: nesta prévia o botão não abre " + alvo.getAttribute("data-destino") + ".");
+          var acao = alvo.getAttribute("data-acao");
+          if (acao === "de-novo") {
+            novoJogo(true);
+            ir("vaga");
+          }
+          if (acao === "recomecar") {
+            apagarGuardado();
+            pararRelogio();
+            estado.ordem = [];
+            estado.respostas = [];
+            document.querySelectorAll("#checa input").forEach(function (c) {
+              c.checked = false;
+            });
+            pintarCheca();
+            pintarEntrada();
+            ir("entrada");
+            avisar("Apagado deste aparelho. Começando do zero.");
+          }
+        });
+
+        function pintarCheca() {
+          var caixas = document.querySelectorAll("#checa input");
+          var n = 0;
+          caixas.forEach(function (c) {
+            if (c.checked) n++;
+          });
+          var t = "Nenhuma marcada ainda.";
+          if (n > 0 && n < caixas.length) t = n + " de " + caixas.length + ". O que ficou sem marcar é por onde começar.";
+          if (n === caixas.length) t = n + " de " + caixas.length + ". Agora peça para outra pessoa ler em 20 segundos e dizer a objeção.";
+          $("checa-txt").textContent = t;
+        }
+        $("checa").addEventListener("change", pintarCheca);
+
+        pintarEntrada();
+      })();
+    </script>
+  </body>
+</html>
