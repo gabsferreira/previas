@@ -1,0 +1,1795 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light" />
+    <title>Sexta do Núcleo · protótipo Rebase</title>
+    <meta name="description" content="Um bot grátis que toda sexta pergunta o que foi seu na semana e guarda a resposta como linha do seu Núcleo. Protótipo com dados de exemplo." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Sexta do Núcleo · protótipo Rebase" />
+    <meta property="og:description" content="Um bot grátis que toda sexta pergunta o que foi seu na semana e guarda a resposta como linha do seu Núcleo. Protótipo com dados de exemplo." />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="../_base/base.css" />
+    <style>
+      /* A coluna ocupa a tela inteira e só o miolo rola: a conversa fica presa ao campo de digitar. */
+      html,
+      body {
+        height: 100%;
+      }
+      .app {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+      }
+      .proto-barra,
+      .topo,
+      .barra-baixo {
+        flex: none;
+      }
+      .topo {
+        padding-block: 2px;
+      }
+      .topo .marca {
+        min-height: 44px;
+      }
+      main {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        display: flex;
+        flex-direction: column;
+      }
+      .tela {
+        display: none;
+      }
+      .tela.ativa {
+        display: block;
+        flex: 1 0 auto;
+      }
+      #conversa.ativa {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 0;
+        min-height: 0;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .chip,
+      .abas button {
+        min-height: 44px;
+      }
+      .chip {
+        padding: 8px 14px;
+        text-align: left;
+      }
+      .btn.m {
+        min-height: 44px;
+        padding: 8px 14px;
+        font-size: 14px;
+      }
+      .btn.travado,
+      .btn.travado[aria-disabled="true"],
+      .btn.travado:hover {
+        background: var(--cold);
+        border-color: transparent;
+        color: var(--body);
+        opacity: 1;
+        cursor: not-allowed;
+      }
+      .rotulo {
+        margin-bottom: 3px;
+      }
+
+      /* ---------- Entrada ---------- */
+      .demo {
+        display: grid;
+        gap: 6px;
+        padding: 14px;
+        border: 1px solid var(--hairline);
+        border-radius: var(--radius);
+        background: rgba(255, 255, 255, 0.5);
+      }
+      .demo .b {
+        font-size: 14px;
+        padding: 8px 12px;
+      }
+      .demo .b.bot {
+        justify-self: start;
+      }
+      .demo .b.eu {
+        justify-self: end;
+      }
+
+      /* ---------- Conversa ---------- */
+      .log {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 12px var(--pad) 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .log > :first-child {
+        margin-top: auto;
+      }
+      .b {
+        max-width: 86%;
+        padding: 10px 14px;
+        border-radius: 14px;
+        font-size: 15.5px;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+      }
+      .b.bot {
+        align-self: flex-start;
+        background: var(--card);
+        border: 1px solid var(--hairline);
+        border-top-left-radius: 4px;
+        color: var(--ink);
+      }
+      .b.bot.leve {
+        background: transparent;
+        border: 1px dashed var(--hairline-strong);
+        color: var(--body);
+        font-size: 14px;
+      }
+      .b.eu {
+        align-self: flex-end;
+        background: var(--ink);
+        color: #edeae2;
+        border-top-right-radius: 4px;
+      }
+      .b.eu.vazia {
+        font-style: italic;
+      }
+      .b .selo {
+        margin-left: 4px;
+      }
+      .b.eu .selo {
+        background: #f0e6dc;
+        border-color: #d9b79f;
+      }
+      .b ol {
+        margin: 8px 0 0;
+        padding-left: 20px;
+        display: grid;
+        gap: 4px;
+        font-size: 14.5px;
+        color: var(--body);
+      }
+      .dia {
+        align-self: center;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin: 14px 0 4px;
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--stone);
+        text-align: center;
+      }
+      .guardada {
+        align-self: stretch;
+        display: grid;
+        gap: 4px;
+        padding: 10px 12px;
+        border-left: 3px solid var(--green);
+        border-radius: 4px 10px 10px 4px;
+        background: var(--green-soft);
+        color: var(--ink);
+        font-size: 14.5px;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+      }
+      .guardada.pendente {
+        border-left-color: var(--terra);
+        background: var(--terra-soft);
+      }
+      .guardada .g-rot {
+        font-family: var(--mono);
+        font-size: 10.5px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--green-text);
+      }
+      .guardada.pendente .g-rot {
+        color: var(--terra-text);
+      }
+      .guardada .pequeno {
+        color: var(--body);
+      }
+      .previa {
+        align-self: stretch;
+        padding: 16px;
+        overflow-wrap: anywhere;
+      }
+      .previa .p-txt {
+        color: var(--ink);
+      }
+      .previa .p-txt.aberto {
+        color: var(--terra-text);
+      }
+      .previa textarea.entrada {
+        min-height: 84px;
+      }
+      .opcoes {
+        align-self: flex-end;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+        max-width: 100%;
+      }
+      .opcoes .chip {
+        border-color: var(--ink);
+        font-weight: 600;
+      }
+      .nova {
+        animation: entra 0.22s ease both;
+      }
+      @keyframes entra {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .compor,
+      .proxima {
+        flex: none;
+        display: grid;
+        gap: 8px;
+        padding: 8px var(--pad) 10px;
+        border-top: 1px solid var(--hairline);
+        background: var(--bg);
+      }
+      .compor-dica {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .compor-linha {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+      }
+      .compor-linha textarea.entrada {
+        flex: 1;
+        min-width: 0;
+        min-height: 48px;
+        max-height: 120px;
+        resize: none;
+        line-height: 1.4;
+      }
+      .compor-linha .btn {
+        flex: none;
+        padding-inline: 16px;
+      }
+
+      /* ---------- Meu Núcleo ---------- */
+      .semanas {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+        gap: 6px;
+      }
+      .semanas li {
+        display: grid;
+        justify-items: center;
+        gap: 3px;
+        padding: 8px 4px;
+        background: var(--card);
+        border: 1px solid var(--hairline);
+        border-radius: 10px;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--stone);
+      }
+      .semanas li strong {
+        font-family: var(--font);
+        font-size: 1.3rem;
+        line-height: 1;
+      }
+      .semanas li.zero strong {
+        color: var(--stone);
+      }
+      .semanas li.atual {
+        border-color: var(--green);
+        box-shadow: inset 0 0 0 1px var(--green);
+      }
+      .item {
+        display: grid;
+        gap: 10px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .item .txt {
+        color: var(--ink);
+      }
+      .item textarea.entrada {
+        min-height: 84px;
+      }
+      .acoes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .acoes .larga {
+        flex: 1 1 100%;
+      }
+
+      /* ---------- Lembrete ---------- */
+      .dupla {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .dupla > * {
+        min-width: 0;
+      }
+      .canais {
+        display: grid;
+        gap: 8px;
+      }
+      .canal {
+        display: grid;
+        gap: 2px;
+        min-height: 56px;
+        padding: 10px 14px;
+        text-align: left;
+        border: 1px solid var(--hairline-strong);
+        border-radius: 10px;
+        background: var(--card);
+        color: var(--body);
+        font-size: 14px;
+        line-height: 1.4;
+      }
+      .canal strong {
+        font-size: 15px;
+      }
+      .canal[aria-checked="true"] {
+        border-color: var(--green);
+        box-shadow: inset 0 0 0 1px var(--green);
+      }
+
+      /* ---------- E depois ---------- */
+      .placar {
+        display: grid;
+        grid-template-columns: repeat(3, auto);
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .placar > * {
+        min-width: 0;
+        display: grid;
+        gap: 4px;
+      }
+      @media (max-width: 359px) {
+        .placar .pequeno {
+          font-size: 13px;
+        }
+      }
+    </style>
+    <script>
+      window.PROTOTIPO = {
+        nome: "Sexta do Núcleo",
+        real: [
+          "A conversa: o bot lê a sua resposta e reage por regras fixas, aqui no navegador.",
+          "As linhas, com \"o que foi meu\" e \"como eu sei\", guardadas em Confirmado ou Pendentes.",
+          "Editar, apagar e mover de Pendente para Confirmado.",
+          "Baixar o nucleo.md com o que você guardou.",
+          "Tudo fica só neste aparelho. Recomeçar apaga.",
+        ],
+        simulado: [
+          "A passagem das semanas: o botão acelera o calendário.",
+          "O lembrete por mensagem no celular, Slack ou e-mail: nada é enviado.",
+          "A leitura da resposta: na versão real poderia usar IA. Aqui são regras fixas, e elas podem errar.",
+          "Os botões do Núcleo Web e da mentoria.",
+        ],
+        hipoteses: ["Nenhuma de preço: a Sexta do Núcleo é grátis."],
+      };
+    </script>
+    <script src="../_base/base.js" defer></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topo">
+        <a class="marca" href="#entrada" id="marca">
+          <svg viewBox="209 224 255 359" aria-hidden="true"><path fill="#2E7D5B" d="M209 224H299L464 389V419L299 583H209L389 404Z" /></svg>
+          rebase<span class="cursor"></span>
+        </a>
+        <span class="eyebrow">Sexta do Núcleo</span>
+      </header>
+
+      <main id="palco">
+        <!-- 1. Entrada -->
+        <section class="tela ativa" id="entrada">
+          <div class="secao pilha">
+            <p class="eyebrow">Um bot de mensagem · grátis</p>
+            <h1>Toda sexta, uma pergunta: o que foi seu esta semana?</h1>
+            <p class="lead">Você responde em uma frase. Ele pergunta como você sabe e guarda a resposta como linha do seu Núcleo.</p>
+            <div class="demo" aria-label="Exemplo de conversa">
+              <div class="b bot">O que foi seu esta semana?</div>
+              <div class="b eu">Reescrevi a consulta de pedidos do checkout.</div>
+              <div class="b bot">Como você sabe?</div>
+              <div class="b eu">Medi no painel: o p95 caiu de 900 ms para 300 ms. <span class="selo exemplo">exemplo</span></div>
+            </div>
+            <p class="pequeno" id="en-estado" hidden></p>
+            <div class="pilha-s">
+              <button class="btn bloco" type="button" data-acao="comecar" id="en-comecar">Começar a conversa</button>
+              <button class="btn fantasma bloco" type="button" data-acao="exemplo" id="en-exemplo">Ver quatro semanas de exemplo</button>
+              <button class="btn claro bloco" type="button" data-acao="recomecar" id="en-recomecar" hidden>Recomeçar</button>
+            </div>
+            <p class="pequeno mudo">Sexta após sexta, o Núcleo se monta sem você sentar para escrever. O que você responde fica só neste aparelho.</p>
+          </div>
+          <footer class="rodape"><p>Protótipo da Rebase. Dados de exemplo.</p></footer>
+        </section>
+
+        <!-- 2 e 3. A conversa de sexta -->
+        <section class="tela" id="conversa" aria-label="Conversa de sexta">
+          <div class="log" id="log" role="log" aria-live="polite"></div>
+          <form class="compor" id="compor" autocomplete="off">
+            <div class="compor-dica" id="dica">
+              <button class="chip" type="button" data-acao="usar-exemplo" id="usar-exemplo">Usar um exemplo</button>
+              <span class="selo exemplo" id="dica-selo" hidden>exemplo</span>
+            </div>
+            <div class="compor-linha">
+              <label class="sr" for="msg">Sua resposta</label>
+              <textarea class="entrada" id="msg" rows="1" placeholder="Escreva aqui" enterkeyhint="send"></textarea>
+              <button class="btn" type="submit" id="enviar">Enviar</button>
+            </div>
+          </form>
+          <div class="proxima" id="proxima" hidden>
+            <p class="pequeno">
+              Semana fechada. O protótipo acelera o calendário: na versão real você espera a semana passar.
+              <span class="selo simulado">simulado</span>
+            </p>
+            <button class="btn bloco" type="button" data-acao="proxima" id="ir-proxima">Ir para a próxima sexta</button>
+            <button class="btn claro bloco" type="button" data-acao="reabrir">Ainda tenho uma linha desta semana</button>
+          </div>
+        </section>
+
+        <!-- 4. Meu Núcleo -->
+        <section class="tela" id="nucleo">
+          <div class="secao pilha" id="nucleo-corpo"></div>
+        </section>
+
+        <!-- 5. Onde o bot mora -->
+        <section class="tela" id="lembrete">
+          <div class="secao pilha">
+            <p class="eyebrow">Onde o bot mora</p>
+            <h2>Quando e por onde ele pergunta.</h2>
+            <div class="cartao terra pilha-s">
+              <p><strong id="cfg-resumo"></strong> <span class="selo simulado">simulado</span></p>
+              <p class="pequeno">Neste protótipo nenhum lembrete sai. A conversa acontece aqui, na própria página.</p>
+            </div>
+            <div class="pilha-s">
+              <div class="entre">
+                <p class="rotulo">Dia e horário do lembrete</p>
+                <span class="selo simulado">simulado</span>
+              </div>
+              <div class="dupla">
+                <div class="campo">
+                  <label for="cfg-dia">Dia</label>
+                  <select class="entrada" id="cfg-dia">
+                    <option value="1">Segunda</option>
+                    <option value="2">Terça</option>
+                    <option value="3">Quarta</option>
+                    <option value="4">Quinta</option>
+                    <option value="5">Sexta</option>
+                    <option value="6">Sábado</option>
+                    <option value="7">Domingo</option>
+                  </select>
+                </div>
+                <div class="campo">
+                  <label for="cfg-hora">Horário</label>
+                  <input class="entrada" type="time" id="cfg-hora" value="17:00" />
+                </div>
+              </div>
+              <p class="pequeno mudo">O nome continua Sexta do Núcleo. O dia é seu.</p>
+            </div>
+            <div class="pilha-s">
+              <div class="entre">
+                <p class="rotulo">Canal</p>
+                <span class="selo simulado">simulado</span>
+              </div>
+              <div class="canais" role="radiogroup" aria-label="Canal do lembrete">
+                <button class="canal" type="button" role="radio" data-canal="celular"><strong>Mensagem no celular</strong><span>A pergunta chega como mensagem de texto.</span></button>
+                <button class="canal" type="button" role="radio" data-canal="slack"><strong>Slack</strong><span>Mensagem direta, fora dos canais do time.</span></button>
+                <button class="canal" type="button" role="radio" data-canal="email"><strong>E-mail</strong><span>Você responde o e-mail com uma frase.</span></button>
+              </div>
+            </div>
+            <button class="btn claro bloco" type="button" data-acao="testar-lembrete">Ver como o lembrete chegaria</button>
+            <div class="cartao pilha-s" id="cfg-previa" hidden>
+              <div class="entre">
+                <p class="eyebrow" id="cfg-previa-topo"></p>
+                <span class="selo simulado">simulado</span>
+              </div>
+              <p><strong id="cfg-previa-titulo"></strong></p>
+              <p class="pequeno" id="cfg-previa-corpo"></p>
+              <button class="btn bloco" type="button" data-acao="responder-aqui">Responder aqui</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Ligação com a mentoria -->
+        <section class="tela" id="depois">
+          <div class="secao pilha">
+            <p class="eyebrow">E depois</p>
+            <h2>Com o Núcleo montado, o resto sai dele.</h2>
+            <p class="lead">CV, LinkedIn e respostas de entrevista saem do Núcleo. A mentoria da Rebase começa daí.</p>
+            <div class="cartao pilha">
+              <div class="entre">
+                <p class="rotulo">Seu Núcleo hoje</p>
+                <span class="selo exemplo" id="d-selo" hidden>exemplo</span>
+              </div>
+              <div class="placar">
+                <div><p class="numero" id="d-c">0</p><p class="pequeno">confirmadas</p></div>
+                <div><p class="numero" id="d-p">0</p><p class="pequeno">pendentes</p></div>
+                <div><p class="numero" id="d-s">0</p><p class="pequeno">semanas</p></div>
+              </div>
+              <p class="pequeno" id="d-frase"></p>
+            </div>
+            <ul class="lista marcada">
+              <li><strong>CV:</strong> uma linha, um resultado.</li>
+              <li><strong>LinkedIn:</strong> o topo sai das linhas mais fortes.</li>
+              <li><strong>Entrevista:</strong> "como eu sei" responde.</li>
+            </ul>
+            <div class="pilha-s">
+              <div class="entre">
+                <p class="rotulo">Próximo passo</p>
+                <span class="selo simulado">simulado</span>
+              </div>
+              <button class="btn bloco" type="button" data-acao="ir-nucleo-web">Levar minhas linhas para o Núcleo Web</button>
+              <button class="btn fantasma bloco" type="button" data-acao="ir-mentoria">Conhecer a mentoria da Rebase</button>
+            </div>
+            <p class="pequeno mudo">A Sexta do Núcleo é grátis. A mentoria é para pleno ou sênior: se ainda é cedo, o bot vai guardando a fonte.</p>
+          </div>
+          <footer class="rodape"><p>Protótipo da Rebase. Dados de exemplo.</p></footer>
+        </section>
+      </main>
+
+      <nav class="barra-baixo" id="nav" aria-label="Seções" hidden>
+        <button type="button" data-tela="conversa">Conversa</button>
+        <button type="button" data-tela="nucleo" id="nav-nucleo">Núcleo</button>
+        <button type="button" data-tela="lembrete">Lembrete</button>
+        <button type="button" data-tela="depois">E depois</button>
+      </nav>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* =====================================================================
+         * 1. Regras do bot. Funções puras: recebem texto, devolvem o que acharam.
+         *    São regras fixas, não IA. Erram, e a tela diz isso.
+         * ===================================================================== */
+
+        var esc = function (s) {
+          return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        };
+        var limpar = function (t) {
+          return String(t || "").normalize("NFC").replace(/\s+/g, " ").trim();
+        };
+        /* Minúsculas e sem acento, com o mesmo comprimento do original: os índices valem nos dois. */
+        var norm = function (t) {
+          return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        };
+        var palavras = function (n) {
+          return n.match(/[a-z0-9]+/g) || [];
+        };
+        var fecha = function (t) {
+          t = limpar(t).replace(/[,;:\s]+$/, "");
+          return t && !/[.!?]["”)]?$/.test(t) ? t + "." : t;
+        };
+        var maiuscula = function (t) {
+          return t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+        };
+        var minuscula = function (t) {
+          return t && /^[A-ZÀ-Ý][a-zà-ÿ ]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t;
+        };
+        var conjunto = function (s) {
+          var o = {};
+          s.split(" ").forEach(function (w) {
+            o[w] = true;
+          });
+          return o;
+        };
+
+        /* Verbo na primeira pessoa do singular, no passado: "migrei", "reduzi", "fiz". */
+        var IRREG = conjunto("fiz fui pus tive vim quis pude soube disse trouxe propus compus dei vi li refiz desfiz mantive obtive expus impus supus dispus medi abri subi pedi ouvi bati movi vivi geri cedi sumi uni agi");
+        var NAO_VERBO_I = conjunto("daqui emoji multi quasi hindi kiwi safari delphi gemini alibi sushi origami tsunami graffiti confetti biquini wifi");
+        function verboEu(w) {
+          if (IRREG[w] === true) return true;
+          if (w.length >= 4 && /ei$/.test(w)) return true;
+          return w.length >= 5 && /(?:[^aeiou]|u)i$/.test(w) && !/api$/.test(w) && NAO_VERBO_I[w] !== true;
+        }
+        /* Verbo na primeira pessoa do plural: "migramos", "fizemos", "reduzimos". */
+        var NAO_VERBO_MOS = conjunto("extremos supremos primos ramos proximos ultimos maximos minimos otimos pessimos intimos legitimos decimos centesimos milesimos anonimos sinonimos demos memos remos gramos");
+        function verboNos(w) {
+          return w === "fomos" || w === "somos" || (/^[a-z]+(?:amos|emos|imos)$/.test(w) && NAO_VERBO_MOS[w] !== true);
+        }
+        var MARCA_EU = conjunto("eu meu minha meus minhas mim comigo sozinho sozinha");
+        function temEu(n) {
+          return palavras(n).some(function (w) {
+            return MARCA_EU[w] === true || verboEu(w);
+          });
+        }
+        function coletivo(texto) {
+          var n = norm(texto);
+          if (/(^|[^a-zà-ÿ])nós(?![a-zà-ÿ])/.test(String(texto).toLowerCase())) return true; /* "nós" com acento, para não pegar "nos logs" */
+          if (/\b(?:a gente|o time|a equipe|o squad|a squad|o pessoal|a galera)\b/.test(n)) return true;
+          return palavras(n).some(verboNos);
+        }
+
+        /* Enfeite: advérbio ou adjetivo que ocupa o lugar do fato. */
+        var ENFEITE = {};
+        [
+          ["grau", "muito muita bastante significativamente consideravelmente drasticamente extremamente altamente enormemente absurdamente expressivamente totalmente rapidamente super enorme enormes gigante significativo significativa consideravel expressivo expressiva"],
+          ["adjetivo", "robusto robusta robustos robustas escalavel escalaveis eficiente eficientes eficaz eficazes incrivel incriveis excelente excelentes otimo otima moderno moderna inovador inovadora impecavel elegante sofisticado sofisticada poderoso poderosa"],
+          ["vago", "muitos muitas diversos diversas varios varias inumeros inumeras"],
+        ].forEach(function (g) {
+          g[1].split(" ").forEach(function (w) {
+            ENFEITE[w] = g[0];
+          });
+        });
+        var RE_ENFEITE_EXPR = /\b(?:de ponta|alta performance|alto desempenho|alto impacto|grande impacto|com sucesso|de forma eficiente|alta qualidade)\b/;
+        function acharEnfeite(texto) {
+          var n = norm(texto);
+          var re = /[a-z0-9]+/g;
+          var m;
+          while ((m = re.exec(n))) {
+            if (typeof ENFEITE[m[0]] === "string") return { palavra: texto.substr(m.index, m[0].length), tipo: ENFEITE[m[0]] };
+          }
+          m = RE_ENFEITE_EXPR.exec(n);
+          return m ? { palavra: texto.substr(m.index, m[0].length), tipo: "adjetivo" } : null;
+        }
+
+        /* Valor absoluto de receita ou custo. Percentual e proporção passam. */
+        var GRANDEZA = "(?:milhoes|milhao|mil|mi|bilhoes|bilhao|bi|k)";
+        var RE_VALOR = [
+          new RegExp("(?:r\\$|us\\$|u\\$|\\$|€|£)\\s?\\d[\\d.,]*(?:\\s?(?:" + GRANDEZA.slice(3, -1) + "|m)\\b)?"),
+          new RegExp("\\d[\\d.,]*\\s?" + GRANDEZA + "?\\s?(?:de\\s)?(?:reais|dolares|euros|libras)\\b"),
+          /\b(?:usd|brl|eur)\s?\d[\d.,]*|\d[\d.,]*\s?(?:usd|brl|eur)\b/,
+          new RegExp("\\d[\\d.,]*\\s?" + GRANDEZA + "\\s(?:de|em)\\s(?:receita|custos?|faturamento|economia|vendas|lucro)\\b"),
+          new RegExp("\\b(?:economizei|economizamos|economizou|economia de|custo de|custos de|receita de|faturamento de|faturei|faturamos|lucro de|vendas de)\\s(?:cerca de\\s|quase\\s|mais de\\s|uns\\s)?(\\d[\\d.,]*\\s?" + GRANDEZA + ")\\b"),
+        ];
+        function acharValor(texto) {
+          var n = norm(texto);
+          for (var i = 0; i < RE_VALOR.length; i++) {
+            var m = RE_VALOR[i].exec(n);
+            if (!m) continue;
+            var ini = m[1] ? m.index + m[0].lastIndexOf(m[1]) : m.index;
+            var tam = m[1] ? m[1].length : m[0].length;
+            return { tipo: "valor", trecho: texto.substr(ini, tam).replace(/[.,\s]+$/, "") };
+          }
+          return null;
+        }
+
+        /* Nome de cliente ou colega: palavra com maiúscula depois de "cliente", "para a", "com o"... */
+        var TEC = conjunto(
+          "kafka redis postgres postgresql mysql mongodb mongo aws gcp azure kubernetes docker react node nodejs python go golang java typescript javascript rust terraform grafana datadog jenkins github gitlab git slack jira linux rabbitmq elasticsearch next nextjs vue vuejs angular django rails ruby laravel php spring kotlin swift android ios flutter graphql rest api sql lambda sentry prometheus nginx figma notion chrome safari firefox windows mac brasil nucleo cv linkedin google cloud dynamodb bigquery snowflake airflow spark pandas excel vercel heroku scrum kanban devops web app mobile backend frontend"
+        );
+        function chave(w) {
+          return norm(w).replace(/[^a-z0-9]/g, "");
+        }
+        function permitida(w, permitidos) {
+          var k = chave(w);
+          return !k || TEC[k] === true || (permitidos || []).indexOf(k) >= 0 || (w.length <= 6 && w === w.toUpperCase());
+        }
+        function acharNome(texto, permitidos) {
+          var re = /(?:^|[^A-Za-zÀ-ÿ])(clientes?|colegas?|para (?:a|o|as|os)|com (?:a|o|as|os)|junto com|empresa)(?=\s+([^\s,.;:!?()"]+)(?:\s+([^\s,.;:!?()"]+))?)/gi;
+          var m;
+          while ((m = re.exec(texto))) {
+            var w1 = m[2];
+            var w2 = m[3];
+            if (!/^[A-ZÀ-Ý]/.test(w1) || permitida(w1, permitidos)) continue;
+            return { tipo: "nome", trecho: w2 && /^[A-ZÀ-Ý]/.test(w2) && !permitida(w2, permitidos) ? w1 + " " + w2 : w1 };
+          }
+          return null;
+        }
+        function acharSensivel(r, permitidos) {
+          var campos = ["meu", "sei"];
+          for (var i = 0; i < campos.length; i++) {
+            var t = r[campos[i]];
+            if (!t) continue;
+            var s = acharValor(t) || acharNome(t, permitidos);
+            if (s) {
+              s.campo = campos[i];
+              return s;
+            }
+          }
+          return null;
+        }
+
+        /* Evidência: de onde a pessoa tirou o que afirma. */
+        var RE_NEG = /\b(?:nao sei|nao medi|nao tenho|nao lembro|nao comparei|nao consegui|ainda nao|nunca medi|sem medir|sem numero|acho que|achei que|achismo|parece que|sensacao|impressao|chute|chutei|de cabeca|sei la)\b/;
+        var FONTE = "(?:painel|paineis|dashboards?|graficos?|relatorios?|logs?|metricas?|monitoramento|historico|planilha|pesquisa|review|revisao|tickets?|commits?|issues?|prs?|faturas?|numeros?|dados|testes?|banco|grafana|datadog|sentry|analytics)";
+        var RE_EVID = new RegExp(
+          "\\b(?:medi|medido|medida|medidos|medidas|medimos|mediu|medicao|medicoes|medindo|mensurei|cronometrei|comparei|comparando|comparacao|comparado|comparamos|contei|contagem|testei|mostrava|mostravam|mostrou|mostraram|mostra|mostram|apontou|apontava|indicou|indicava|registrou|respondeu|responderam|confirmou|confirmaram|aprovou|aprovaram|aprovado|aprovada|elogiou|agradeceu|validou|validaram|benchmark|feedback|antes e depois|de acordo com|pull request|captura de tela|teste de carga|vi n[oa]s?|consta n[oa]s?|segundo [oa]s?|conforme [oa]s?|(?:n[oa]s?|pel[oa]s?) " +
+            FONTE +
+            ")\\b"
+        );
+        function temEvidencia(texto) {
+          var n = norm(texto);
+          return !RE_NEG.test(n) && RE_EVID.test(n);
+        }
+
+        /* Dois fatos: dois verbos em primeira pessoa ligados por "e". */
+        var VERBO_DE_PROVA = conjunto("medi comparei contei testei cronometrei mensurei vi");
+        function acharDois(texto) {
+          var n = norm(texto);
+          var re = /,?\s+e\s+(?:(?:tambem|depois|ainda|ja|eu|entao)\s+)*([a-z]+)/g;
+          var m;
+          while ((m = re.exec(n))) {
+            var v = m[1];
+            if (!(verboEu(v) || verboNos(v)) || VERBO_DE_PROVA[v] === true) continue;
+            var antes = palavras(n.slice(0, m.index));
+            if (!antes.some(function (w) { return verboEu(w) || verboNos(w); })) continue;
+            var iB = m.index + m[0].length - v.length;
+            return { a: fecha(texto.slice(0, m.index)), b: fecha(maiuscula(texto.slice(iB))) };
+          }
+          return null;
+        }
+
+        function vazio(texto) {
+          var n = norm(texto).replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+          return !n || /^(?:nada(?: (?:nao|demais|de mais|de novo|mesmo|meu|de meu|esta semana|essa semana|relevante|hoje|por aqui))?|nao(?: fiz nada)?|nenhum|nenhuma|n|ferias|de ferias|feriado|(?:estava|estive|fiquei) de ferias)$/.test(n);
+        }
+
+        /* Primeira resposta: separa o fato da evidência quando a frase já traz as duas. */
+        function separar(texto) {
+          texto = limpar(texto);
+          var n = norm(texto);
+          var m = RE_NEG.test(n) ? null : RE_EVID.exec(n);
+          if (!m) return { meu: fecha(texto), sei: "" };
+          var antes = texto.slice(0, m.index);
+          var corte = -1;
+          var pulo = 2;
+          [". ", "; ", ", ", ": ", " ("].forEach(function (s) {
+            corte = Math.max(corte, antes.lastIndexOf(s));
+          });
+          var e = /\s+e\s+$/.exec(antes);
+          if (e && e.index > corte) {
+            corte = e.index;
+            pulo = e[0].length;
+          }
+          if (corte > 8) return { meu: fecha(texto.slice(0, corte)), sei: fecha(maiuscula(texto.slice(corte + pulo).replace(/\)$/, ""))) };
+          return { meu: fecha(texto), sei: 'Está na própria frase: "' + texto.substr(m.index, m[0].length) + '".' };
+        }
+
+        function analisar(r, permitidos) {
+          return {
+            semEu: coletivo(r.meu) && !temEu(norm(r.meu)),
+            sensivel: acharSensivel(r, permitidos),
+            enfeite: acharEnfeite(r.meu),
+            dois: r.inteira ? null : acharDois(r.meu),
+            faltaSei: !r.sei,
+          };
+        }
+
+        /* Uma reação por vez, nesta ordem. No máximo três trocas; a terceira fica com "Como você sabe?" se ainda faltar. */
+        var ORDEM = ["sem-eu", "sensivel", "enfeite", "dois", "evidencia"];
+        function tem(a, g) {
+          if (g === "sem-eu") return a.semEu;
+          if (g === "sensivel") return !!a.sensivel;
+          if (g === "enfeite") return !!a.enfeite;
+          if (g === "dois") return !!a.dois;
+          return a.faltaSei;
+        }
+        function escolher(a, feitas, trocas) {
+          if (trocas >= 3) return null;
+          if (trocas === 2 && a.faltaSei && feitas.indexOf("evidencia") < 0) return "evidencia";
+          for (var i = 0; i < ORDEM.length; i++) {
+            if (tem(a, ORDEM[i]) && feitas.indexOf(ORDEM[i]) < 0) return ORDEM[i];
+          }
+          return null;
+        }
+
+        var FALA_NADA = "Tudo bem. Semana sem linha também é dado.";
+        var DICA_EVIDENCIA = "Por exemplo: medi, comparei, o painel mostrava, o cliente respondeu.";
+        function fala(g, a) {
+          if (g === "sem-eu") return { txt: "Qual parte foi sua?" };
+          if (g === "evidencia") return { txt: "Como você sabe?", dica: DICA_EVIDENCIA };
+          if (g === "enfeite") {
+            var p = '"' + maiuscula(a.enfeite.palavra) + '" é enfeite. ';
+            if (a.enfeite.tipo === "vago") return { txt: p + "Quantos, exatamente?" };
+            if (a.enfeite.tipo === "grau") return { txt: p + "Qual é o fato no lugar? Quanto era antes e quanto ficou?" };
+            return { txt: p + "Qual é o fato no lugar? O que mudou que dá para mostrar?" };
+          }
+          if (g === "sensivel") {
+            var alvo = a.sensivel.campo === "sei" ? "a evidência" : "a linha";
+            if (a.sensivel.tipo === "valor") return { txt: "O Núcleo não guarda valor absoluto de receita ou custo. Reescreva " + alvo + ' sem "' + a.sensivel.trecho + '": use percentual ou proporção.' };
+            return { txt: "O Núcleo não guarda nome de cliente nem de colega. Reescreva " + alvo + ' sem "' + a.sensivel.trecho + '".', opcoes: [{ id: "ferramenta", rotulo: "Não é nome: é ferramenta" }] };
+          }
+          return {
+            txt: "Aqui tem dois fatos. Separo em duas linhas?",
+            lista: [a.dois.a, a.dois.b],
+            opcoes: [
+              { id: "separar", rotulo: "Separar em duas" },
+              { id: "manter", rotulo: "Manter em uma" },
+            ],
+          };
+        }
+
+        function pendencias(r, permitidos) {
+          var a = analisar(r, permitidos);
+          var faltas = [];
+          if (a.semEu) faltas.push("dizer qual parte foi sua");
+          if (a.enfeite) faltas.push('trocar "' + a.enfeite.palavra + '" por um fato');
+          if (!r.sei) faltas.push("dizer como você sabe");
+          else if (!temEvidencia(r.sei)) faltas.push("uma evidência que dê para mostrar");
+          return { bloqueio: a.sensivel, faltas: faltas };
+        }
+        function textoBloqueio(s) {
+          return s.tipo === "valor"
+            ? 'O Núcleo não guarda valor absoluto. Edite e tire "' + s.trecho + '" antes de guardar.'
+            : 'O Núcleo não guarda nome de cliente nem de colega. Edite e tire "' + s.trecho + '" antes de guardar.';
+        }
+
+        /* Para o roteiro de teste: a primeira reação do bot a uma resposta nova. */
+        function primeiraReacao(texto, permitidos) {
+          var t = limpar(texto);
+          if (vazio(t)) return { regra: "nada", fala: FALA_NADA };
+          var r = separar(t);
+          var a = analisar(r, permitidos || []);
+          var g = escolher(a, [], 0);
+          if (!g) return { regra: "previa", fala: "", meu: r.meu, sei: r.sei };
+          return { regra: g === "sensivel" ? "sensivel-" + a.sensivel.tipo : g, fala: fala(g, a).txt, meu: r.meu, sei: r.sei };
+        }
+
+        /* =====================================================================
+         * 2. Estado, guardado só neste aparelho.
+         * ===================================================================== */
+
+        var CHAVE = "rebase.sexta-do-nucleo.v1";
+        var DIAS = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"];
+        var MESES = ["jan.", "fev.", "mar.", "abr.", "maio", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."];
+
+        function iso(d) {
+          return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+        }
+        function deIso(s) {
+          var p = s.split("-").map(Number);
+          return new Date(p[0], p[1] - 1, p[2]);
+        }
+        function segundaDestaSemana() {
+          var h = new Date();
+          var d = new Date(h.getFullYear(), h.getMonth(), h.getDate());
+          d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+          return d;
+        }
+        function novoEstado() {
+          return {
+            v: 1,
+            tela: "entrada",
+            inicio: iso(segundaDestaSemana()),
+            semana: 0,
+            datas: {},
+            linhas: [],
+            msgs: [],
+            conv: null,
+            config: { dia: 5, hora: "17:00", canal: "celular" },
+            permitidos: [],
+            lembradas: {},
+            seq: 1,
+            aba: "confirmado",
+            dicaDada: false,
+          };
+        }
+        var estado = novoEstado();
+        var modoExemplo = false; /* ligado só enquanto as quatro semanas de exemplo são geradas */
+        var ultimoExemplo = "";
+        var vistos = 0; /* quantas mensagens já foram desenhadas, para animar só as novas */
+        var edicaoNucleo = null; /* { id, erro, confirmar, nome } */
+        var apagando = null;
+        var confirmaRecomecar = false;
+        var confirmaExemplo = false;
+
+        function salvar() {
+          try {
+            localStorage.setItem(CHAVE, JSON.stringify(estado));
+          } catch (e) {
+            /* sem armazenamento: segue só em memória */
+          }
+        }
+        function carregar() {
+          try {
+            var bruto = localStorage.getItem(CHAVE);
+            if (!bruto) return;
+            var e = JSON.parse(bruto);
+            if (e && e.v === 1 && Array.isArray(e.linhas) && Array.isArray(e.msgs)) estado = e;
+          } catch (e) {
+            /* dado estragado: começa do zero */
+          }
+        }
+
+        function nomeDoDia() {
+          return DIAS[estado.config.dia - 1];
+        }
+        function proximoDia() {
+          return (estado.config.dia >= 6 ? "o próximo " : "a próxima ") + nomeDoDia();
+        }
+        function rotuloData(d) {
+          return DIAS[(d.getDay() + 6) % 7] + ", " + d.getDate() + " de " + MESES[d.getMonth()];
+        }
+        function linhaPorId(id) {
+          return estado.linhas.filter(function (l) {
+            return l.id === id;
+          })[0];
+        }
+        function contar(status) {
+          return estado.linhas.filter(function (l) {
+            return l.status === status;
+          }).length;
+        }
+        function temExemplo() {
+          return estado.linhas.some(function (l) {
+            return l.exemplo;
+          });
+        }
+
+        /* =====================================================================
+         * 3. A conversa.
+         * ===================================================================== */
+
+        function push(m) {
+          estado.msgs.push(m);
+          if (estado.msgs.length > 400) {
+            var corte = estado.msgs.length - 400;
+            estado.msgs.splice(0, corte);
+            vistos = Math.max(0, vistos - corte);
+          }
+        }
+        function bot(txt, extra) {
+          var m = { t: "bot", txt: txt };
+          Object.keys(extra || {}).forEach(function (k) {
+            m[k] = extra[k];
+          });
+          push(m);
+        }
+        function eu(txt, selo) {
+          push({ t: "eu", txt: txt || "(sem resposta)", vazia: !txt, selo: !!selo });
+        }
+
+        function pendenteParaLembrar() {
+          var c = estado.linhas.filter(function (l) {
+            return l.status === "pendente" && l.semana < estado.semana;
+          });
+          c.sort(function (a, b) {
+            return (estado.lembradas[a.id] || 0) - (estado.lembradas[b.id] || 0) || a.semana - b.semana;
+          });
+          return c[0] || null;
+        }
+
+        function abrirSemana() {
+          estado.semana++;
+          var d = deIso(estado.inicio);
+          d.setDate(d.getDate() + 7 * (estado.semana - 1) + (estado.config.dia - 1));
+          estado.datas[estado.semana] = { iso: iso(d), rotulo: rotuloData(d) };
+          push({ t: "dia", semana: estado.semana, rotulo: rotuloData(d), ex: modoExemplo });
+          estado.conv = { fase: "abertura", regra: null, campo: "meu", r: null, trocas: 0, feitas: [], fila: [], alvo: null, opcoes: null, guardadas: 0, enfeite: "" };
+          if (estado.semana === 1) bot("Eu pergunto uma vez por semana e guardo a sua resposta como linha do seu Núcleo.");
+          var p = pendenteParaLembrar();
+          if (!p) return bot("O que foi seu esta semana?");
+          estado.lembradas[p.id] = estado.semana;
+          estado.conv.fase = "lembrete";
+          estado.conv.alvo = p.id;
+          bot("Na semana " + p.semana + ' ficou pendente: "' + p.meu + '" ' + (p.sei ? "Já dá para confirmar?" : "Você conseguiu o número?"), { selo: !!p.exemplo && !modoExemplo });
+          estado.conv.opcoes = [
+            { id: "consegui", rotulo: "Consegui" },
+            { id: "ainda", rotulo: "Ainda não" },
+          ];
+        }
+
+        function fecharSemana() {
+          estado.conv.fase = "fechada";
+          estado.conv.opcoes = null;
+          estado.conv.r = null;
+        }
+
+        function aindaNao() {
+          var c = estado.conv;
+          c.alvo = null;
+          c.fase = "abertura";
+          bot("Tudo bem. Continua em Pendentes.");
+          bot("E esta semana: o que foi seu?");
+        }
+
+        function novoRascunho(texto, ex) {
+          var c = estado.conv;
+          c.r = separar(texto);
+          c.r.ex = !!ex;
+          c.trocas = 0;
+          c.feitas = [];
+        }
+
+        /* Decide a próxima reação do bot para o rascunho atual. */
+        function avancar() {
+          var c = estado.conv;
+          var a = analisar(c.r, estado.permitidos);
+          var g = escolher(a, c.feitas, c.trocas);
+          if (!g) {
+            c.fase = "previa";
+            c.regra = null;
+            c.opcoes = null;
+            bot("A linha fica assim:");
+            return;
+          }
+          var f = fala(g, a);
+          c.feitas.push(g);
+          c.trocas++;
+          c.fase = "pergunta";
+          c.regra = g;
+          c.campo = g === "evidencia" ? "sei" : g === "sensivel" ? a.sensivel.campo : "meu";
+          c.trecho = g === "sensivel" ? a.sensivel.trecho : "";
+          c.enfeite = g === "enfeite" ? a.enfeite.palavra : "";
+          bot(f.txt, f.lista ? { lista: f.lista } : null);
+          if (f.dica && !estado.dicaDada) {
+            estado.dicaDada = true;
+            bot(f.dica, { leve: true });
+          }
+          c.opcoes = f.opcoes || null;
+        }
+
+        /* Encaixa a resposta da pessoa no rascunho, conforme a pergunta que estava aberta. */
+        function aplicarResposta(t) {
+          var c = estado.conv;
+          var r = c.r;
+          if (!t) return;
+          if (c.regra === "evidencia" || (c.regra === "sensivel" && c.campo === "sei")) {
+            r.sei = RE_NEG.test(norm(t)) || /^(?:nao|n)$/.test(norm(t).replace(/[^a-z]/g, "")) ? "" : fecha(t);
+            return;
+          }
+          var novo = t;
+          if (c.regra === "enfeite" && !temEu(norm(t)) && !coletivo(t)) {
+            /* Respondeu só com o número: junta com a frase original, sem o enfeite. */
+            var base = limpar(r.meu.replace(c.enfeite, "")).replace(/[.!?]+$/, "");
+            novo = base + ": " + minuscula(t);
+          }
+          var s = separar(novo);
+          r.meu = s.meu;
+          if (s.sei && !r.sei) r.sei = s.sei;
+        }
+
+        function enviar(bruto) {
+          var c = estado.conv;
+          if (!c || c.fase === "fechada" || c.fase === "previa" || c.fase === "editando") return;
+          var t = limpar(bruto);
+          var ex = !!t && t === ultimoExemplo;
+          ultimoExemplo = "";
+          eu(t, ex && !modoExemplo);
+          c.opcoes = null;
+
+          if (c.fase === "lembrete") {
+            if (!t || /^(?:nao|ainda nao|n|nada)\b/.test(norm(t))) return aindaNao();
+            c.fase = "lembrete-sei";
+          }
+          if (c.fase === "lembrete-sei") {
+            var l = linhaPorId(c.alvo);
+            if (!l) return aindaNao();
+            c.r = { meu: l.meu, sei: t && !RE_NEG.test(norm(t)) ? fecha(t) : "", ex: ex || !!l.exemplo };
+            c.fase = "previa";
+            bot("A linha fica assim:");
+            return;
+          }
+          if (c.fase === "abertura" || c.fase === "mais") {
+            if (vazio(t)) {
+              bot(c.guardadas ? "Fechado. Até " + proximoDia() + "." : FALA_NADA);
+              return fecharSemana();
+            }
+            novoRascunho(t, ex);
+            return avancar();
+          }
+          /* fase "pergunta" */
+          aplicarResposta(t);
+          if (ex) c.r.ex = true;
+          avancar();
+        }
+
+        function guardar(status) {
+          var c = estado.conv;
+          if (!c || c.fase !== "previa" || !c.r) return;
+          var r = c.r;
+          var p = pendencias(r, estado.permitidos);
+          if (p.bloqueio) return window.aviso("Tire o valor absoluto ou o nome antes de guardar.");
+          if (status === "confirmado" && !r.sei) return window.aviso("Sem \"como eu sei\", a linha só entra como Pendente.");
+          var falta = status === "pendente" ? p.faltas.join("; ") : "";
+          var l;
+          if (c.alvo) {
+            l = linhaPorId(c.alvo);
+            l.meu = r.meu;
+            l.sei = r.sei;
+            l.status = status;
+            l.falta = falta;
+          } else {
+            l = { id: estado.seq++, semana: estado.semana, meu: r.meu, sei: r.sei, status: status, falta: falta, exemplo: modoExemplo || !!r.ex };
+            estado.linhas.push(l);
+            c.guardadas++;
+          }
+          push({ t: "linha", meu: l.meu, sei: l.sei, status: status, semana: l.semana, atualizada: !!c.alvo });
+          c.r = null;
+          if (c.alvo) {
+            c.alvo = null;
+            c.fase = "abertura";
+            bot(status === "confirmado" ? "Movi para Confirmado." : "Continua em Pendentes.");
+            bot("E esta semana: o que foi seu?");
+            return;
+          }
+          if (c.fila.length) {
+            var b = c.fila.shift();
+            bot('Agora a segunda: "' + b + '"');
+            novoRascunho(b, l.exemplo && !modoExemplo);
+            c.feitas = ["dois"];
+            return avancar();
+          }
+          c.fase = "mais";
+          bot("Guardei. Mais alguma coisa foi sua esta semana?");
+          c.opcoes = [
+            { id: "mais", rotulo: "Tenho mais uma" },
+            { id: "so", rotulo: "Por hoje é só" },
+          ];
+        }
+
+        function liberarNome(trecho) {
+          String(trecho || "")
+            .split(" ")
+            .forEach(function (w) {
+              var k = chave(w);
+              if (k && estado.permitidos.indexOf(k) < 0) estado.permitidos.push(k);
+            });
+        }
+
+        /* Botões de resposta rápida e botões do cartão da linha. */
+        function acaoDaConversa(id) {
+          var c = estado.conv;
+          if (!c) return false;
+          if (id === "consegui" && c.fase === "lembrete") {
+            eu("Consegui");
+            c.opcoes = null;
+            c.fase = "lembrete-sei";
+            bot("Como você sabe agora?");
+          } else if (id === "ainda" && c.fase === "lembrete") {
+            eu("Ainda não");
+            c.opcoes = null;
+            aindaNao();
+          } else if (id === "ferramenta" && c.fase === "pergunta") {
+            eu('"' + c.trecho + '" é ferramenta, não é nome.');
+            liberarNome(c.trecho);
+            c.opcoes = null;
+            bot("Certo. Mantive.");
+            avancar();
+          } else if (id === "ferramenta-previa" && c.fase === "previa") {
+            var s = pendencias(c.r, estado.permitidos).bloqueio;
+            if (s) liberarNome(s.trecho);
+          } else if (id === "separar" && c.regra === "dois") {
+            var d = acharDois(c.r.meu);
+            eu("Separar em duas");
+            c.opcoes = null;
+            if (d) {
+              c.r.meu = d.a;
+              c.fila.push(d.b);
+              bot("Separei. Primeiro a primeira.");
+            }
+            avancar();
+          } else if (id === "manter" && c.regra === "dois") {
+            eu("Manter em uma");
+            c.opcoes = null;
+            c.r.inteira = true;
+            avancar();
+          } else if (id === "mais" && c.fase === "mais") {
+            eu("Tenho mais uma");
+            c.opcoes = null;
+            c.fase = "abertura";
+            bot("O que mais foi seu?");
+          } else if (id === "so" && c.fase === "mais") {
+            eu("Por hoje é só");
+            bot("Fechado. Até " + proximoDia() + ".");
+            fecharSemana();
+          } else if (id === "guardar-confirmado") {
+            guardar("confirmado");
+          } else if (id === "guardar-pendente") {
+            guardar("pendente");
+          } else if (id === "editar" && c.fase === "previa") {
+            c.fase = "editando";
+          } else if (id === "cancelar-edicao" && c.fase === "editando") {
+            c.fase = "previa";
+          } else if (id === "pronto" && c.fase === "editando") {
+            var meu = limpar(document.getElementById("e-meu").value);
+            var sei = limpar(document.getElementById("e-sei").value);
+            if (!meu) {
+              var erro = document.getElementById("e-erro");
+              erro.textContent = "Escreva o que foi seu.";
+              erro.hidden = false;
+              return true;
+            }
+            c.r.meu = fecha(meu);
+            c.r.sei = sei ? fecha(sei) : "";
+            c.fase = "previa";
+          } else if (id === "proxima" && c.fase === "fechada") {
+            abrirSemana();
+          } else if (id === "reabrir" && c.fase === "fechada") {
+            c.fase = "abertura";
+            bot("Certo. O que mais foi seu esta semana?");
+          } else {
+            return false;
+          }
+          return true;
+        }
+
+        /* Frases fictícias para quem só quer ver o bot reagir. Uma trilha por semana. */
+        var EX = {
+          abertura: [
+            "A gente melhorou muito o tempo do checkout.",
+            "Deixei o build muito mais rápido.",
+            "Migrei a cobrança do cliente Acme Pay para a fila nova e reduzi os chamados de suporte.",
+            "Nada",
+            "Escrevi o guia de plantão e os chamados repetidos caíram, comparei um mês antes e um mês depois.",
+          ],
+          "sem-eu": "Reescrevi a consulta de pedidos do checkout.",
+          enfeite: "Cortei as etapas duplicadas do build.",
+          nome: "Migrei a cobrança de um cliente do setor financeiro para a fila nova e reduzi os chamados de suporte.",
+          valor: "Reduzi o custo de nuvem em cerca de um terço.",
+          evidencia: [
+            "Medi no painel de latência: o p95 caiu de 900 ms para 300 ms.",
+            "Ainda não medi.",
+            "O PR da migração foi aprovado e a fila antiga foi desligada.",
+            "Comparei os chamados de um mês antes e um mês depois: caíram pela metade.",
+            "Medi no painel de latência: o p95 caiu de 900 ms para 300 ms.",
+          ],
+          segunda: "Comparei os chamados de um mês antes e um mês depois: caíram pela metade.",
+          lembrete: "Medi no histórico da esteira: o build caiu de 14 para 9 minutos.",
+        };
+        function exemploDaVez() {
+          var c = estado.conv;
+          if (!c) return "";
+          var i = (estado.semana - 1) % 5;
+          if (c.fase === "lembrete" || c.fase === "lembrete-sei") return EX.lembrete;
+          if (c.fase === "abertura" || c.fase === "mais") return EX.abertura[(i + c.guardadas) % 5];
+          if (c.fase !== "pergunta") return "";
+          if (c.regra === "evidencia") return c.guardadas ? EX.segunda : EX.evidencia[i];
+          if (c.regra === "sensivel") return c.campo === "sei" ? "Comparei as faturas de três meses: o custo caiu cerca de um terço." : EX[acharValor(c.r.meu) ? "valor" : "nome"];
+          return EX[c.regra] || "";
+        }
+
+        /* As quatro semanas de exemplo saem do mesmo motor: as respostas são fictícias, as reações são as regras de verdade. */
+        function rodarExemplo() {
+          estado = novoEstado();
+          vistos = 0;
+          modoExemplo = true;
+          abrirSemana();
+          [
+            "A gente melhorou muito o tempo do checkout.",
+            "Reescrevi a consulta de pedidos do checkout.",
+            "Medi no painel de latência: o p95 caiu de 900 ms para 300 ms.",
+            "@guardar-confirmado",
+            "@so",
+            "@proxima",
+            "Deixei o build muito mais rápido.",
+            "Cortei as etapas duplicadas do build.",
+            "Ainda não medi.",
+            "@guardar-pendente",
+            "@so",
+            "@proxima",
+            "@ainda",
+            "Migrei a cobrança do cliente Acme Pay para a fila nova e reduzi os chamados de suporte.",
+            "Migrei a cobrança de um cliente do setor financeiro para a fila nova e reduzi os chamados de suporte.",
+            "@separar",
+            "O PR da migração foi aprovado e a fila antiga foi desligada.",
+            "@guardar-confirmado",
+            "Comparei os chamados de um mês antes e um mês depois: caíram pela metade.",
+            "@guardar-confirmado",
+            "@so",
+            "@proxima",
+            "@ainda",
+            "Nada",
+          ].forEach(function (p) {
+            if (p.charAt(0) === "@") acaoDaConversa(p.slice(1));
+            else enviar(p);
+          });
+          /* A semana 5 já é da pessoa: só a pendente lembrada leva o selo de exemplo. */
+          modoExemplo = false;
+          acaoDaConversa("proxima");
+          vistos = estado.msgs.length;
+        }
+
+        /* =====================================================================
+         * 4. Desenho das telas.
+         * ===================================================================== */
+
+        var $ = function (id) {
+          return document.getElementById(id);
+        };
+        var SELO_EX = ' <span class="selo exemplo">exemplo</span>';
+
+        function htmlMsg(m, nova) {
+          var n = nova ? " nova" : "";
+          if (m.t === "dia") return '<div class="dia' + n + '"><span>Semana ' + m.semana + " · " + esc(m.rotulo) + '</span><span class="selo simulado">simulado</span>' + (m.ex ? '<span class="selo exemplo">exemplo</span>' : "") + "</div>";
+          if (m.t === "linha") {
+            return (
+              '<div class="guardada ' + m.status + n + '"><p class="g-rot">' + (m.atualizada ? "Atualizada" : "Guardada") + " em " + (m.status === "confirmado" ? "Confirmado" : "Pendentes") + " · semana " + m.semana + "</p><p>" + esc(m.meu) + "</p>" +
+              (m.sei ? '<p class="pequeno">Como eu sei: ' + esc(m.sei) + "</p>" : "") + "</div>"
+            );
+          }
+          if (m.t === "eu") return '<div class="b eu' + (m.vazia ? " vazia" : "") + n + '"><span class="sr">Você: </span>' + esc(m.txt) + (m.selo ? SELO_EX : "") + "</div>";
+          var lista = m.lista ? "<ol>" + m.lista.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>" : "";
+          return '<div class="b bot' + (m.leve ? " leve" : "") + n + '"><span class="sr">Bot: </span>' + esc(m.txt) + (m.selo ? SELO_EX : "") + lista + "</div>";
+        }
+
+        function htmlPrevia() {
+          var c = estado.conv;
+          var r = c.r;
+          var p = pendencias(r, estado.permitidos);
+          var podeC = !p.bloqueio && !!r.sei;
+          var sugereC = podeC && !p.faltas.length;
+          var semana = c.alvo && linhaPorId(c.alvo) ? linhaPorId(c.alvo).semana : estado.semana;
+          var h = '<div class="cartao previa pilha nova" id="previa"><div class="entre"><p class="eyebrow">A linha como vai ficar</p><span class="mono mudo">semana ' + semana + "</span></div>";
+          h += '<div><p class="rotulo">O que foi meu</p><p class="p-txt" id="p-meu">' + esc(r.meu) + "</p></div>";
+          h += '<div><p class="rotulo">Como eu sei</p><p class="p-txt' + (r.sei ? "" : " aberto") + '" id="p-sei">' + (r.sei ? esc(r.sei) : "Em aberto.") + "</p></div>";
+          if (p.bloqueio) {
+            h += '<p class="pequeno txt-terra" id="p-nota">' + esc(textoBloqueio(p.bloqueio)) + "</p>";
+            if (p.bloqueio.tipo === "nome") h += '<button class="btn claro m" type="button" data-acao="ferramenta-previa">Não é nome: é ferramenta</button>';
+          } else if (p.faltas.length) {
+            h += '<p class="pequeno txt-terra" id="p-nota">Falta ' + esc(p.faltas.join("; ")) + ". Sugiro Pendente.</p>";
+          } else {
+            h += '<p class="pequeno txt-verde" id="p-nota">Tem o fato e tem de onde ele vem. Sugiro Confirmado.</p>';
+          }
+          h += '<div class="pilha-s">';
+          h += '<button class="btn bloco' + (podeC ? (sugereC ? "" : " claro") : " travado") + '" type="button" data-acao="guardar-confirmado"' + (podeC ? "" : ' aria-disabled="true"') + ">Guardar como Confirmado</button>";
+          h += '<button class="btn bloco' + (p.bloqueio ? " travado" : sugereC ? " claro" : "") + '" type="button" data-acao="guardar-pendente"' + (p.bloqueio ? ' aria-disabled="true"' : "") + ">Guardar como Pendente</button>";
+          h += '<button class="btn bloco ' + (p.bloqueio ? "" : "claro") + '" type="button" data-acao="editar">Editar</button>';
+          return h + "</div></div>";
+        }
+
+        function htmlEdicao() {
+          var r = estado.conv.r;
+          return (
+            '<div class="cartao previa pilha" id="edicao"><p class="eyebrow">Editar a linha</p>' +
+            '<div class="campo"><label for="e-meu">O que foi meu</label><textarea class="entrada" id="e-meu">' + esc(r.meu) + "</textarea></div>" +
+            '<div class="campo"><label for="e-sei">Como eu sei</label><textarea class="entrada" id="e-sei" placeholder="Medi, comparei, o painel mostrava...">' + esc(r.sei) + "</textarea></div>" +
+            '<p class="pequeno txt-terra" id="e-erro" hidden></p>' +
+            '<div class="pilha-s"><button class="btn bloco" type="button" data-acao="pronto">Pronto</button><button class="btn claro bloco" type="button" data-acao="cancelar-edicao">Cancelar</button></div></div>'
+          );
+        }
+
+        function desenharConversa() {
+          var c = estado.conv;
+          var log = $("log");
+          var h = "";
+          estado.msgs.forEach(function (m, i) {
+            h += htmlMsg(m, i >= vistos);
+          });
+          vistos = estado.msgs.length;
+          if (c && c.fase === "previa" && c.r) h += htmlPrevia();
+          if (c && c.fase === "editando") h += htmlEdicao();
+          if (c && c.opcoes) {
+            h += '<div class="opcoes nova" id="opcoes">' + c.opcoes.map(function (o) { return '<button class="chip" type="button" data-acao="' + o.id + '">' + esc(o.rotulo) + "</button>"; }).join("") + "</div>";
+          }
+          log.innerHTML = h;
+
+          var fechada = !c || c.fase === "fechada";
+          var linhaAberta = !!c && (c.fase === "previa" || c.fase === "editando");
+          $("compor").hidden = fechada || linhaAberta;
+          $("proxima").hidden = !c || c.fase !== "fechada";
+          $("ir-proxima").textContent = "Ir para " + proximoDia();
+          var msg = $("msg");
+          msg.placeholder = !c ? "Escreva aqui" : c.opcoes ? "Ou escreva aqui" : c.fase === "abertura" || c.fase === "mais" ? "O que foi seu, em uma frase" : "Sua resposta";
+          $("dica").hidden = !exemploDaVez();
+          $("dica-selo").hidden = true;
+          ajustarCampo();
+          rolarFim();
+        }
+        /* Depois de mostrar ou esconder as barras de baixo, a conversa fica sempre na última fala. */
+        function rolarFim() {
+          var log = $("log");
+          if (estado.tela === "conversa") log.scrollTop = log.scrollHeight;
+        }
+
+        function htmlItem(l) {
+          var data = estado.datas[l.semana] ? estado.datas[l.semana].rotulo : "";
+          var h = '<article class="cartao item" data-id="' + l.id + '"><div class="entre"><p class="eyebrow">Semana ' + l.semana + (data ? " · " + esc(data) : "") + "</p>" + (l.exemplo ? '<span class="selo exemplo">exemplo</span>' : "") + "</div>";
+          if (edicaoNucleo && edicaoNucleo.id === l.id) {
+            h += '<div class="campo"><label for="n-meu">O que foi meu</label><textarea class="entrada" id="n-meu">' + esc(edicaoNucleo.meu != null ? edicaoNucleo.meu : l.meu) + "</textarea></div>";
+            h += '<div class="campo"><label for="n-sei">Como eu sei</label><textarea class="entrada" id="n-sei" placeholder="Medi, comparei, o painel mostrava...">' + esc(edicaoNucleo.sei != null ? edicaoNucleo.sei : l.sei) + "</textarea></div>";
+            if (edicaoNucleo.erro) h += '<p class="pequeno txt-terra" id="n-erro">' + esc(edicaoNucleo.erro) + "</p>";
+            h += '<div class="acoes"><button class="btn m" type="button" data-acao="n-salvar">' + (edicaoNucleo.confirmar ? "Salvar e confirmar" : "Salvar") + '</button><button class="btn claro m" type="button" data-acao="n-cancelar">Cancelar</button>';
+            if (edicaoNucleo.nome) h += '<button class="btn claro m" type="button" data-acao="n-ferramenta">Não é nome: é ferramenta</button>';
+            return h + "</div></article>";
+          }
+          h += '<div><p class="rotulo">O que foi meu</p><p class="txt">' + esc(l.meu) + "</p></div>";
+          h += '<div><p class="rotulo">Como eu sei</p><p class="' + (l.sei ? "txt" : "txt-terra") + '">' + (l.sei ? esc(l.sei) : "Em aberto.") + "</p></div>";
+          if (l.status === "pendente") h += '<p class="pequeno txt-terra">' + (l.falta ? "Falta " + esc(l.falta) + "." : "Pendente por escolha sua.") + "</p>";
+          h += '<div class="acoes">';
+          if (l.status === "pendente") h += '<button class="btn m larga" type="button" data-acao="n-mover">Mover para Confirmado</button>';
+          h += '<button class="btn claro m" type="button" data-acao="n-editar">Editar</button>';
+          h += '<button class="btn claro m" type="button" data-acao="n-apagar">' + (apagando === l.id ? "Apagar mesmo?" : "Apagar") + "</button>";
+          return h + "</div></article>";
+        }
+
+        function desenharNucleo() {
+          var nC = contar("confirmado");
+          var nP = contar("pendente");
+          var total = estado.linhas.length;
+          var h = '<div class="entre"><p class="eyebrow">Meu Núcleo</p>' + (temExemplo() ? '<span class="selo exemplo">exemplo</span>' : "") + "</div>";
+          h += "<h2>" + (total ? total + (total === 1 ? " linha" : " linhas") + " em " + estado.semana + (estado.semana === 1 ? " semana." : " semanas.") : "Ainda sem linhas.") + "</h2>";
+          if (!total) {
+            h += '<p class="lead">A primeira linha vem da conversa. Uma frase basta.</p>';
+            h += '<button class="btn bloco" type="button" data-tela="conversa">Ir para a conversa</button>';
+          }
+          if (estado.semana) {
+            h += '<div class="pilha-s"><p class="rotulo">Linhas por semana</p><ol class="semanas">';
+            for (var s = 1; s <= estado.semana; s++) {
+              var q = estado.linhas.filter(function (l) { return l.semana === s; }).length;
+              h += '<li class="' + (q ? "" : "zero") + (s === estado.semana ? " atual" : "") + '" aria-label="Semana ' + s + ": " + q + (q === 1 ? " linha" : " linhas") + '"><span>S' + s + "</span><strong>" + q + "</strong></li>";
+            }
+            h += '</ol><p class="pequeno mudo">Semana com zero também conta: é dado. A semana em curso tem a borda verde.</p></div>';
+          }
+          if (total) {
+            h += '<div class="abas" role="tablist"><button type="button" role="tab" data-aba="confirmado" aria-selected="' + (estado.aba === "confirmado") + '">Confirmado · ' + nC + '</button><button type="button" role="tab" data-aba="pendente" aria-selected="' + (estado.aba === "pendente") + '">Pendentes · ' + nP + "</button></div>";
+            var itens = estado.linhas.filter(function (l) { return l.status === estado.aba; });
+            h += '<div class="pilha" id="itens">';
+            if (!itens.length) h += '<p class="pequeno mudo">' + (estado.aba === "confirmado" ? "Nada confirmado ainda. Linha só sobe com \"como eu sei\"." : "Nenhuma pendência. O bot lembra as pendentes na sexta seguinte.") + "</p>";
+            itens.forEach(function (l) {
+              h += htmlItem(l);
+            });
+            h += "</div>";
+            h += '<div class="pilha-s"><div class="entre"><p class="rotulo">Levar comigo</p><span class="selo real">real</span></div><button class="btn bloco" type="button" data-acao="baixar">Baixar nucleo.md</button><p class="pequeno mudo">Um fato por linha, com "o que foi meu" e "como eu sei". O arquivo sai deste aparelho, sem passar por servidor.</p></div>';
+          }
+          h += '<button class="btn claro bloco" type="button" data-acao="recomecar">' + (confirmaRecomecar ? "Apagar tudo e recomeçar?" : "Recomeçar") + "</button>";
+          $("nucleo-corpo").innerHTML = h;
+        }
+
+        var CANAIS = { celular: "mensagem no celular", slack: "Slack", email: "e-mail" };
+        function desenharLembrete() {
+          var cfg = estado.config;
+          $("cfg-dia").value = String(cfg.dia);
+          $("cfg-hora").value = cfg.hora;
+          $("cfg-resumo").textContent = maiuscula((cfg.dia >= 6 ? "todo " : "toda ") + nomeDoDia()) + ", às " + cfg.hora + ", por " + CANAIS[cfg.canal] + ".";
+          Array.prototype.forEach.call(document.querySelectorAll(".canal"), function (b) {
+            b.setAttribute("aria-checked", String(b.getAttribute("data-canal") === cfg.canal));
+          });
+          if (!$("cfg-previa").hidden) desenharPreviaDoLembrete();
+        }
+        function desenharPreviaDoLembrete() {
+          var cfg = estado.config;
+          var quando = nomeDoDia() + ", " + cfg.hora;
+          $("cfg-previa-topo").textContent = (cfg.canal === "celular" ? "Mensagem no celular" : cfg.canal === "slack" ? "Mensagem direta no Slack" : "E-mail") + " · " + quando;
+          $("cfg-previa-titulo").textContent = cfg.canal === "email" ? "Assunto: O que foi seu esta semana?" : "Sexta do Núcleo: O que foi seu esta semana?";
+          $("cfg-previa-corpo").textContent = cfg.canal === "email" ? "Responda este e-mail com uma frase. A resposta vira uma linha do seu Núcleo." : "Responda com uma frase. A resposta vira uma linha do seu Núcleo.";
+          $("cfg-previa").hidden = false;
+        }
+
+        function desenharDepois() {
+          var nC = contar("confirmado");
+          var nP = contar("pendente");
+          $("d-c").textContent = nC;
+          $("d-p").textContent = nP;
+          $("d-s").textContent = estado.semana;
+          $("d-selo").hidden = !temExemplo();
+          $("d-frase").textContent = !estado.linhas.length
+            ? "Ainda sem linhas. A primeira vem da conversa."
+            : nP
+              ? "A pendente volta como pergunta do bot. A confirmada já serve de fonte."
+              : "Tudo confirmado. Cada linha já serve de fonte.";
+        }
+
+        function desenharEntrada() {
+          var tem = estado.semana > 0;
+          $("en-comecar").textContent = tem ? "Continuar a conversa" : "Começar a conversa";
+          $("en-estado").hidden = !tem;
+          $("en-estado").textContent = tem ? "Guardado neste aparelho: semana " + estado.semana + ", " + estado.linhas.length + (estado.linhas.length === 1 ? " linha." : " linhas.") : "";
+          $("en-exemplo").textContent = confirmaExemplo ? "Trocar o que está guardado pelo exemplo?" : "Ver quatro semanas de exemplo";
+          $("en-recomecar").hidden = !tem;
+          $("en-recomecar").textContent = confirmaRecomecar ? "Apagar tudo e recomeçar?" : "Recomeçar";
+        }
+
+        function desenhar() {
+          Array.prototype.forEach.call(document.querySelectorAll(".tela"), function (t) {
+            t.classList.toggle("ativa", t.id === estado.tela);
+          });
+          $("nav").hidden = estado.tela === "entrada";
+          Array.prototype.forEach.call(document.querySelectorAll("#nav button"), function (b) {
+            if (b.getAttribute("data-tela") === estado.tela) b.setAttribute("aria-current", "page");
+            else b.removeAttribute("aria-current");
+          });
+          $("nav-nucleo").textContent = "Núcleo · " + estado.linhas.length;
+          if (estado.tela === "entrada") desenharEntrada();
+          if (estado.tela === "conversa") desenharConversa();
+          if (estado.tela === "nucleo") desenharNucleo();
+          if (estado.tela === "lembrete") desenharLembrete();
+          if (estado.tela === "depois") desenharDepois();
+        }
+
+        function ir(tela) {
+          if (tela !== "entrada" && !estado.semana) abrirSemana();
+          estado.tela = tela;
+          edicaoNucleo = null;
+          apagando = null;
+          confirmaRecomecar = false;
+          confirmaExemplo = false;
+          salvar();
+          desenhar();
+          $("palco").scrollTop = 0;
+        }
+
+        /* =====================================================================
+         * 5. O arquivo nucleo.md.
+         * ===================================================================== */
+
+        function gerarMarkdown() {
+          var md = ["# Meu Núcleo", "Atualizado em: " + iso(new Date()), "Origem: Sexta do Núcleo, " + estado.semana + (estado.semana === 1 ? " semana" : " semanas") + " de conversa."];
+          if (temExemplo()) md.push("Atenção: contém linhas de exemplo, fictícias.");
+          md.push("", "## Confirmado");
+          var n = 0;
+          estado.linhas.forEach(function (l) {
+            if (l.status !== "confirmado") return;
+            n++;
+            md.push("- C" + n, "  - o que foi meu: " + l.meu, "  - como eu sei: " + l.sei, "  - semana: " + l.semana);
+          });
+          if (!n) md.push("- (vazio)");
+          md.push("", "## Pendentes");
+          n = 0;
+          estado.linhas.forEach(function (l) {
+            if (l.status !== "pendente") return;
+            n++;
+            md.push("- P" + n, "  - o que foi meu: " + l.meu, "  - como eu sei: " + (l.sei || "(em aberto)"), "  - o que falta: " + (l.falta || "confirmar"), "  - semana: " + l.semana);
+          });
+          if (!n) md.push("- (vazio)");
+          md.push("", "## Linhas por semana");
+          for (var s = 1; s <= estado.semana; s++) {
+            var q = estado.linhas.filter(function (l) { return l.semana === s; }).length;
+            md.push("- semana " + s + ": " + q + (q ? "" : " (semana sem linha)"));
+          }
+          md.push("", "## Referências", "- (a preencher) CVs, LinkedIn, GitHub e os links que provam as linhas acima.", "");
+          return md.join("\n");
+        }
+
+        function baixar() {
+          var blob = new Blob([gerarMarkdown()], { type: "text/markdown;charset=utf-8" });
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "nucleo.md";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () {
+            URL.revokeObjectURL(a.href);
+          }, 1000);
+          window.aviso("nucleo.md baixado.");
+        }
+
+        /* =====================================================================
+         * 6. Meu Núcleo: editar, apagar, mover.
+         * ===================================================================== */
+
+        function acaoDoNucleo(id, alvo) {
+          var art = alvo.closest("[data-id]");
+          var l = art ? linhaPorId(Number(art.getAttribute("data-id"))) : null;
+          if (id === "baixar") {
+            baixar();
+            return true;
+          }
+          if (!l) return false;
+          if (id !== "n-apagar") apagando = null;
+          if (id === "n-editar") {
+            edicaoNucleo = { id: l.id, erro: "", confirmar: false, nome: "" };
+          } else if (id === "n-cancelar") {
+            edicaoNucleo = null;
+          } else if (id === "n-apagar") {
+            if (apagando !== l.id) {
+              apagando = l.id;
+            } else {
+              estado.linhas = estado.linhas.filter(function (x) { return x.id !== l.id; });
+              apagando = null;
+              window.aviso("Linha apagada.");
+            }
+          } else if (id === "n-mover") {
+            var s = acharSensivel(l, estado.permitidos);
+            if (!l.sei) edicaoNucleo = { id: l.id, erro: "Para confirmar, escreva como você sabe.", confirmar: true, nome: "" };
+            else if (s) edicaoNucleo = { id: l.id, erro: textoBloqueio(s), confirmar: true, nome: s.tipo === "nome" ? s.trecho : "" };
+            else {
+              l.status = "confirmado";
+              l.falta = "";
+              window.aviso("Movida para Confirmado.");
+            }
+          } else if (id === "n-salvar" || id === "n-ferramenta") {
+            if (id === "n-ferramenta") liberarNome(edicaoNucleo.nome);
+            var r = { meu: fecha($("n-meu").value), sei: limpar($("n-sei").value) ? fecha($("n-sei").value) : "" };
+            var b = r.meu ? acharSensivel(r, estado.permitidos) : null;
+            if (!r.meu) edicaoNucleo.erro = "Escreva o que foi seu.";
+            else if (b) {
+              edicaoNucleo.erro = textoBloqueio(b);
+              edicaoNucleo.nome = b.tipo === "nome" ? b.trecho : "";
+            } else if (edicaoNucleo.confirmar && !r.sei) edicaoNucleo.erro = "Para confirmar, escreva como você sabe.";
+            else {
+              l.meu = r.meu;
+              l.sei = r.sei;
+              if (edicaoNucleo.confirmar) l.status = "confirmado";
+              if (l.status === "confirmado" && !l.sei) {
+                l.status = "pendente";
+                window.aviso("Sem \"como eu sei\", a linha voltou para Pendentes.");
+              }
+              l.falta = l.status === "pendente" ? pendencias(l, estado.permitidos).faltas.join("; ") : "";
+              edicaoNucleo = null;
+            }
+            /* Em caso de erro, o que a pessoa digitou fica no campo. */
+            if (edicaoNucleo) {
+              edicaoNucleo.meu = $("n-meu").value;
+              edicaoNucleo.sei = $("n-sei").value;
+            }
+          } else {
+            return false;
+          }
+          return true;
+        }
+
+        /* =====================================================================
+         * 7. Eventos.
+         * ===================================================================== */
+
+        function recomecar() {
+          try {
+            localStorage.removeItem(CHAVE);
+          } catch (e) {
+            /* nada a apagar */
+          }
+          estado = novoEstado();
+          vistos = 0;
+          edicaoNucleo = null;
+          apagando = null;
+          confirmaRecomecar = false;
+          confirmaExemplo = false;
+          $("cfg-previa").hidden = true;
+          $("msg").value = "";
+          desenhar();
+          $("palco").scrollTop = 0;
+        }
+
+        document.addEventListener("click", function (ev) {
+          var alvo = ev.target.closest("[data-acao], [data-tela], [data-aba], [data-canal], #marca");
+          if (!alvo) return;
+          if (alvo.id === "marca") {
+            ev.preventDefault();
+            return ir("entrada");
+          }
+          if (alvo.hasAttribute("data-tela")) return ir(alvo.getAttribute("data-tela"));
+          if (alvo.hasAttribute("data-aba")) {
+            estado.aba = alvo.getAttribute("data-aba");
+            edicaoNucleo = null;
+            apagando = null;
+            salvar();
+            return desenhar();
+          }
+          if (alvo.hasAttribute("data-canal")) {
+            estado.config.canal = alvo.getAttribute("data-canal");
+            salvar();
+            return desenhar();
+          }
+          var id = alvo.getAttribute("data-acao");
+          if (id !== "recomecar") confirmaRecomecar = false;
+          if (id !== "exemplo") confirmaExemplo = false;
+
+          if (id === "comecar") return ir("conversa");
+          if (id === "exemplo") {
+            var temProprias = estado.linhas.some(function (l) { return !l.exemplo; });
+            if (temProprias && !confirmaExemplo) {
+              confirmaExemplo = true;
+              return desenhar();
+            }
+            rodarExemplo();
+            return ir("conversa");
+          }
+          if (id === "recomecar") {
+            if (!confirmaRecomecar) {
+              confirmaRecomecar = true;
+              return desenhar();
+            }
+            return recomecar();
+          }
+          if (id === "usar-exemplo") {
+            var ex = exemploDaVez();
+            if (!ex) return;
+            ultimoExemplo = ex;
+            $("msg").value = ex;
+            $("dica-selo").hidden = false;
+            ajustarCampo();
+            return $("msg").focus();
+          }
+          if (id === "testar-lembrete") return desenharPreviaDoLembrete();
+          if (id === "responder-aqui") return ir("conversa");
+          if (id === "ir-nucleo-web") return window.aviso("Simulado: aqui o Núcleo Web abriria com as suas " + estado.linhas.length + " linhas.");
+          if (id === "ir-mentoria") return window.aviso("Simulado: aqui abriria a página da mentoria da Rebase.");
+
+          if (acaoDaConversa(id) || acaoDoNucleo(id, alvo)) {
+            salvar();
+            desenhar();
+          }
+        });
+
+        function ajustarCampo() {
+          var m = $("msg");
+          m.style.height = "auto";
+          if (!$("compor").hidden && m.scrollHeight) m.style.height = Math.min(120, m.scrollHeight + 2) + "px";
+        }
+        function mandar() {
+          var m = $("msg");
+          var texto = m.value;
+          m.value = "";
+          ajustarCampo();
+          enviar(texto);
+          salvar();
+          desenhar();
+          if (!$("compor").hidden) m.focus();
+        }
+        $("compor").addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          mandar();
+        });
+        $("msg").addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) {
+            ev.preventDefault();
+            mandar();
+          }
+        });
+        $("msg").addEventListener("input", function () {
+          ajustarCampo();
+          if ($("msg").value !== ultimoExemplo) $("dica-selo").hidden = true;
+        });
+        $("cfg-dia").addEventListener("change", function () {
+          estado.config.dia = Number($("cfg-dia").value) || 5;
+          salvar();
+          desenhar();
+        });
+        $("cfg-hora").addEventListener("change", function () {
+          estado.config.hora = $("cfg-hora").value || "17:00";
+          salvar();
+          desenhar();
+        });
+
+        carregar();
+        vistos = estado.msgs.length;
+        desenhar();
+        /* A fonte local carrega depois do primeiro desenho e muda a altura das falas. */
+        window.addEventListener("resize", rolarFim);
+        window.addEventListener("load", rolarFim);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(rolarFim);
+
+        window.SextaDoNucleo = {
+          primeiraReacao: primeiraReacao,
+          markdown: gerarMarkdown,
+          estado: function () {
+            return estado;
+          },
+        };
+      })();
+    </script>
+  </body>
+</html>
